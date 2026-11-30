@@ -1,6 +1,6 @@
-const GAME={title:"Cookie Icing",description:"Pipe a Christmas cookie set with two icing layers and fit matching sugar shapes.",accent:"#ffe8a8",form:"vault",grade:0xf0aca3,palette:{sky:0x322433,haze:0x875956},lampColor:[1.35,.66,.27],lamps:[[-2.1,3.0,.8],[2.6,4.1,-1.8]],light:[-.50,.83,.33],ambient:[.56,.48,.47],key:[1.16,.88,.71],camera:{eye:[1.23,10.55,6.05],at:[0,.16,0],fov:.75}};
+const GAME={title:"Cookie Icing",description:"Pipe a Christmas cookie set with two icing layers and fit matching sugar shapes.",accent:"#ffe8a8",form:"vault",grade:0xf0aca3,palette:{sky:0x322433,haze:0x875956},lampColor:[1.35,.66,.27],lamps:[[-2.1,3.0,.8],[2.6,4.1,-1.8]],light:[-.50,.83,.33],ambient:[.56,.48,.47],key:[1.16,.88,.71],camera:{eye:[1.45,8.5,7.72],at:[0,.45,0],fov:.78}};
 function makeGame(ctx){
-  const centers=[[0,.37,2.27],[-.12,.40,-.09],[.05,.42,-2.54]];
+  const centers=[[0,.37,2.22],[-.12,.73,-.09],[.05,1.08,-2.51]];
   const patterns=[
     [[0,-.77],[.70,-.16],[.52,.70],[-.52,.70],[-.70,-.16]],
     [[-.08,-.81],[.72,.23],[.38,.29],[.38,.76],[-.39,.76],[-.39,.28],[-.72,.25]],
@@ -16,12 +16,12 @@ function makeGame(ctx){
   const shapes=["Pearl","Holly","Candy heart"];
   let order, decor, selected, casing;
   const base=[0xc48551,0x98603d,0xb77845];
-  let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed;
+  let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase;
   function reset(){
     cookie=0;dot=0;dragging=false;
     selected=-1;decor=[false,false,false];casing=-1;
     order=[0,1,2];const flip=Math.floor(Math.random()*3);
-    [order[0],order[flip]]=[order[flip],order[0]];slips=0;breaks=0;edge=false;glazed=false;dir=Math.random()<.5?-1:1;trace=null;
+    [order[0],order[flip]]=[order[flip],order[0]];slips=0;breaks=0;edge=false;glazed=false;showcase=0;dir=Math.random()<.5?-1:1;trace=null;
     all=[...patterns,...trims].map((p,i)=>{
       const q=dir<0?[p[0],...p.slice(1).reverse()]:p;
       const stroke=i<3?[...q,q[0]]:q;
@@ -30,6 +30,19 @@ function makeGame(ctx){
     points=all[0];ctx.ui("Drag along the icing guide.",0);
   }
   function setup(m){
+
+    // A small bakery nook wraps around the three tiers of the cooling rack.
+    m.box(0,1.5,-5.43,11.4,4.85,.28,0x854753,0,5);
+    m.box(-4.53,1.43,-.89,.29,4.68,8.64,0x643746,0,5);
+    m.box(1.15,2.68,-5.23,4.59,2.08,.11,0x6e91aa,0,9);
+    for(const x of [-1.20,1.16,3.49])m.box(x,2.68,-5.10,.077,2.22,.13,0xf4c79c,0,5);
+    for(const y of [1.62,2.68,3.74])m.box(1.15,y,-5.10,4.78,.071,.13,0xf4c79c,0,5);
+    m.box(.15,1.49,-5.00,9.62,.14,.83,0xac684e,0,5);
+    for(let i=0;i<8;i++){
+      const x=(i-3.5)*.77;
+      m.tube([x,1.58,-4.94],[x,1.87+(i%3)*.13,-4.94],.17,.17,i%2?0xdcac92:0x709d8f,17,9);
+      m.tube([x,1.88+(i%3)*.13,-4.94],[x,1.93+(i%3)*.13,-4.94],.18,.13,0xa87655,14,4);
+    }
     // A linen runner and the baker's piping bag frame the working tray.
     m.box(-2.99,-.047,0,1.25,.05,10.12,0xa95254,0,10);
     m.box(2.99,-.047,0,1.25,.05,10.12,0x903c46,0,10);
@@ -48,9 +61,12 @@ function makeGame(ctx){
       m.tube([x,.536-i*.026,z-.06],[x+.15,.519-i*.026,z+.036],.009,.006,0xf2c8ac,5,10);
     }
     plankTop(m,0x6c332c,-.07,8.5,11);
-    m.box(0,.042,0,4.78,.24,7.42,0x813146,0,9);
-    m.box(0,.172,0,4.50,.036,7.13,0xf6bd90,0,4);
-    m.box(0,.204,0,4.24,.019,6.82,0xe9cc9e,0,5);
+    for(const [i,[x,y,z]] of centers.entries()){
+      m.box(x,y-.284,z,4.43,.225,2.34,0x813146,0,9);
+      m.box(x,y-.161,z,4.32,.046,2.25,0xdba47d,0,4);
+      m.box(x,y-.132,z,4.19,.028,2.16,0xe1c194,0,5);
+      if(i)for(const side of [-1,1])m.box(x+side*1.92,(y-.33)*.5,z,.12,y-.24,2.04,0x76504c,0,4);
+    }
     for(const x of [-3.03,3.03]){
       m.tube([x,.09,-3.4],[x,.135,-3.4],.69,.63,0xb38379,24,9);
       m.tube([x,.134,-3.4],[x,.149,-3.4],.53,.53,0xe2b6a4,24,0);
@@ -61,9 +77,9 @@ function makeGame(ctx){
       }
     }
     const rand=seeded(67);
-    for(let i=0;i<380;i++){
-      const x=(rand()-.5)*4.08,z=(rand()-.5)*6.65;
-      m.gem(x,.218,z,.012+rand()*.014,.006,.011,0xc0a684,4,rand()*4,0);
+    for(let i=0;i<235;i++){
+      const [x,y,z]=centers[i%3];
+      m.gem(x+(rand()-.5)*4.03,y-.113,z+(rand()-.5)*2.06,.012+rand()*.014,.006,.011,0xc0a684,4,rand()*4,0);
     }
     for(const [i,c] of centers.entries()){
       const outline=patterns[i].map(([x,z])=>[x*1.30,z*1.27]);
@@ -149,7 +165,8 @@ function makeGame(ctx){
       ctx.finish("Three iced cookies!",breaks?"Both icing layers and the matching sugar shapes are complete.":"Clean piping, fine accents and three matching sugar decorations.",centers[1]);
     }
   }
-  function draw(m,t){
+  function draw(m,t,dt){
+    if(glazed)showcase=Math.min(1,showcase+dt*.62);
     all.forEach((p,i)=>{
       const count=i<cookie?p.length:i===cookie?dot:0;
       const frosting=i<3?shade[i]:colors[i%3],thick=i<3?.054:.032;
@@ -194,5 +211,15 @@ function makeGame(ctx){
       },{kind:selected===i?"active":"label"});
     });
   }
-  return {reset,setup,draw,gesture};
+
+  function camera(){
+    const still=GAME.camera;
+    const blend=showcase*showcase*(3-2*showcase);
+    return {
+      eye:lerpPoint(still.eye,[4.3,6.8,9.6],blend),
+      at:lerpPoint(still.at,[0,.80,-.40],blend),
+      fov:lerp(still.fov,.78,blend)
+    };
+  }
+  return {reset,setup,draw,gesture,camera};
 }

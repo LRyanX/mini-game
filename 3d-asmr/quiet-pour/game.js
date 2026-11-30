@@ -1,17 +1,37 @@
 const GAME={title:"Quiet Pour",description:"Pour two delicate layers into three glass vessels and settle each meniscus at its etched mark.",accent:"#d0edff",form:"basins",grade:0x77c8dd,palette:{sky:0x274054,haze:0x99b6b4},lampColor:[.64,.91,1.21],lamps:[[-2.1,4.7,-.25],[2.7,3.28,1.9]],light:[-.63,.79,-.31],ambient:[.52,.62,.69],key:[1.07,1.00,.91],camera:{eye:[2.11,6.65,9.7],at:[0,1.48,0],fov:.78}};
 function makeGame(ctx){
-  const cups=[[-1.23,0,.78],[0,0,-.84],[1.24,0,.78]];
+  const cups=[[-1.23,.06,.89],[0,.72,-1.34],[1.24,.32,.56]];
   const widths=[.53,.65,.48], tall=[1.31,1.02,1.60];
   const blue=0x65b6d7,rose=0xe9a2b7;
-  let ideal, cutoff, level, layer, filled, current, fluid, held, flow, drip, settling, spill, stirring, finale, tintFlash;
+  let ideal, cutoff, level, layer, filled, current, fluid, held, flow, drip, settling, spill, stirring, finale, tintFlash, focus;
   function reset(){
     cutoff=[.36,.43,.33].map(x=>x+(Math.random()-.5)*.10);
     ideal=cutoff.map((v,i)=>v+[.31,.32,.38][i]);
-    layer=[0,0,0];fluid=0;tintFlash=0;
+    layer=[0,0,0];fluid=0;tintFlash=0;focus=0;
     level=[0,0,0];filled=[false,false,false];current=0;held=false;flow=0;drip=0;settling=0;spill=-1;stirring=[0,0,0];finale=0;
     ctx.ui("Fill to the blue line.",0);
   }
   function setup(m){
+
+    // Different glass heights are reflected in the stone plinths and pouring arm.
+    cups.forEach(([x,h,z],i)=>{
+      const r=widths[i]+.15;
+      m.tube([x,.078,z],[x,.087+h,z],r*1.04,r,0x567781,26,8);
+      m.tube([x,.090+h,z],[x,.113+h,z],r+.02,r-.021,0x9cbac1,26,9);
+      ring(m,[x,.103+h,z],r-.012,0xa9bdab,"xz",.013,4,28);
+    });
+    for(const side of [-1,1]){
+      const x=side*4.22;
+      m.box(x,2.63,-2.55,.107,5.53,.14,0x739d9c,0,4);
+      m.box(x,2.63,1.12,.107,5.53,.14,0x63898d,0,4);
+      m.tube([x,3.87,1.12],[x,5.07,-2.55],.055,.055,0x90acad,10,4);
+      m.tube([x,.49,1.12],[x,.49,-5.40],.033,.033,0x71999d,8,4);
+      m.box(x,.19,-1.51,.62,.39,5.5,0x496a75,0,8);
+      for(let i=0;i<7;i++){
+        const z=-3.80+i*.43,p=[x-.26*side,.42+(i%3)*.11,z];
+        m.oval(...p,.18,.22,.21,0x517b64,.50+i*.3,8,10);
+      }
+    }
     // Frosted facets form a light well behind the clear glasses.
     for(let i=0;i<11;i++){
       const x=(i-5)*.85;
@@ -78,6 +98,7 @@ function makeGame(ctx){
     ctx.ui("Let the water settle…",progress());
   }
   function tick(dt,t){
+    focus=lerp(focus,filled.every(Boolean)?0:cups[current][1],Math.min(1,dt*3.7));
     tintFlash=Math.max(0,tintFlash-dt);
     for(let i=0;i<3;i++)stirring[i]=Math.max(0,stirring[i]-dt*.83);
     if(filled.every(Boolean)){finale+=dt;return;}
@@ -87,8 +108,9 @@ function makeGame(ctx){
       level[current]=Math.min(1,level[current]+dt*speed*flow*(held?1:.54));
       stirring[current]=Math.max(stirring[current],flow*.7);
       if(t>drip&&flow>.14){
-        ctx.cue(183+410*level[current],.19,"water",.38+.32*flow);
-        if(held&&Math.floor(t*8)%3===0)ctx.cue(615+level[current]*176,.255,"bell",.16,.018);
+        const elevation=cups[current][1], pan=cups[current][0]*.36;
+        ctx.cue(165+elevation*57+410*level[current],.16,"water",.23+.23*flow,0,pan);
+        if(held&&Math.floor(t*8)%3===0)ctx.cue(601+level[current]*176,.23,"bell",.12,.018,pan);
         drip=t+.12;
       }
     }
@@ -100,7 +122,7 @@ function makeGame(ctx){
   function draw(m,t){
     const colors=[0x69cbde,0x78b9eb,0x72d8c2];
     cups.forEach((p,i)=>{
-      const [x,,z]=p,y=.12,r=widths[i],h=tall[i],fraction=level[i];
+      const [x,elevation,z]=p,y=.12+elevation,r=widths[i],h=tall[i],fraction=level[i];
       m.tube([x,y,z],[x,y+.052,z],r*.77,r*.81,0xb0c9d5,28,9);
       if(fraction>0){
         const lower=Math.min(cutoff[i],fraction);
@@ -123,19 +145,19 @@ function makeGame(ctx){
       ring(m,[x,y+ideal[i]*h,z],r*(.81+.19*ideal[i])+.023,filled[i]?0xc7eeb0:0xf0b4c6,"xz",.022,filled[i]||i===current?1:4,25);
       if(spill===i&&stirring[i]>.06){
         const v=(1-stirring[i])*.48;
-        ring(m,[x,.091,z],r+.06+v,0x77c2d7,"xz",.016*stirring[i],7,21);
+        ring(m,[x,.104+elevation,z],r+.06+v,0x77c2d7,"xz",.016*stirring[i],7,21);
       }
       if(filled[i]&&finale>0){
         for(let j=0;j<8;j++){
           const a=j*TAU/8+t*.52;
-          m.gem(x+.75*r*Math.cos(a),.23+(j*.61+t*.65)%h,z+.75*r*Math.sin(a),.025,.047,.023,colors[i],4,a,1);
+          m.gem(x+.75*r*Math.cos(a),y+.11+(j*.61+t*.65)%h,z+.75*r*Math.sin(a),.025,.047,.023,colors[i],4,a,1);
         }
       }
       if(!held&&!settling&&!filled[i]&&i!==current)
         ctx.mark("cup"+i,"Choose "+["left glass","wide rear glass","right glass"][i],[x,y+h+.15,z],()=>{current=i;spill=-1;ctx.ui("Hold to pour into this glass.",progress());},{kind:"dot",symbol:"◇"});
     });
     if(filled.every(Boolean))return;
-    const [x,,z]=cups[current],top=tall[current]+1.32,side=x+.79-.33*flow;
+    const [x,elevation,z]=cups[current],top=tall[current]+elevation+1.32,side=x+.79-.33*flow;
     const pourColor=fluid===0?0x8bc3cf:0xe8a4bb;
     for(let i=0;i<2;i++){
       const v=[(i===0?-1:1)*.91,.32,2.34],c=i===0?blue:rose;
@@ -156,7 +178,7 @@ function makeGame(ctx){
     }
     m.tube([side-.32,top+.05,z],[x+.18,top-.50,z],.19,.091,pourColor,11,9);
     if(flow>.08){
-      const start=[x+.18,top-.48,z],end=[x,.13+level[current]*tall[current],z];
+      const start=[x+.18,top-.48,z],end=[x,.13+elevation+level[current]*tall[current],z];
       m.tube(start,end,.042*flow,.067*flow,pourColor,10,9);
       for(let i=0;i<8;i++){
         const f=(t*1.7+i*.13)%1,p=lerpPoint(start,end,f);
@@ -177,5 +199,10 @@ function makeGame(ctx){
       }
     });
   }
-  return {reset,setup,tick,draw};
+
+  function camera(){
+    const still=GAME.camera;
+    return {eye:add(still.eye,[0,focus*.55,0]),at:add(still.at,[0,focus*.46,0]),fov:still.fov};
+  }
+  return {reset,setup,tick,draw,camera};
 }

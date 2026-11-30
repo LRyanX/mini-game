@@ -14,7 +14,8 @@ function makeGame(ctx){
     {label:"Storybook",w:3,d:1,tint:0x647baf}
   ];
   const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
-  const pad=[0,.44,2.16];
+  const platforms=[[-1.00,.67,2.27],[1.03,.94,2.25],[-1.15,.89,1.68],[1.02,.55,2.95]];
+  const shelf=()=>platforms[cargo.length%platforms.length];
   let cargo, queue, turned, packFlash, dragFrom, preview, viewBlend;
   let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime;
   function reset(){
@@ -27,9 +28,30 @@ function makeGame(ctx){
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
     tension=0;holding=false;releaseAt=.69+Math.random()*.26;foldTime=0;finishTime=0;
-    ctx.ui("Drag a toy into the box.",0);
+    ctx.ui("Take a toy from its shelf.",0);
   }
   function setup(m){
+
+    // Stepped toy shelves feed this packing bench. The crate sits below the toys.
+    m.box(0,2.12,-5.08,10.9,5.03,.22,0x45615c,0,5);
+    m.box(-4.2,1.3,-.94,.25,3.84,8.15,0x466359,0,5);
+    for(const z of [-4.65,-3.75]){
+      for(const x of [-4.23,4.24])m.box(x,1.4,z,.14,3.38,.17,0x8d7356,0,5);
+    }
+    for(const y of [1.25,2.44,3.63]){
+      m.box(0,y,-4.16,8.61,.135,.93,0xa06d47,0,5);
+      for(let i=0;i<7;i++){
+        const x=(i-3)*1.14,w=.52+.14*((i+Math.round(y))%3),h=w*.81, z=-4.14+(i%2)*.19;
+        m.box(x,y+.078+h*.5,z,w,h,w,[0xb15464,0x779b7b,0xcea475][i%3],0,9);
+        m.box(x,y+.084+h,z,.090,.018,w+.02,0xe3bf86,0,9);
+        m.box(x,y+.087+h,z,w+.02,.018,.070,0xe3bf86,0,9);
+      }
+    }
+    platforms.forEach(([x,y,z],i)=>{
+      m.box(x,y-.175,z,1.42,.29,1.05,i%2?0x8f624b:0x734f46,0,5);
+      m.box(x,y-.016,z,1.39,.051,1.048,0xa37a59,0,5);
+      for(const dx of [-.50,.50])m.box(x+dx,(y-.29)*.5,z,.12,y-.25,.76,0x59413a,0,5);
+    });
     // Folded paper, wrapped stock and woven trim share the crate's workspace.
     for(const side of [-1,1]){
       const x=side*3.48;
@@ -69,7 +91,7 @@ function makeGame(ctx){
   }
   const packed=()=>cargo.length===items.length;
   function camera(){
-    const far=GAME.camera, near={eye:[1.05,7.2,7.35],at:[0,.47,.39],fov:.85};
+    const far=GAME.camera, near={eye:[.75,7.24,7.65],at:[0,.50,.50],fov:.86};
     return {eye:lerpPoint(near.eye,far.eye,viewBlend),at:lerpPoint(near.at,far.at,viewBlend),fov:lerp(near.fov,far.fov,viewBlend)};
   }
   function cursorCell(s,project){
@@ -83,7 +105,7 @@ function makeGame(ctx){
   function gesture(phase,s,project){
     if(packed())return;
     if(phase==="down"){
-      const toy=project(add(pad,[0,.19,0]));
+      const toy=project(add(shelf(),[0,.19,0]));
       dragFrom=Math.hypot(s[0]-toy[0],s[1]-toy[1])<67?s:null;
       return;
     }
@@ -104,7 +126,7 @@ function makeGame(ctx){
     const p=point(x+(w-1)*.5,z+(d-1)*.5);
     cargo.push({gift,p,x,z,w,d,turned});turned=false;packFlash=null;
     ctx.sparkle(p,gift.tint,9);ctx.cue(315+cargo.length*41,.32,"wood",.65);
-    ctx.ui(packed()?"Toys snug. Fold the gold-edged flap first.":"Fit the next toy. They must lie flat.",cargo.length/8);
+    ctx.ui(packed()?"Toys snug. Fold the gold-edged flap first.":"Fit the next shelf toy.",cargo.length/8);
   }
   function toy(m,gift,p,w,d,turn=false){
     const [x,y,z]=p,t=gift.tint;
@@ -139,7 +161,7 @@ function makeGame(ctx){
     cargo.forEach(v=>toy(m,v.gift,v.p,v.w,v.d,v.turned));
     if(packFlash){packFlash.left-=dt;if(packFlash.left<=0)packFlash=null;}
     const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
-    const spare=add(pad,[0,.044*Math.sin(t*5),0]);
+    const pad=shelf(), spare=add(pad,[0,.035*Math.sin(t*5),0]);
     toy(m,g,spare,w,d,turned);
     ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active",caption:"↻ "+g.label});
     if(cargo.length)ctx.control("unpack","Lift last toy",()=>{

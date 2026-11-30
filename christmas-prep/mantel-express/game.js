@@ -2,7 +2,7 @@
 
 const GAME={
   title:"Santa's Sleigh Run",
-  description:"Deliver five gifts across two valleys by steering the reindeer sleigh, choosing sheltered or windy routes and timing each chimney drop.",
+  description:"Stock and light five village rooftops before Christmas Eve by steering through snowy valleys and timing supply drops.",
   presentation:"rail",accent:"#ffd394",form:"ice",grade:0xa9c0eb,
   palette:{sky:0x121937,haze:0x546c91},light:[-.48,.68,.64],
   ambient:[.43,.45,.57],key:[1.10,.91,.97],
@@ -46,7 +46,7 @@ function makeGame(ctx){
     pos=[0,1.12,startZ];goal=[0,1.12];stage=0;delivered=0;misses=0;mode="ready";route="";routeLedger=[];previous=null;orbiting=false;
     viewAngle=.22;orbitAngle=.22;viewHeight=2.58;orbitHeight=2.58;
     elapsed=0;speed=0;bank=0;lateral=0;failAt=0;finale=0;parcel=null;deliveredAt=new Map();gustPhase=Math.random()*TAU;lastHint="";routeCueUntil=0;
-    tell("Drag Santa’s sleigh. Tap to drop a gift.");
+    tell("Drag to fly. Stock five snowy roofs.");
   }
   function setup(m){
     // The moon and its wide halo stay above the valley, even in orbit view.
@@ -65,7 +65,7 @@ function makeGame(ctx){
     orbiting=!orbiting;previous=null;
     if(orbiting){
       orbitAngle=viewAngle;orbitHeight=viewHeight;tell("Drag to rotate the 3D view.");
-    }else tell(mode==="ready"?"Drag Santa’s sleigh. Tap to drop a gift.":labels[active().kind]);
+    }else tell(mode==="ready"?"Drag to fly. Tap to stock a roof.":labels[active().kind]);
   }
   function gesture(phase,p){
     if(phase==="down"){previous={point:p,travel:0};return;}
@@ -89,6 +89,11 @@ function makeGame(ctx){
     const nextX=next?.kind==="gift"?next.chimney[0]:next?.x||0;
     const lead=clamp((nextX-x)*.13,-.46,.46);
     const range=orbiting?5.68+Math.abs(Math.sin(theta))*3.85:5.87;
+    if(mode==="done"){
+      const spread=Math.min(1,finale*.40);
+      return {eye:lerpPoint([x+range*Math.sin(theta),y+viewHeight,z+range*Math.cos(theta)],[x-6.2,y+7.8,z-3.8],spread),
+        at:lerpPoint([x,y+.34,z-1.38],[x,1.45,z+.68],spread),fov:lerp(.84,.90,spread)};
+    }
     const focus=orbiting?[x,y+.58,z-.62]:[x+lead,y+.34,z-1.38];
     return {
       eye:[x+range*Math.sin(theta),y+viewHeight,z+range*Math.cos(theta)],
@@ -119,8 +124,8 @@ function makeGame(ctx){
     if(stage===course.length){
       mode="done";previous=null;
       const path=routeLedger.map(side=>side==="high"?"High pass":"Sheltered arch").join(" / ");
-      const score=path+" · five chimneys lit"+(misses?" · "+misses+(misses===1?" retry.":" retries."):" in one flight.");
-      ctx.finish("Christmas delivered!",score,add(pos,[0,1.08,0]));return;
+      const score=path+" · five rooftops stocked"+(misses?" · "+misses+(misses===1?" retry.":" retries."):" in one flight.");
+      ctx.finish("Ready for Christmas Eve!",score,add(pos,[0,1.08,0]));return;
     }
     mode="flight";
     if(g.kind==="fork")routeCueUntil=elapsed+1.55;
@@ -260,8 +265,22 @@ function makeGame(ctx){
       }
     }
     gifts.forEach((g,i)=>{
-      if(!deliveredAt.has(g))return;
       const p=g.chimney;
+      // The roof has a staging basket, then a visibly lit store of presents.
+      m.tube(add(p,[0,-.13,0]),add(p,[0,.008,0]),.31,.40,0x9b7154,18,5);
+      ring(m,add(p,[0,.018,0]),.397,0xb79a73,"xz",.018,4,23);
+      if(!deliveredAt.has(g))return;
+      const cover=Math.min(1,(elapsed-deliveredAt.get(g))*3);
+      for(let k=0;k<3;k++){
+        const a=k*TAU/3;
+        wrappedGift(m,add(p,[Math.cos(a)*.21,.083,Math.sin(a)*.20]),(.16+.018*k)*Math.max(.3,cover),
+          [g.color,0xe6a161,0x72bd9e][k],a);
+      }
+      const [x,y,z]=p;
+      for(let k=0;k<9;k++){
+        const dx=(k-4)*.17;
+        m.sphere([x+dx,y-.18+.08*Math.sin(k*.7),z+.22],[.021,.025,.021],k%3===0?0x88eada:0xffcb78,1,8,5);
+      }
       m.sphere(add(p,[0,.067,0]),[.078,.119,.078],0xffbf86,1,12,8);
       for(let k=0;k<8;k++){
         const a=k*TAU/8+t*.82;

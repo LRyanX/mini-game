@@ -1,15 +1,15 @@
-const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade:0x95bfa1,palette:{sky:0x1a302e,haze:0x46645b},light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.43,.48,.48],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[.60,3.91,11.20],at:[0,2.77,.28],fov:.81}};
+const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade:0x95bfa1,palette:{sky:0x1a302e,haze:0x46645b},light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.43,.48,.48],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[2.30,4.23,11.39],at:[0,2.94,.25],fov:.84}};
 function makeGame(ctx){
   const colors=[0xc22042,0xe6a334,0x2da991,0xa965d2], shapes=["Bauble","Star","Drop","Bell"], letters=["●","★","◆","▲"];
   const trays=shapes.map((_,i)=>[(i-1.5)*.91,.99,1.70]);
   const center=[0,3.27,.27];
   const positions=Array.from({length:12},(_,i)=>{
     const a=Math.PI/2-i*TAU/12;
-    return [Math.cos(a)*1.54,3.27+Math.sin(a)*1.54,.76];
+    return [Math.cos(a)*1.54,3.27+Math.sin(a)*1.54,.76+.20*Math.cos(a*2+.41)];
   });
   const wreathSlots=["12","1","2","3","4","5","6","7","8","9","10","11"];
   const countSlots=positions.length, half=countSlots/2;
-  const innerCenter=[0,3.26,.89];
+  const innerCenter=[0,3.26,1.03];
   const opposite=i=>(i+half)%countSlots;
   const neighbors=i=>[(i+countSlots-1)%countSlots,(i+1)%countSlots];
   let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle;
@@ -60,6 +60,22 @@ function makeGame(ctx){
     m.box(x,y+r*1.05,z,.064*amount,.085*amount,.060*amount,0xd9a24f,0,4);
   }
   function setup(m){
+
+    // Doorjamb, windows, and porch floor give the wreath a real entryway.
+    m.box(0,.33,1.35,11.5,.58,7.8,0x694e47,0,5);
+    for(let i=0;i<22;i++)m.box((i-10.5)*.51,.625,1.41,.023,.015,7.7,0x493b3a,0,5);
+    for(const side of [-1,1]){
+      const x=side*3.34;
+      m.box(x,3.08,-.10,1.03,4.81,.15,0x324f57,0,9);
+      m.box(x,3.08,.12,.10,4.95,.16,0xa27d5a,0,5);
+      for(const y of [1.0,2.02,3.08,4.12,5.47])m.box(x,y,.13,1.12,.069,.17,0xb89671,0,5);
+      m.box(side*2.63,3.16,.09,.21,5.74,.38,0x976f50,0,5);
+      m.box(side*3.68,.92,.79,.94,.56,.75,0x4d382f,0,5);
+      for(let i=0;i<7;i++){
+        const p=[side*3.68+.16*Math.cos(i*2),1.25+i*.15,.80+.13*Math.sin(i*1.8)];
+        m.tube(add(p,[0,-.28,0]),p,.16-.013*i,.008,0x426759,7,0);
+      }
+    }
     // Raised paneling makes the wreath read as a finished piece hung on a door.
     m.box(0,3.35,-.43,4.93,5.62,.105,0x557468,0,5);
     m.box(0,3.35,-.352,4.64,5.35,.06,0x3d6053,0,5);
@@ -188,5 +204,12 @@ function makeGame(ctx){
       }
     }
   }
-  return {reset,setup,draw,gesture};
+
+  function camera(){
+    const still=GAME.camera;
+    const angle=bow?Math.min(1,finale*.48):0;
+    const opening=lerpPoint(still.eye,[2.9,4.55,11.9],angle);
+    return {eye:opening,at:lerpPoint(still.at,[0,2.92,.33],angle),fov:still.fov};
+  }
+  return {reset,setup,draw,gesture,camera};
 }

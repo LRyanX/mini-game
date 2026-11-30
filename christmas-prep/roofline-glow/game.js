@@ -31,7 +31,7 @@ function makeGame(ctx){
       blocked.add(spare.splice(index,1)[0]);
     }
     path=[start];used=0;collar=false;side=0;angle=.04;alert=0;finale=0;
-    ctx.ui("Link the plug to the lanterns.",0);
+    ctx.ui("Link the chalet lanterns.",0);
   }
   const current=()=>path.at(-1);
   const lampCount=()=>lamps.filter(i=>path.includes(i)).length;
@@ -85,17 +85,38 @@ function makeGame(ctx){
     m.box(x,y-.415,z,1.04,.11,.22,0x9daecc,0,6);
   }
   function setup(m){
+
+    // The cabin rests above a cut path. Porch posts and the steps establish scale.
+    const snowY=-.55;
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const y=snowY+i*.087,z=side*(4.78-i*.28);
+        m.box(0,y,z,1.34,.16,.61,i%2?0xa2b1c6:0x8199b4,0,6);
+      }
+      for(const x of [-1.24,1.24]){
+        m.box(x,.12,side*3.86,.105,1.40,.105,0x6b4a49,0,5);
+        m.tube([x,.58,side*3.38],[x,.58,side*4.31],.044,.046,0x8a5b50,8,5);
+        m.sphere([x,.82,side*4.30],[.088,.07,.088],0xb7c9e2,6,14,8);
+      }
+      m.box(0,-.25,side*3.57,2.62,.32,1.11,0x6d4f4b,0,5);
+    }
     // Irregular snow ridges sit behind both sides of the cabin.
     const relief=seeded(398);
     for(const sign of [-1,1]){
       for(let layer=0;layer<2;layer++){
         const z=sign*(17+layer*9);
-        const contour=Array.from({length:20},(_,i)=>[(i-9.5)*2.15,3.1+Math.sin(i*1.13+layer)*1.34+relief()*2.3+layer*1.05,z+sign*(relief()-.5)*2.6]);
+        const contour=Array.from({length:31},(_,i)=>{
+          const x=(i-15)*1.52,y=3.05+Math.sin(i*.37+layer)*1.1+Math.sin(i*.83)*.48+relief()*.65+layer*1.64;
+          return [x,y,z+sign*.30*Math.sin(i*.45)];
+        });
+        const foot=contour.map(([x])=>[x,-.84,z-sign*2.3]);
+        const snow=contour.map((p,i)=>lerpPoint(p,foot[i],.27+relief()*.12));
         for(let i=1;i<contour.length;i++){
-          const a=contour[i-1],b=contour[i],foot=[(a[0]+b[0])*.5,-.85,z-sign*2];
-          const midA=lerpPoint(a,foot,.28+relief()*.21),midB=lerpPoint(b,foot,.43+relief()*.20);
-          m.quad(midA,midB,[b[0],-.8,b[2]],foot,layer?0x5d6786:0x3a526f,8);
-          m.quad(a,b,midB,midA,layer?0x677493:0x637c9a,8);
+          const stone=[snow[i-1],snow[i],foot[i],foot[i-1]];
+          const cap=[contour[i-1],contour[i],snow[i],snow[i-1]];
+          if(sign>0){stone.reverse();cap.reverse();}
+          m.quad(...stone,layer?0x627292:0x4f6487,8);
+          m.quad(...cap,layer?0x9e9fbe:0x8597b2,8);
         }
       }
     }

@@ -3,15 +3,27 @@ function makeGame(ctx){
   const sections=[-1.49,0,1.49];
   const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
   let gauge,size,selected,cut,cueAt,tool,profile,blade,accepted,complete,finale,dust;
-  let finishPhase,passes,stroke,polish;
+  let finishPhase, passes, stroke, polish, oilSide, turnAngle, targetAngle;
   function reset(){
     const options=[[.38,.61,.43],[.62,.41,.56],[.43,.53,.33]];
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
-    finishPhase=0;passes=0;stroke=null;polish=0;
+    finishPhase=0;passes=0;stroke=null;polish=0;oilSide=0;turnAngle=0;targetAngle=0;
     profile=Math.random()<.5?[0,1,1]:[1,0,0];blade=0;accepted=[false,false,false];finale=0;dust=0;
     ctx.ui("Match blade and guide.",0);
   }
   function setup(m){
+
+    // A stepped workshop recess holds real cabinet faces and tool rails.
+    for(const x of [-4.64,4.64]){
+      m.box(x,1.42,-.14,.22,4.11,7.88,0x38554e,0,5);
+      m.box(x*.91,.72,-2.17,.61,1.51,2.01,0x5c4941,0,5);
+      m.box(x*.91,1.52,-2.17,.73,.15,2.13,0xa17857,0,5);
+      for(let i=0;i<5;i++){
+        const y=1.9+(i%3)*.35,z=-3.1+i*.41;
+        m.tube([x*.86,y-.21,z],[x*.86,y+.15,z],.036,.022,0xc19761,7,5);
+        m.tube([x*.86,y+.15,z],[x*.86,y+.22,z],.021,.019,0x9da7a0,7,4);
+      }
+    }
     // Green workshop glazing and recessed panels give the lit lathe a place.
     m.box(0,2.30,-4.08,11.18,5.22,.35,0x314b46,0,5);
     m.box(.25,2.67,-3.86,6.85,3.01,.115,0x1c3435,0,8);
@@ -79,14 +91,16 @@ function makeGame(ctx){
     }else ctx.ui("Reverse direction for a finishing pass.",progress());
   }
   function oil(){
-    polish=Math.min(1,polish+.22);
-    ctx.cue(227+polish*109,.24,"wood",.61);
+    if(oilSide===0&&polish>=.5)return;
+    polish=Math.min(oilSide===0?.5:1,polish+.22);
+    ctx.cue(214+polish*98,.22,"wood",.46);
+    if(oilSide===0&&polish===.5){ctx.ui("Turn the spindle for the far side.",progress());return;}
     if(polish===1){
       complete=true;ctx.finish("Spindle finished!","Flat lands, V-grooves and an oiled cedar finish.",[0,1.4,0]);
     }else ctx.ui("Spread the oil until the grain shines.",progress());
   }
   function gesture(phase,p,project){
-    if(!finishPhase||complete)return;
+    if(!finishPhase||complete||(finishPhase===2&&oilSide===0&&polish>=.5)||Math.abs(turnAngle-targetAngle)>.4)return;
     const a=project(passes%2?right:left),b=project(passes%2?left:right);
     const axis=[b[0]-a[0],b[1]-a[1]],length=axis[0]*axis[0]+axis[1]*axis[1];
     const f=clamp(((p[0]-a[0])*axis[0]+(p[1]-a[1])*axis[1])/length,0,1);
@@ -115,6 +129,7 @@ function makeGame(ctx){
   }
   function tick(dt,t){
     tool=lerp(tool,sections[selected],Math.min(1,dt*10));
+    turnAngle=lerp(turnAngle,targetAngle,Math.min(1,dt*5.6));
     if(complete){finale+=dt;return;}
     if(!cut)return;
     dust+=dt;
@@ -128,7 +143,7 @@ function makeGame(ctx){
   function draw(m,t){
     sections.forEach((x,i)=>{
       const r=size[i],target=gauge[i],good=accepted[i];
-      const color=polish>.25?[0xc89562,0xba7948,0xc48a54][i]:[0xbd8454,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
+      const color=polish>.73?[0xc89562,0xba7948,0xc48a54][i]:[0xbd8454,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
       if(profile[i]===1&&r<.80){
         m.tube([x-.74,1.33,0],[x-.41,1.33,0],r+shoulder,r+shoulder,color,26,5);
         m.tube([x-.41,1.33,0],[x,1.33,0],r+shoulder,r,color,26,5);
@@ -152,9 +167,19 @@ function makeGame(ctx){
         previous=p;
       }
       for(let k=0;k<4;k++){
-        const a=t*(i%2?9:13)+k*TAU/4;
+        const a=(finishPhase?turnAngle:t*(i%2?9:13))+k*TAU/4;
         const y=1.33+Math.sin(a)*r,z=Math.cos(a)*r;
-        m.tube([x-.455,y,z],[x+.475,y,z],.009,.008,0xe9b179,5,5);
+        const oiled=finishPhase===2&&(k===0?polish>=.22:k===1?polish>=.44:polish>=.73);
+        m.tube([x-.455,y,z],[x+.475,y,z],.010,.008,oiled?0xf0c992:[0xc68e58,0xe7ae73,0xa66542,0xc88955][k],5,oiled?9:5);
+      }
+      if(finishPhase){
+        // The knot stays on the same face as the spindle turns.
+        const around=turnAngle+.34+i*.25;
+        for(let k=0;k<8;k++){
+          const a=k*TAU/8,b=a+TAU/8;
+          const knotPoint=angle=>[x+.22*Math.cos(angle),1.33+(r+.006)*Math.sin(around+.13*Math.sin(angle)),(r+.006)*Math.cos(around+.13*Math.sin(angle))];
+          m.tube(knotPoint(a),knotPoint(b),.012,.011,0x8a5336,6,5);
+        }
       }
       if(!cut&&!complete&&!finishPhase)ctx.mark("section"+i,["Left","Center","Right"][i]+" · "+(profile[i]?"V guide":"flat guide"),[x,.47,1.00],()=>select(i),{kind:"dot",symbol:good?"✓":profile[i]?"∨":"―"});
     });
@@ -184,7 +209,13 @@ function makeGame(ctx){
         m.gem((j%3-1)*1.45+.40*Math.cos(a),1.55+(j%11)*.096,.63+.27*Math.sin(a),.023,.056,.023,0xf3c49b,4,a,1);
       }
     }
-    if(finishPhase&&!complete){
+    if(finishPhase===2&&!complete&&oilSide===0&&polish>=.5){
+      ctx.control("crank","Turn spindle",()=>{
+        oilSide=1;targetAngle+=Math.PI;stroke=null;
+        ctx.cue(192,.36,"wood",.44);ctx.ui("Oil the exposed side.",progress());
+      },{kind:"active"});
+    }
+    if(finishPhase&&!complete&&!(finishPhase===2&&oilSide===0&&polish>=.5)){
       const p=passes%2?[right,left]:[left,right],space=lerpPoint(p[0],p[1],stroke||.04);
       m.box(space[0],space[1],space[2]+.139,.40,.14,.25,finishPhase===1?0xae6c64:0xe0ba86,0,10);
       m.tube(p[0],p[1],.013,.013,0xf1d2a0,6,1);

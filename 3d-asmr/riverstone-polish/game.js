@@ -37,8 +37,25 @@ function makeGame(ctx){
     return dot(direction(p.a,p.e),unit(sub(GAME.camera.eye,surface(p.a,p.e))))>.21;
   }
   function setup(m){
+
+    // The painted gorge is distant. Slate ledges and reeds occupy real near and mid-depth.
+    const bank=seeded(116);
+    for(const side of [-1,1]){
+      for(let i=0;i<13;i++){
+        const z=-6.7+i*.64, x=side*(3.12+bank()*.94+(i>9?.30:0)),w=.34+bank()*.63;
+        const h=.19+bank()*.56;
+        m.oval(x,.095+h*.47,z,w,h,.35+bank()*.43,0x405861,bank()*5,13,13);
+        m.oval(x,.10+h*.86,z-.08,w*.54,h*.16,.32,0x526e64,bank()*2,13,11);
+        if(i%4===0){
+          for(let j=0;j<4;j++){
+            const t=[x-.11+j*.081,.29+h,z+.12-j*.082];
+            m.tube(t,add(t,[-side*.13,.24+bank()*.28,.12]),.018,.003,0x638b71,6,8);
+          }
+        }
+      }
+    }
     const water=.118;
-    m.quad([-9,water,-9],[-9,water,9],[9,water,9],[9,water,-9],0x416473,12);
+    m.quad([-9,water,-12],[-9,water,9],[9,water,9],[9,water,-12],0x416473,12);
     const rockTint=[0x3b4c59,0x495a60,0x314554,0x3a5260];
     m.oval(0,.191,-.20,1.47,.139,1.07,0x445659,.38,13,15);
     m.oval(-.38,.194,.10,1.20,.119,.86,0x536561,.66,13,14);
@@ -121,7 +138,7 @@ function makeGame(ctx){
     if(state===3){
       yawGoal+=dx*.014;
       pitchGoal=clamp(pitchGoal-dy*.014,-1.37,1.37);
-      if(time>=cueAt&&distance>2){ctx.cue(169,.16,"water",.31);cueAt=time+.19;}
+      if(time>=cueAt&&distance>2){ctx.cue(169+Math.min(distance,40)*2,.17,"water",Math.min(.35,.18+distance*.004));cueAt=time+.21;}
     }else if(contact>=0&&distance>1){
       const site=patches[contact],q=project(surface(site.a,site.e,.025));
       if(Math.hypot(q[0]-p[0],q[1]-p[1])<83)rub(contact,Math.min(.21,distance*.013));

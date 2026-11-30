@@ -3,7 +3,7 @@ function makeGame(ctx){
   const pitches=[392,440,493.88,523.25,587.33,659.25,698.46];
   const names=["G","A","B","C","D","E","F"];
   const xs=[-1.49,0,1.49], colors=[0xb98a4c,0xc5ac63,0xc99062];
-  const players=[1,2,4];
+  const players=[1,2,4], depth=[-.22,1.06,.40];
   let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord;
   function reset(){
     const n=Math.floor(Math.random()*3);
@@ -18,6 +18,20 @@ function makeGame(ctx){
     ctx.ui("Listen. Match the chime to the reference.",0);
   }
   function setup(m){
+
+    // Different arms suspend the bells from near, middle and far locations.
+    m.box(-3.69,2.74,1.11,.17,5.66,4.97,0x293f45,0,8);
+    m.box(3.92,2.74,1.22,.17,5.65,5.49,0x263e41,0,8);
+    m.box(0,-.16,1.05,10.21,.23,6.09,0x475b56,0,5);
+    for(let i=0;i<3;i++){
+      const x=xs[i],z=depth[i];
+      m.tube([x,4.89,-.31],[x,4.89,z+.22],.087,.044,0x9d734e,11,4);
+      m.sphere([x,4.87,z],[.129,.074,.09],0xc79d6b,4,12,8);
+    }
+    for(const x of [-3.58,3.78]){
+      m.box(x,1.82,1.34,.123,4.45,.16,0xa58059,0,5);
+      for(const y of [.16,3.97])m.box(x,y,1.15,.135,.095,4.44,0x795f4e,0,5);
+    }
     // A curved gilded screen behind the hanging chimes catches their warm reflections.
     for(let arc=0;arc<3;arc++){
       let previous;
@@ -63,7 +77,10 @@ function makeGame(ctx){
   function ringTone(i){
     ringing[i]=1.1;
     const f=pitches[pegs[i]];
-    ctx.cue(f,1.25);ctx.cue(f*2,.56,"bell",.30,.025);ctx.cue(f*3,.28,"bell",.17,.045);
+    const pan=xs[i]*.36;
+    ctx.cue(f,1.25,"bell",.67,0,pan);
+    ctx.cue(f*2,.56,"bell",.23,.025,pan);
+    ctx.cue(f*3,.28,"bell",.11,.045,pan);
   }
   function play(i,verify){
     if(phase==="done"||playback)return;
@@ -80,7 +97,7 @@ function makeGame(ctx){
         ctx.ui("Match the other lit chimes before the tone fades.",progress());return;
       }
       chord=0;waitForChord=0;cursor++;
-      ctx.sparkle([xs[i],2.18,0],0xccedd0,10);
+      ctx.sparkle([xs[i],2.18,depth[i]],0xccedd0,10);
       if(cursor===phrase.length){
         if(movement===phrases.length-1){
           phase="done";
@@ -143,19 +160,19 @@ function makeGame(ctx){
     xs.forEach((x,i)=>{
       const r=Math.max(0,ringing[i]-dt);ringing[i]=r;
       const sway=.084*Math.sin(t*30)*r;
-      const y=2.92-i*.27,len=1.44-pegs[i]*.092;
-      m.tube([x,4.82,0],[x+sway,y+.45,0],.012,.014,0xd6bf81,6,4);
-      m.tube([x+sway,y+.48,0],[x+sway,y-len,0],.253,.216,colors[i],25,4);
-      m.tube([x+sway,y-len-.017,0],[x+sway,y-len+.009,0],.220,.220,0x694c46,26,4);
-      m.tube([x+sway,y-len-.033,0],[x+sway,y-len-.25,0],.026,.019,0xdba86e,8,4);
-      m.gem(x+sway,y-len-.28,0,.115,.132,.11,verified[i]?0xa3e7bd:0xd8af74,7,t*.5,verified[i]?1:4);
+      const y=3.12-i*.23,len=1.44-pegs[i]*.092,z=depth[i];
+      m.tube([x,4.82,z],[x+sway,y+.45,z],.012,.014,0xd6bf81,6,4);
+      m.tube([x+sway,y+.48,z],[x+sway,y-len,z],.253,.216,colors[i],25,4);
+      m.tube([x+sway,y-len-.017,z],[x+sway,y-len+.009,z],.220,.220,0x694c46,26,4);
+      m.tube([x+sway,y-len-.033,z],[x+sway,y-len-.25,z],.026,.019,0xdba86e,8,4);
+      m.gem(x+sway,y-len-.28,z,.115,.132,.11,verified[i]?0xa3e7bd:0xd8af74,7,t*.5,verified[i]?1:4);
       if(r){
         for(let k=0;k<3;k++){
           const stretch=(1.1-r)*(.18+k*.14);
-          ring(m,[x+sway,y-.22,.15+k*.037],.25+stretch+k*.068,0xe7cb97,"xy",.010,1,21);
+          ring(m,[x+sway,y-.22,z+.15+k*.037],.25+stretch+k*.068,0xe7cb97,"xy",.010,1,21);
         }
       }
-      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
+      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,z+.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
     });
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
     m.gem(0,.50,1.27,.17,.21,.18,0xe2b378,6,t*.35,brief?1:4);

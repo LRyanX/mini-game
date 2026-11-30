@@ -45,7 +45,7 @@ function activate() {
   if (audio.state !== "running") audio.resume().catch(() => {});
 }
 
-function cue(freq = 440, duration = .25, texture = "bell", intensity = 1, delay = 0) {
+function cue(freq = 440, duration = .25, texture = "bell", intensity = 1, delay = 0, pan = 0) {
   if (muted || !audio) return;
   const t = audio.currentTime + delay;
   const oscillator = audio.createOscillator(), envelope = audio.createGain();
@@ -55,7 +55,13 @@ function cue(freq = 440, duration = .25, texture = "bell", intensity = 1, delay 
   envelope.gain.setValueAtTime(.0001, t);
   envelope.gain.exponentialRampToValueAtTime(.055 * intensity, t + .019);
   envelope.gain.exponentialRampToValueAtTime(.0001, t + duration);
-  oscillator.connect(envelope).connect(audio.destination);
+  let output = audio.destination;
+  if (pan && audio.createStereoPanner) {
+    output = audio.createStereoPanner();
+    output.pan.value = clamp(pan, -.8, .8);
+    output.connect(audio.destination);
+  }
+  oscillator.connect(envelope).connect(output);
   oscillator.start(t);
   oscillator.stop(t + duration + .01);
   if (texture === "bell") return;
@@ -67,7 +73,7 @@ function cue(freq = 440, duration = .25, texture = "bell", intensity = 1, delay 
   body.gain.setValueAtTime(.0001, t);
   body.gain.exponentialRampToValueAtTime(.15 * intensity, t + .035);
   body.gain.exponentialRampToValueAtTime(.0001, t + duration);
-  dust.connect(filter).connect(body).connect(audio.destination);
+  dust.connect(filter).connect(body).connect(output);
   dust.start(t, Math.random() * .8);
   dust.stop(t + duration + .01);
 }
