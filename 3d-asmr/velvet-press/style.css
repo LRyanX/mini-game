@@ -1,0 +1,37 @@
+:root{color-scheme:dark;font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;color:#fff7e8;background:#13131a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+[hidden]{display:none!important}
+#game{position:absolute;inset:0;margin:auto;max-width:550px;overflow:hidden;isolation:isolate;background:#191e22;--accent:#ffd797;--dark:#211f24}
+#world{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 19px) 22px 58px;background:linear-gradient(#151925dc,#16162143 60%,transparent);pointer-events:none}
+.eyebrow{margin:0 0 3px;font-size:10px;letter-spacing:.19em;color:var(--accent);font-weight:750}
+h1{font:650 clamp(28px,7.8vw,42px)/1.04 Georgia,serif;margin:0 56px 8px 0;letter-spacing:-.035em}
+#hint{margin:0;font-size:13px;font-weight:650;color:#fff2dc;max-width:270px;text-wrap:balance;min-height:18px}
+#meter{position:relative;margin-top:10px;width:72px;height:3px;background:#f5edd855;border-radius:9px;overflow:hidden}
+#fill{position:absolute;inset:0;transform:scaleX(0);transform-origin:left;background:var(--accent);transition:transform .22s}
+#sound{position:absolute;right:20px;top:calc(env(safe-area-inset-top,0px) + 16px);min-height:43px;min-width:43px;pointer-events:auto;padding:0;border:1px solid #fff5d43e;border-radius:50%;background:#16162167;backdrop-filter:blur(9px);display:grid;place-items:center}
+#sound svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed="false"] .waves,#sound[aria-pressed="true"] .slash{display:none}
+#targets{position:absolute;inset:0;pointer-events:none}
+.marker{position:absolute;top:0;left:0;pointer-events:auto;border:1px solid #fff4dc70;border-radius:999px;min-width:43px;min-height:43px;padding:4px 10px;background:#181f28c7;box-shadow:0 5px 18px #1117;backdrop-filter:blur(8px);color:#fff3d9;font-size:11px;font-weight:750;white-space:nowrap}
+.marker[data-kind="dot"]{width:45px;height:45px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;color:transparent}
+.marker[data-kind="dot"]::after{content:attr(data-symbol);position:absolute;inset:9px;display:grid;place-items:center;border-radius:50%;background:#1a20287d;color:#fff4d5;border:1px solid #fff6c2ce;text-shadow:0 1px 4px #222;font-weight:800;font-size:13px}
+.marker[data-kind="touch"]{width:53px;height:53px;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none;color:transparent;touch-action:none}
+.marker[data-kind="active"]{border-color:var(--accent);color:var(--accent)}
+.marker:disabled{opacity:.57}
+#controls{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 17px);display:flex;justify-content:center;gap:8px;pointer-events:none}
+.control{pointer-events:auto;min-height:44px;padding:0 14px;border:1px solid #fff2d658;border-radius:999px;background:#1d2227c9;backdrop-filter:blur(8px);font-size:12px;font-weight:750}
+.control:disabled{opacity:.5}
+#outcome{position:absolute;bottom:0;left:0;right:0;padding:24px 24px calc(20px + env(safe-area-inset-bottom,0px));background:#181d25df;backdrop-filter:blur(13px);border-top:1px solid #fff6dc45;animation:finish-in .35s ease both}
+#outcome h2{margin:0;color:var(--accent);font:650 30px/1.1 Georgia,serif}
+#result{margin:7px 0 15px;color:#fff4dd;font-size:13px}
+#replay{display:block;width:100%;min-height:45px;padding:0 14px;background:var(--accent);color:#181624;border:0;border-radius:12px;font-weight:800}
+#failure{position:absolute;inset:32% 20px auto;padding:18px;background:#121616e8;border-radius:12px}
+@keyframes finish-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-height:680px){#hud{padding-top:calc(env(safe-area-inset-top,0px) + 11px)}#sound{top:calc(env(safe-area-inset-top,0px) + 10px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.marker[data-kind="trace"]{padding:0;min-width:1px;min-height:1px;width:3px;height:3px;opacity:.001;background:transparent;border:0}
+.marker[data-kind="trace"]:focus-visible{opacity:1;width:44px;height:44px;color:transparent;background:#fff3d433}

@@ -1,18 +1,34 @@
 # Mini Games
 
-Twenty standalone 3D H5 games across two independent briefs. Each brief has its own top-level folder and each game inside it has a complete WebGL scene, English UI, sound, three physically connected spaces with different objectives, and replay.
-
-Each game has four or five distinct challenges across three rooms, including mechanics designed exclusively for that game. Play again changes the orders, boards, routes, and operating conditions.
-
-Each room starts with three tries. Committed errors spend a try. Each challenge timer begins after the first gameplay action. Retry keeps completed challenges and earlier room rewards.
-
-Tap objects and floor tiles in the 3D scene. Lights, silhouettes, progress marks, and short goals guide play, and touching the goal expands the instructions. Each game has a scene-specific 3D ending driven by its three completed tasks.
-
-Open any game’s `index.html` in a modern browser. To serve the whole repository locally, run `python3 -m http.server 8000` from this directory.
+Standalone portrait 3D H5 games organized by brief. Each game includes its own WebGL scene, English controls, sound and replay. Open any game’s `index.html` in a modern browser, or run `python3 -m http.server 8000` from the repository root.
 
 ## Codex Skill
 
 Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit them to GitHub, and import a pinned build as editable drafts on the requested game platform. [安装和使用说明](docs/mini-game-production.md)
+
+## Christmas Prep
+
+[Open the Christmas Prep brief folder](christmas-prep/)
+
+| Game | What you do |
+| --- | --- |
+| [Wreath Atelier](christmas-prep/wreath-atelier/) | Match six ornaments to a fir wreath and tie its velvet bow |
+| [Roofline Glow](christmas-prep/roofline-glow/) | Route a limited length of cable across the chalet roof to light the star |
+| [Parcel Fold](christmas-prep/parcel-fold/) | Fold the foil paper around the gift in order and pull the ribbon |
+| [Cookie Icing](christmas-prep/cookie-icing/) | Trace three icing patterns across a holiday cookie tray |
+| [Mantel Express](christmas-prep/mantel-express/) | Switch the toy railway and deliver five gifts to their matching stations |
+
+## 3D ASMR
+
+[Open the 3D ASMR brief folder](3d-asmr/)
+
+| Game | What you do |
+| --- | --- |
+| [Riverstone Polish](3d-asmr/riverstone-polish/) | Scrub six rough patches from both faces of a wet riverstone |
+| [Velvet Press](3d-asmr/velvet-press/) | Time light, medium and deep presses to emboss a velvet tile |
+| [Chime Bench](3d-asmr/chime-bench/) | Listen to and tune three swinging bronze chimes to their references |
+| [Quiet Pour](3d-asmr/quiet-pour/) | Stop the water stream at the gold marks on three glass vessels |
+| [Cedar Turn](3d-asmr/cedar-turn/) | Shave three sections of a spinning cedar blank to their gauges |
 
 ## Black Friday
 
