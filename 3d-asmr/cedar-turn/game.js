@@ -1,10 +1,13 @@
-const GAME={title:"Cedar Turn",description:"Position a lathe tool and shave a cedar blank until it fits the three brass gauges.",accent:"#f7c38a",form:"vault",grade:0x659b9b,palette:{sky:0x21262c,haze:0x57434a},lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.57,.47,.43],key:[1,.83,.65],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
+const GAME={title:"Cedar Turn",description:"Shape cedar against brass guides, sand with the grain and finish it with oil.",accent:"#f7c38a",form:"vault",grade:0x659b9b,palette:{sky:0x21262c,haze:0x57434a},lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.57,.47,.43],key:[1,.83,.65],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
 function makeGame(ctx){
   const sections=[-1.49,0,1.49];
+  const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
   let gauge,size,selected,cut,cueAt,tool,profile,blade,accepted,complete,finale,dust;
+  let finishPhase,passes,stroke,polish;
   function reset(){
     const options=[[.38,.61,.43],[.62,.41,.56],[.43,.53,.33]];
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
+    finishPhase=0;passes=0;stroke=null;polish=0;
     profile=Math.random()<.5?[0,1,1]:[1,0,0];blade=0;accepted=[false,false,false];finale=0;dust=0;
     ctx.ui("Match the blade to the guide shape.",0);
   }
@@ -35,7 +38,7 @@ function makeGame(ctx){
     }
   }
   const valid=i=>Math.abs(size[i]-gauge[i])<(profile[i]===0?.069:.053);
-  const progress=()=>accepted.filter(Boolean).length/3;
+  const progress=()=>(accepted.filter(Boolean).length+passes+polish)/6;
   function stop(){
     if(!cut)return;
     cut=false;
@@ -48,10 +51,44 @@ function makeGame(ctx){
       accepted[i]=true;ctx.cue(513+i*70,.50);
       ctx.sparkle([sections[i],1.75,.39],0xf0bc89,19);
       if(accepted.every(Boolean)){
-        complete=true;ctx.finish("Spindle finished!","Smooth lands and V-grooves fit the three brass guides.",[0,1.4,0]);return;
+        finishPhase=1;ctx.ui("Sand with the grain. Follow the arrow along the spindle.",progress());return;
       }
       ctx.ui("Good fit. Pick another section.",progress());
     }else ctx.ui("Keep shaving to the brass guide.",progress());
+  }
+  function pass(){
+    stroke=null;passes++;
+    ctx.cue(255+passes*63,.41,"felt",.66);
+    if(passes===2){
+      finishPhase=2;ctx.ui("Rub on the finishing oil to reveal the wood grain.",progress());
+    }else ctx.ui("Reverse direction for a finishing pass.",progress());
+  }
+  function oil(){
+    polish=Math.min(1,polish+.22);
+    ctx.cue(227+polish*109,.24,"wood",.61);
+    if(polish===1){
+      complete=true;ctx.finish("Spindle finished!","Flat lands, V-grooves and an oiled cedar finish.",[0,1.4,0]);
+    }else ctx.ui("Spread the oil until the grain shines.",progress());
+  }
+  function gesture(phase,p,project){
+    if(!finishPhase||complete)return;
+    const a=project(passes%2?right:left),b=project(passes%2?left:right);
+    const axis=[b[0]-a[0],b[1]-a[1]],length=axis[0]*axis[0]+axis[1]*axis[1];
+    const f=clamp(((p[0]-a[0])*axis[0]+(p[1]-a[1])*axis[1])/length,0,1);
+    const point=[a[0]+axis[0]*f,a[1]+axis[1]*f];
+    const close=Math.hypot(p[0]-point[0],p[1]-point[1])<41;
+    if(phase==="end"){stroke=null;return;}
+    if(phase==="down"){stroke=close&&f<.26?f:null;return;}
+    if(stroke===null||!close)return;
+    if(f<stroke-.13){ctx.ui("Follow the arrows along the grain.",progress());stroke=null;return;}
+    if(f-stroke>.055){
+      ctx.cue(188+f*116,.16,finishPhase===1?"felt":"wood",.47);
+      stroke=f;
+    }
+    if(f>.83){
+      if(finishPhase===1)pass();
+      else{oil();stroke=null;}
+    }
   }
   function select(i){
     selected=i;ctx.cue(192+i*46,.25,"wood",.51);
@@ -76,7 +113,7 @@ function makeGame(ctx){
   function draw(m,t){
     sections.forEach((x,i)=>{
       const r=size[i],target=gauge[i],good=accepted[i];
-      const color=[0xbd8454,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
+      const color=polish>.25?[0xc89562,0xba7948,0xc48a54][i]:[0xbd8454,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
       if(profile[i]===1&&r<.80){
         m.tube([x-.74,1.33,0],[x-.41,1.33,0],r+shoulder,r+shoulder,color,26,5);
         m.tube([x-.41,1.33,0],[x,1.33,0],r+shoulder,r,color,26,5);
@@ -104,7 +141,7 @@ function makeGame(ctx){
         const y=1.33+Math.sin(a)*r,z=Math.cos(a)*r;
         m.tube([x-.455,y,z],[x+.475,y,z],.009,.008,0xe9b179,5,5);
       }
-      if(!cut&&!complete)ctx.mark("section"+i,["Left","Center","Right"][i]+" · "+(profile[i]?"V guide":"flat guide"),[x,.47,1.00],()=>select(i),{kind:"dot",symbol:good?"✓":profile[i]?"∨":"―"});
+      if(!cut&&!complete&&!finishPhase)ctx.mark("section"+i,["Left","Center","Right"][i]+" · "+(profile[i]?"V guide":"flat guide"),[x,.47,1.00],()=>select(i),{kind:"dot",symbol:good?"✓":profile[i]?"∨":"―"});
     });
     m.box(tool,.57,1.26,.57,.20,.64,0x435e60,0,4);
     const tip=[tool,1.33,cut?size[selected]:1.04];
@@ -118,7 +155,7 @@ function makeGame(ctx){
       if(i===0)m.box(x,.15,z+.26,.14,.036,.20,0xc1d3c9,0,4);
       else m.gem(x,.15,z+.27,.077,.109,.12,0xd5bb8b,4,.785,4);
       if(blade===i)ring(m,[x,.08,z],.42,0xcaa778,"xz",.015,1,20);
-      if(!complete&&!cut)ctx.mark("blade"+i,i===0?"Flat blade":"V blade",[x,.21,z+.31],()=>choose(i),{kind:blade===i?"active":"label"});
+      if(!complete&&!cut&&!finishPhase)ctx.mark("blade"+i,i===0?"Flat blade":"V blade",[x,.21,z+.31],()=>choose(i),{kind:blade===i?"active":"label"});
     }
     if(dust>0&&cut){
       for(let i=0;i<9;i++){
@@ -132,7 +169,17 @@ function makeGame(ctx){
         m.gem((j%3-1)*1.45+.40*Math.cos(a),1.55+(j%11)*.096,.63+.27*Math.sin(a),.023,.056,.023,0xf3c49b,4,a,1);
       }
     }
-    if(!complete)ctx.control("shave",cut?"Shaving…":"Hold to shave",()=>{},{
+    if(finishPhase&&!complete){
+      const p=passes%2?[right,left]:[left,right],space=lerpPoint(p[0],p[1],stroke||.04);
+      m.box(space[0],space[1],space[2]+.139,.40,.14,.25,finishPhase===1?0xae6c64:0xe0ba86,0,10);
+      m.tube(p[0],p[1],.013,.013,0xf1d2a0,6,1);
+      for(const side of [-1,1]){
+        m.tube(p[1],add(p[1],[(passes%2?1:-1)*.26,0,side*.13]),.016,.010,0xffd5a3,6,1);
+      }
+      if(finishPhase===2)ctx.mark("oil","Rub oil into the cedar",add(space,[0,.32,.09]),oil,{kind:"trace"});
+      else ctx.mark("sand","Sand along the grain",add(space,[0,.32,.09]),pass,{kind:"trace"});
+    }
+    if(!complete&&!finishPhase)ctx.control("shave",cut?"Shaving…":"Hold to shave",()=>{},{
       hold(duration,phase){
         if(phase==="start"){
           if(accepted[selected]){ctx.ui("This section already fits.",progress());return;}
@@ -147,5 +194,5 @@ function makeGame(ctx){
       }
     });
   }
-  return {reset,setup,tick,draw};
+  return {reset,setup,tick,draw,gesture};
 }

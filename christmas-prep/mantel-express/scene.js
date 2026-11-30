@@ -61,7 +61,7 @@ function lodge(m,x,y,z,width,depth,bodyHeight,tint){
 function stoneArch(m,x,z,w,crown){
   const base=groundHeight(x,z)+.16,floor=.48;
   const rootY=base+floor, ry=crown-rootY;
-  const tip=(a,d,zoff)=>[x+Math.cos(a)*(w+d),rootY+Math.sin(a)*(ry+d),z+zoff];
+  const tip=(a,d,zoff)=>[x+Math.cos(a)*(w+d),rootY+Math.pow(Math.max(0,Math.sin(a)),.73)*(ry+d),z+zoff];
   for(let i=0;i<17;i++){
     const a=i*Math.PI/17,b=(i+1)*Math.PI/17, tint=i%2?0x657185:0x566681;
     m.quad(tip(a,0,.28),tip(b,0,.28),tip(b,.30,.28),tip(a,.30,.28),tint,8);
@@ -79,7 +79,7 @@ function stoneArch(m,x,z,w,crown){
   }
 }
 
-function winterValley(m,outposts,arch){
+function winterValley(m,outposts,arches){
   const r=seeded(93);
   const step=1.65;
   function snowVertex(x,z){
@@ -89,11 +89,11 @@ function winterValley(m,outposts,arch){
     const color=[.586+roll,.664+roll,.823+roll*.86];
     m.data.push(x,h,z,...normal,...color,6);
   }
-  for(let z=-64;z<18;z+=step)for(let x=-17;x<18;x+=1.50){
+  for(let z=-77;z<18;z+=step)for(let x=-17;x<18;x+=1.50){
     snowVertex(x,z);snowVertex(x,z+step);snowVertex(x+1.5,z+step);
     snowVertex(x,z);snowVertex(x+1.5,z+step);snowVertex(x+1.5,z);
   }
-  for(let z=-53;z<12;z+=2.98){
+  for(let z=-73;z<12;z+=2.98){
     for(const side of [-1,1]){
       const x=side*(3.7+r()*4.1),y=groundHeight(x,z);
       snowPine(m,x,y,z+r()*1.54,.63+r()*2.0,Math.floor(r()*5000+1));
@@ -106,7 +106,7 @@ function winterValley(m,outposts,arch){
     for(let ridge=0;ridge<2;ridge++){
       const x=side*(11+ridge*5.2);
       let lastEdge;
-      for(let i=0;i<=18;i++){
+      for(let i=0;i<=19;i++){
         const z=17-i*5.9, crest=2.1+ridge*1.14+(.51+.48*Math.sin(i*.66+ridge))*2.48;
         const edge=[[x-side*(2.75+ridge*.96),.16,z+.92],[x-side*.99,crest*.58,z-.40],[x+side*(.74+.23*Math.cos(i*.56)),crest,z-.79]];
         if(lastEdge){
@@ -127,7 +127,11 @@ function winterValley(m,outposts,arch){
     m.tube([xx,groundHeight(xx,z),z+.56],[xx,.97,z+.56],.030,.023,0x554b67,8,4);
     m.sphere([xx,.98,z+.58],[.071,.108,.063],0xffc77e,1,11,8);
   }
-  stoneArch(m,arch.x,arch.z,arch.rx+.10,arch.y+arch.ry+.35);
+  for(const arch of arches)stoneArch(m,arch.x,arch.z,arch.rx+.43,arch.y+arch.ry+.98);
+  for(let j=0;j<12;j++){
+    const z=-43+j*.42,x=-2.24-.24*Math.cos(j*.84),y=groundHeight(x,z);
+    m.oval(x,y+.13,z,.38,.176,.347,0xa1b0d2,j*.9,6,10);
+  }
   for(let i=0;i<4;i++){
     const z=-26.2-i*1.07;
     m.box(-2.2,.35+.075*Math.sin(i),z,2.21,.65,1.04,0x63759c,.11,8);

@@ -2,7 +2,7 @@
 
 const GAME={
   title:"Santa's Sleigh Run",
-  description:"Fly a reindeer sleigh through a 3D village, choose the sheltered arch or windy ridge, and time three rooftop gift drops.",
+  description:"Deliver five gifts across two valleys by steering the reindeer sleigh, choosing sheltered or windy routes and timing each chimney drop.",
   presentation:"rail",accent:"#ffd394",form:"ice",grade:0xa9c0eb,
   palette:{sky:0x10152e,haze:0x344668},light:[-.48,.68,.64],
   ambient:[.40,.46,.61],key:[.96,.93,1.06],
@@ -13,33 +13,43 @@ function makeGame(ctx){
   const gifts=[
     {kind:"gift",color:0xcb728c,level:0,chimney:[.40,0,-5.72],tolerance:.65},
     {kind:"gift",color:0x88589d,level:1,chimney:[.94,0,-21.82],tolerance:.48},
-    {kind:"gift",color:0x5f618e,level:2,chimney:[-.96,0,-36.52],tolerance:.38}
+    {kind:"gift",color:0x5f618e,level:2,chimney:[-.96,0,-36.52],tolerance:.39},
+    {kind:"gift",color:0x628b83,level:3,chimney:[1.16,0,-51.74],tolerance:.41},
+    {kind:"gift",color:0xb75e78,level:4,chimney:[-1.25,0,-62.34],tolerance:.37}
   ];
   const low={x:-.66,y:1.22,z:-12.50,rx:.86,ry:.45};
   const high={x:.92,y:2.84,z:-12.50,rx:.83,ry:.58};
-  const fork={kind:"fork",z:low.z};
+  const fork={kind:"fork",z:low.z,low,high};
+  const hollow={x:-.74,y:1.49,z:-43.95,rx:.74,ry:.54};
+  const crest={x:.87,y:3.19,z:-43.95,rx:.91,ry:.64};
+  const farFork={kind:"fork",z:hollow.z,low:hollow,high:crest};
   const ridge={kind:"ridge",x:-.43,y:3.08,z:-28.65,rx:.87,ry:.62};
-  const course=[gifts[0],fork,gifts[1],ridge,gifts[2]];
+  const course=[gifts[0],fork,gifts[1],ridge,gifts[2],farFork,gifts[3],gifts[4]];
   const labels={
     gift:"Line up over the chimney. Tap to drop.",
     fork:"Choose the low arch or the windy high pass.",
-    ridge:"Climb over the ridge to the final roof."
+    ridge:"Climb over the snowy ridge."
   };
   let pos,goal,stage,delivered,misses,mode,route,previous,orbiting,viewAngle,orbitAngle,orbitHeight,viewHeight;
+  let routeLedger;
   let elapsed,speed,bank,lateral,failAt,finale,parcel,deliveredAt,gustPhase,lastHint,routeCueUntil;
   const startZ=2.55;
   const active=()=>course[stage];
   const ratio=()=>delivered/gifts.length;
-  const wind=(g,t)=>g.level>0?(route==="high"?.34:.11)*Math.sin(t*1.53+gustPhase+g.level*.61):0;
+  const wind=(g,t)=>{
+    if(!g.level)return 0;
+    const stronger=g.level>=3?1.35:1;
+    return stronger*(route==="high"?.34:.11)*Math.sin(t*(1.45+g.level*.10)+gustPhase+g.level*.61);
+  };
   function tell(message){if(message===lastHint)return;lastHint=message;ctx.ui(message,ratio());}
   function reset(){
-    pos=[0,1.12,startZ];goal=[0,1.12];stage=0;delivered=0;misses=0;mode="ready";route="";previous=null;orbiting=false;
+    pos=[0,1.12,startZ];goal=[0,1.12];stage=0;delivered=0;misses=0;mode="ready";route="";routeLedger=[];previous=null;orbiting=false;
     viewAngle=.22;orbitAngle=.22;viewHeight=2.58;orbitHeight=2.58;
     elapsed=0;speed=0;bank=0;lateral=0;failAt=0;finale=0;parcel=null;deliveredAt=new Map();gustPhase=Math.random()*TAU;lastHint="";routeCueUntil=0;
     tell("Drag Santa’s sleigh. Tap to drop a gift.");
   }
   function setup(m){
-    winterValley(m,gifts,low);
+    winterValley(m,gifts,[low,hollow]);
   }
   function begin(){
     if(mode==="ready"||mode==="retry"){
@@ -103,8 +113,8 @@ function makeGame(ctx){
     }
     if(stage===course.length){
       mode="done";previous=null;
-      const path=route==="high"?"High pass":"Sheltered arch";
-      const score=path+" · three chimneys lit"+(misses?" · "+misses+(misses===1?" retry.":" retries."):" in one flight.");
+      const path=routeLedger.map(side=>side==="high"?"High pass":"Sheltered arch").join(" / ");
+      const score=path+" · five chimneys lit"+(misses?" · "+misses+(misses===1?" retry.":" retries."):" in one flight.");
       ctx.finish("Christmas delivered!",score,add(pos,[0,1.08,0]));return;
     }
     mode="flight";
@@ -136,8 +146,8 @@ function makeGame(ctx){
   }
   function routeGate(g){
     if(g.kind==="fork"){
-      if(gateFit(low)){route="low";advance(g);}
-      else if(gateFit(high)){route="high";advance(g);}
+      if(gateFit(g.low)){route="low";routeLedger.push(route);advance(g);}
+      else if(gateFit(g.high)){route="high";routeLedger.push(route);advance(g);}
       else fail("Missed the fork. Fly under the arch or climb to the side beacon.");
     }else if(gateFit(g))advance(g);
     else fail(pos[1]+.66<g.y?"The ridge is high. Drag up to clear it.":"Aim through the ridge beacon.");
@@ -169,7 +179,7 @@ function makeGame(ctx){
     if(mode!=="flight")return;
     const target=active();
     const distance=target.kind==="gift"?pos[2]-target.chimney[2]:Infinity;
-    const desired=distance<3.28?(stage===0?.76:1.05):route==="high"?2.82:2.22;
+    const desired=distance<3.28?(stage===0?.76:target.level>=3?.90:1.05):route==="high"?2.82:2.22;
     speed=lerp(speed,desired,Math.min(1,dt*3));
     pos[2]-=speed*dt;
     if(target.kind==="gift"){
@@ -200,13 +210,13 @@ function makeGame(ctx){
       m.gem(x+.22*Math.sin(t*.85+i),y,z,k,k*1.37,k,0xb2cde7,4,i,1);
     }
     for(let i=0;i<42;i++){
-      const x=(rand()-.5)*28,z=-71+rand()*19,y=4.3+rand()*15,k=.014+rand()*.025;
+      const x=(rand()-.5)*28,z=-85+rand()*23,y=4.3+rand()*15,k=.014+rand()*.025;
       if(Math.sin(t*.68+i)>.94)continue;
       m.gem(x,y,z,k,k*1.5,k,0xd5dff5,4,i,1);
     }
     for(let i=0;i<19;i++){
       const x=-10+i*1.05,b=x+1.05;
-      const curve=a=>[a,8.8+Math.sin(a*.33+t*.24)*1.72,-57+Math.sin(a*.29)*2.2];
+      const curve=a=>[a,8.8+Math.sin(a*.33+t*.24)*1.72,-69+Math.sin(a*.29)*3.2];
       const a=curve(x),q=curve(b);
       m.quad(a,q,add(q,[0,.64+.65*Math.sin(i*.45+t*.15),-.1]),add(a,[0,.64+.65*Math.sin((i-1)*.45+t*.15),-.1]),i%3?0x245e73:0x327781,9);
     }
@@ -215,6 +225,7 @@ function makeGame(ctx){
     drawSky(m,t);
     const target=active();
     if(target?.kind==="fork"){
+      const {low,high}=target;
       halo(m,low,t,failAt?0xf28c9b:0x93dbd5,true);
       halo(m,high,t,0xffc180,true);
       star(m,[high.x,high.y+high.ry+.23,high.z],.115,0xf7c58b,"xy",1);

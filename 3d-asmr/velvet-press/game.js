@@ -1,6 +1,9 @@
-const GAME={title:"Velvet Press",description:"Stamp a velvet tile with three pressures to emboss a soft relief.",accent:"#ffcaee",form:"vault",grade:0xdf7eb2,palette:{sky:0x231428,haze:0x633855},lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.7,10.4,6.65],at:[0,.1,0],fov:.72}};
+const GAME={title:"Velvet Press",description:"Match brass dies to the velvet pattern, press to depth and brush the nap.",accent:"#ffcaee",form:"vault",grade:0xdf7eb2,palette:{sky:0x231428,haze:0x633855},lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.7,10.4,6.65],at:[0,.1,0],fov:.72}};
 function makeGame(ctx){
   const samples=Array.from({length:9},(_,i)=>[(i%3-1)*1.21,.59,(Math.floor(i/3)-1)*1.27]);
+  const stampNames=["Round die","Diamond die"];
+  const stripeCenter=i=>samples[i*3+1];
+  let heads, die, nap, trail, brushing;
   let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed;
   const levels=[.34,.68,1.04], shades=[0xde9dbb,0xf9c6de,0xffe5eb];
   function reset(){
@@ -8,18 +11,51 @@ function makeGame(ctx){
     patterns=formations[Math.floor(Math.random()*formations.length)];
     values=patterns.map(()=>-1);held=-1;elapsed=0;selected=-1;shock=0;reached=0;
     crest=0;wave=0;finished=false;failed=0;
+    const seed=Math.floor(Math.random()*2);
+    heads=patterns.map((v,i)=>i===4?0:(v+i+seed)%2);
+    die=0;nap=[0,0,0];trail=null;brushing=false;
     ctx.ui("Hold a lit stamp. Release at the gold mark.",0);
   }
   const all=()=>patterns.length;
   const band=i=>i===4?0:i%2===1?1:2;
   const available=i=>band(i)===crest;
+  const progress=()=>(reached+nap.reduce((a,b)=>a+b,0))/12;
+  const brushed=()=>nap.every(v=>v===1);
+  function brush(row,delta){
+    nap[row]=clamp(nap[row]+delta,0,1);
+    ctx.cue(205+nap[row]*147,.19,"felt",.57);
+    if(brushed()){
+      finished=true;
+      ctx.finish("Relief finished!",failed?"Nine impressions and three brushed velvet bands.":"A clean relief with nine impressions and a brushed nap.",[0,.85,0]);return;
+    }
+    ctx.ui("Brush with the grain along the lit bands.",progress());
+  }
+  function gesture(phase,p,project){
+    if(!brushing||finished)return;
+    if(phase==="end"){trail=null;return;}
+    if(phase==="down"){trail=p;return;}
+    if(!trail)return;
+    const dx=p[0]-trail[0],dy=p[1]-trail[1];
+    trail=p;
+    const row=nap.findIndex(v=>v<1);
+    const center=project(stripeCenter(row));
+    const dir=row===1?-1:1;
+    if(Math.abs(p[1]-center[1])<37&&Math.abs(dx)>Math.abs(dy)*1.2){
+      if(dx*dir>.1)brush(row,dx*dir*.0083);
+      else ctx.ui(dir>0?"Brush this band to the right.":"Brush this band to the left.",progress());
+    }
+  }
   function stamp(i,d){
     held=-1;
     if(!available(i))return;
+    if(die!==heads[i]){
+      shock=.66;selected=i;failed++;
+      ctx.cue(116,.28,"felt",.54);ctx.ui("The impression needs a "+stampNames[heads[i]].toLowerCase()+".",progress());return;
+    }
     const ideal=levels[patterns[i]], ok=Math.abs(d-ideal)<[.192,.167,.142][crest];
     if(!ok){
       selected=i;shock=.40;failed++;ctx.cue(118,.28,"felt",.42);
-      ctx.ui(d<ideal?"Release a little later.":"Release a little sooner.",reached/all());return;
+      ctx.ui(d<ideal?"Release a little later.":"Release a little sooner.",progress());return;
     }
     values[i]=patterns[i];reached++;
     if(!patterns.some((_,index)=>band(index)===crest&&values[index]<0)){crest++;wave=1;}
@@ -27,15 +63,18 @@ function makeGame(ctx){
     ctx.cue(191+values[i]*52,.22,"felt",.85);
     ctx.sparkle(samples[i],shades[values[i]],6);
     if(reached===all()){
-      finished=true;ctx.finish("Relief finished!",failed?"The finished relief holds three distinct depths.":"Nine clean prints, from the center to the corners.",[0,.85,0]);return;
+      brushing=true;ctx.ui("Brush the velvet in the arrow's direction.",progress());return;
     }
-    ctx.ui("Hold and release on the gold mark.",reached/all());
+    ctx.ui("Match the die, hold, and release at the gold mark.",progress());
   }
   function setup(m){
     m.box(0,-.29,0,20,.49,20,0x513d53,0,10);
     m.box(0,.04,0,5.5,.30,5.75,0x634657,0,5);
     m.box(0,.21,0,5.28,.055,5.50,0xd49c83,0,4);
     m.box(0,.29,0,5.07,.12,5.28,0x633454,0,10);
+    for(const x of [-2.44,2.44])for(let z=-2.43;z<2.44;z+=.125){
+      m.tube([x,.363,z],[x-.04*Math.sign(x),.367,z+.065],.013,.013,0xce9fa5,6,10);
+    }
     for(const x of [-2.49,2.49])for(const z of [-2.58,2.58]){
       m.tube([x,.358,z],[x,.432,z],.13,.11,0xb8806d,14,4);
       m.sphere([x,.437,z],[.045,.018,.046],0x624151,9,10,5);
@@ -58,10 +97,18 @@ function makeGame(ctx){
       if(grade>=0){
         for(let j=0;j<=grade;j++) m.gem(x+(j-grade/2)*.12,y+.151,z,.04,.026,.056,filled?0xc779a1:0xeec5bc,5,0,4);
       }
-      if(filled||!available(i))return;
+      if(filled&&nap[Math.floor(i/3)]>0){
+        const light=nap[Math.floor(i/3)];
+        m.sphere([x+.08,y+.107+grade*.038,z-.13],[.218,.013,.127],light===1?0xf2bbd4:0xdca4c0,10,17,8);
+      }
+      if(filled||!available(i)||brushing)return;
       const ringColor=i===selected&&shock>0?0xff9187:0xe7acac;
-      ring(m,[x,y+.041,z],.52,ringColor,"xz",.020,1,22);
-      ctx.mark("stamp"+i,"Press tile "+(i+1)+" · "+["light","medium","deep"][grade],p,()=>stamp(i,levels[grade]),{
+      if(heads[i]===0)ring(m,[x,y+.041,z],.52,ringColor,"xz",.020,1,22);
+      else{
+        const v=[[x,y+.061,z-.49],[x+.48,y+.061,z],[x,y+.061,z+.49],[x-.48,y+.061,z]];
+        for(let j=0;j<4;j++)m.tube(v[j],v[(j+1)%4],.019,.019,ringColor,6,1);
+      }
+      ctx.mark("stamp"+i,"Press tile "+(i+1)+" · "+["light","medium","deep"][grade]+" · "+stampNames[heads[i]],p,()=>stamp(i,levels[grade]),{
         kind:"touch",
         hold(duration,phase){
           if(phase==="start"){held=i;elapsed=0;ctx.cue(120,.18,"felt",.63);}
@@ -70,6 +117,19 @@ function makeGame(ctx){
         }
       });
     });
+    if(!brushing&&crest>=1&&held<0){
+      for(let i=0;i<2;i++)ctx.control("die"+i,stampNames[i],()=>{
+        die=i;ctx.cue(207+i*72,.22,"wood",.54);
+      },{kind:i===die?"active":"label"});
+    }
+    if(brushing&&!finished){
+      const row=nap.findIndex(v=>v<1),p=stripeCenter(row),dir=row===1?-1:1;
+      const a=[-dir*1.71,.73,p[2]],b=[dir*1.71,.73,p[2]];
+      const end=lerpPoint(a,b,nap[row]*.92+.08);
+      m.tube(a,end,.015,.015,0xfdd4a7,6,1);
+      for(const q of [-1,1])m.tube(b,add(b,[-dir*.25,0,q*.16]),.018,.012,0xffd5a7,6,1);
+      ctx.mark("brush","Brush band "+(row+1),[p[0],p[1]+.05,p[2]],()=>brush(row,.27),{kind:"trace"});
+    }
     if(finished){
       for(let i=0;i<24;i++){
         const a=i/24*TAU+t*.41,r=2.22+Math.sin(i*1.6+t*2)*.15;
@@ -85,5 +145,5 @@ function makeGame(ctx){
       m.sphere([x,.64+Math.max(.09,1.13-.78*elapsed),z],[.15,.045,.15],0xf2b8a9,9,15,7);
     }
   }
-  return {reset,setup,draw};
+  return {reset,setup,draw,gesture};
 }

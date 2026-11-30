@@ -1,9 +1,10 @@
-const GAME={title:"Chime Bench",description:"Tap hanging bronze chimes and tune their resonators to three reference notes.",accent:"#f3d98a",form:"vault",grade:0x5fb4bc,palette:{sky:0x111b31,haze:0x284358},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
+const GAME={title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x5fb4bc,palette:{sky:0x111b31,haze:0x284358},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
 function makeGame(ctx){
   const pitches=[392,440,493.88,523.25,587.33,659.25,698.46];
   const names=["G","A","B","C","D","E","F"];
   const xs=[-1.49,0,1.49], colors=[0xb98a4c,0xc5ac63,0xc99062];
-  let pegs, notes, verified, ringing, active, brief, phase, phrase, cursor, playback, interval, next, finale;
+  const players=[1,2,4];
+  let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord;
   function reset(){
     const n=Math.floor(Math.random()*3);
     notes=xs.map((_,i)=>i*2+1+(n+i)%3-1);
@@ -11,7 +12,9 @@ function makeGame(ctx){
     verified=[false,false,false];ringing=[0,0,0];active=0;brief=0;
     phase="tune";cursor=0;playback=false;interval=0;next=0;finale=0;
     const first=Math.random()<.5?0:2,other=first===0?2:0;
-    phrase=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
+    const cells=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
+    phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),[3,6,5,7]];
+    movement=0;phrase=phrases[movement];chord=0;waitForChord=0;
     ctx.ui("Tap your chime. Tune it to the reference.",0);
   }
   function setup(m){
@@ -36,7 +39,11 @@ function makeGame(ctx){
       const x=-4.9+i*.294;
       m.box(x,2.58,-1.43,.045,7.2,.025,0x52685d,0,8);
     }
-    m.box(0,.23,1.27,2.63,.17,.77,0x624d59,0,10);
+    m.box(0,.23,1.27,3.24,.17,.77,0x624d59,0,10);
+    for(let i=0;i<24;i++){
+      const x=(i-11.5)*.132;
+      m.tube([x,.30,1.553],[x,.335,1.551],.008,.008,i%3===0?0xe2b487:0x978477,6,4);
+    }
   }
   function ringTone(i){
     ringing[i]=1.1;
@@ -47,16 +54,28 @@ function makeGame(ctx){
     if(phase==="done"||playback)return;
     if(phase==="phrase"){
       ringTone(i);
-      if(phrase[cursor]!==i){
-        cursor=0;
-        ctx.cue(138,.31,"wood",.45);ctx.ui("Try the phrase again.",.64);return;
+      const bit=players[i], target=phrase[cursor];
+      if(!(target&bit)){
+        chord=0;waitForChord=0;cursor=0;
+        ctx.cue(138,.31,"wood",.45);ctx.ui("That note is outside the phrase. Try it again.",progress());return;
       }
-      cursor++;ctx.sparkle([xs[i],2.18,0],0xccedd0,10);
+      if((chord&bit)===0)chord|=bit;
+      if(chord!==target){
+        waitForChord=1.5;
+        ctx.ui("Match the other lit chimes before the tone fades.",progress());return;
+      }
+      chord=0;waitForChord=0;cursor++;
+      ctx.sparkle([xs[i],2.18,0],0xccedd0,10);
       if(cursor===phrase.length){
-        phase="done";
-        ctx.finish("Chimes in tune!","Three tuned chimes and a five-note phrase.",[0,2.4,.06]);return;
+        if(movement===phrases.length-1){
+          phase="done";
+          for(let i=0;i<3;i++)ringTone(i);
+          ctx.finish("Chimes in tune!","Two phrases and four chords ring in the finished set.",[0,2.4,.06]);return;
+        }
+        movement++;phrase=phrases[movement];cursor=0;
+        ctx.ui(movement===2?"Now play the notes of each chord together.":"A longer phrase. Listen, then play it back.",progress());return;
       }
-      ctx.ui(cursor+"/"+phrase.length+" notes · play the phrase",.64+.36*cursor/phrase.length);
+      ctx.ui(cursor+"/"+phrase.length+(movement===2?" chords":" notes")+" · keep going",progress());
       return;
     }
     active=i;ringTone(i);
@@ -65,27 +84,39 @@ function makeGame(ctx){
       verified[i]=true;
       ctx.sparkle([xs[i],2,0],0xe9cf95,17);
       if(verified.every(Boolean)){
-        phase="phrase";ctx.ui("Listen to the phrase, then play it back.",.64);return;
+        phase="phrase";ctx.ui("Listen to the phrase, then play it back.",progress());return;
       }
       active=verified.findIndex(v=>!v);
     }
     update();
   }
+  const progress=()=>.4+.6*(movement+cursor/phrase.length)/phrases.length;
   function demo(){
     if(playback||phase!=="phrase")return;
-    playback=true;next=0;interval=0;cursor=0;
-    ctx.ui("Watch which chimes ring.",.64);
+    playback=true;next=0;interval=0;cursor=0;chord=0;waitForChord=0;
+    ctx.ui(movement===2?"Watch which chimes ring together.":"Watch which chimes ring.",progress());
   }
   function tick(dt){
-    if(phase==="done")finale+=dt;
+    if(phase==="done"){finale+=dt;return;}
+    if(waitForChord>0){
+      waitForChord=Math.max(0,waitForChord-dt);
+      if(waitForChord===0){
+        chord=0;ctx.cue(154,.25,"wood",.50);
+        ctx.ui("The chord faded. Try its notes closer together.",progress());
+      }
+    }
     if(!playback)return;
     interval-=dt;
     if(interval>0)return;
-    if(next===phrase.length){playback=false;ctx.ui("Play the phrase back.",.64);return;}
-    ringTone(phrase[next++]);interval=.57;
+    if(next===phrase.length){
+      playback=false;ctx.ui(movement===2?"Play the chords back.":"Play the phrase back.",progress());return;
+    }
+    const group=phrase[next++];
+    for(let i=0;i<3;i++)if(group&players[i])ringTone(i);
+    interval=movement===2?.77:.58;
   }
   function update(){
-    ctx.ui("Reference "+names[notes[active]]+" → Chime "+names[pegs[active]],verified.filter(Boolean).length*.64/3);
+    ctx.ui("Reference "+names[notes[active]]+" → Chime "+names[pegs[active]],verified.filter(Boolean).length*.4/3);
   }
   function adjust(direction){
     pegs[active]=clamp(pegs[active]+direction,0,6);
@@ -120,13 +151,16 @@ function makeGame(ctx){
       ctx.control("low","− Lower",()=>adjust(-1),{disabled:pegs[active]===0||verified[active]});
       ctx.control("high","+ Raise",()=>adjust(1),{disabled:pegs[active]===6||verified[active]});
     }else{
-      const start=-.88;
+      const start=-(phrase.length-1)*.213;
       for(let i=0;i<phrase.length;i++){
         const x=start+i*.44, h=.26+.055*Math.sin(t*4+i);
-        const tone=[0xdfb680,0xf3d48d,0xa4ddcf][phrase[i]];
+        const tone=phrase[i]===1?0xdfb680:phrase[i]===2?0xf3d48d:phrase[i]===4?0xa4ddcf:0xc6afe7;
+        if(movement===2&&(playback||i<cursor||i===cursor)){
+          for(let j=0;j<3;j++)if(phrase[i]&players[j])m.sphere([x+(j-1)*.089,h+.125,1.31],[.024,.030,.024],0xd7bdea,1,8,5);
+        }
         m.gem(x,h,1.31,.082,.127,.068,i<cursor||playback&&i===next-1?tone:0x72717b,i<cursor?7:5,t*.36,i<cursor||playback&&i===next-1?1:4);
       }
-      if(phase==="phrase")ctx.mark("ref",playback?"Listening":"Play phrase",[0,.36,1.84],demo,{disabled:playback});
+      if(phase==="phrase")ctx.mark("ref",playback?"Listening":movement===2?"Play chords":"Play phrase",[0,.36,1.84],demo,{disabled:playback});
     }
     if(finale>0){
       for(let i=0;i<36;i++){

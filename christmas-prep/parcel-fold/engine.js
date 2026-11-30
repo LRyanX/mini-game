@@ -293,6 +293,11 @@ function createRenderer(scene){
         c+=col*sideLight*(.12*bounce+.065*sky);
         vec2 at=pos.xz+pos.y*vec2(.69,1.52);
         float grain=noise(at*14.);
+        float appearance=clamp(13./max(6.,length(eye-pos)),.35,1.);
+        vec3 viewFacing=normalize(eye-pos);
+        vec3 edgeTint=vec3(.075,.090,.13);
+        float edgeWash=pow(1.-clamp(abs(dot(norm,viewFacing)),0.,1.),3.);
+        c+=edgeTint*edgeWash*.14*appearance;
         if(painted>.5){
           float wash=.64*noise(at*3.70)+.36*noise(at*13.3);
           float edge=pow(1.-clamp(abs(dot(norm,viewDir)),0.,1.),2.7);
@@ -320,21 +325,29 @@ function createRenderer(scene){
         float ribbon=pow(1.-abs(reflect(-viewDir,norm).y-.38),12.);
         if(mat>8.5&&mat<9.5)c+=vec3(.14,.17,.20)*(ribbon*.72+grazing*.23)+key*pow(specBase,38.)*.35;
         if(mat>9.5&&mat<10.5){
-          c*=.91+grain*.10+.045*noise(at*64.);
+          float nap=noise(vec2(at.x*46.+noise(at*1.2)*9.,at.y*8.));
+          float strand=noise(vec2(at.x*62.,at.y*18.));
+          c*=.885+.13*grain+.10*nap+.050*strand*appearance;
           c+=col*grazing*.31;
         }
         if(mat>10.5&&mat<11.5)c+=vec3(.26,.32,.36)*(pow(specBase,57.)+grazing*.65+ribbon*.4);
         if(metal>.5){
           float brush=noise(vec2(at.x*92.,at.y*1.0));
-          c*=.90+.14*brush;
+          float hairline=noise(vec2(at.x*137.,at.y*.77));
+          c*=.91+.115*brush+.05*hairline*appearance;
           c+=mix(col,sideLight,.32)*(ribbon*.24+grazing*.31);
         }
         if(wood>.5){
           vec2 fibers=vec2(at.x*15.+noise(at*.6)*2.3,at.y*.89);
-          c*=.81+.24*noise(fibers)+.065*noise(vec2(fibers.x*4.6,fibers.y*.48));
+          float lines=.5+.5*sin(fibers.x*2.10+noise(vec2(fibers.x*.37,fibers.y*.32))*5.3);
+          float pores=noise(vec2(fibers.x*5.31,fibers.y*2.5));
+          c*=.82+.224*noise(fibers)+.046*pores+.044*lines*appearance;
           c+=vec3(.23,.11,.05)*pow(specBase,29.)*.33;
         }
-        if(ice>.5)c=mix(c,c+vec3(.033,.055,.099),pow(1.-abs(dot(norm,viewDir)),2.1));
+        if(ice>.5){
+          c+=vec3(.029,.049,.092)*pow(1.-abs(dot(norm,viewDir)),2.1);
+          c+=(pow(noise(at*45.),10.)*.045)*sky*appearance*key;
+        }
         if(water>.5){
           float ripple=sin(at.x*8.2+sin(at.y*6.5+time*.82)*1.7+time*1.9);
           c+=vec3(.071,.107,.113)*pow(.5+.5*ripple,12.)*(.31+.69*sky);

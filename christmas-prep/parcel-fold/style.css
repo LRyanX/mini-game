@@ -49,3 +49,5 @@ h1{font:650 clamp(28px,7.8vw,42px)/1.04 Georgia,serif;margin:0 56px 8px 0;letter
 #game[data-presentation] #outcome{background:linear-gradient(150deg,#27364aeb,#131823ef)}
 #game[data-presentation="stone"] #hud{background:linear-gradient(180deg,#0c1821eb,#0d243282 65%,transparent)}
 #game[data-presentation="stone"] .control{background:linear-gradient(180deg,#1d484be6,#10242df1)}
+
+.marker[aria-label^="Box cell "]{min-width:0;min-height:0;width:36px;height:21px}

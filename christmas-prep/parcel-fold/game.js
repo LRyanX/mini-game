@@ -1,4 +1,4 @@
-const GAME={title:"Parcel Fold",description:"Fold a foil-paper parcel in the right order and seal it with a Christmas ribbon.",accent:"#f6bf81",form:"vault",grade:0xf1ab82,palette:{sky:0x211b33,haze:0x613844},lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
+const GAME={title:"Parcel Fold",description:"Fit the Christmas toys into their crate, fold the foil paper and tie the ribbon.",accent:"#f6bf81",form:"vault",grade:0xf1ab82,palette:{sky:0x211b33,haze:0x613844},lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
 function makeGame(ctx){
   const flaps=[
     {id:"back",name:"Fold back",p:[0,.46,-2.60],axis:"z",side:-1,len:1.54,color:0xde5e55},
@@ -6,13 +6,28 @@ function makeGame(ctx){
     {id:"left",name:"Tuck left",p:[-1.94,.51,0],axis:"x",side:-1,len:1.29,color:0xb83943},
     {id:"right",name:"Tuck right",p:[1.94,.51,0],axis:"x",side:1,len:1.29,color:0xd24b50}
   ];
+  const cols=3, rows=4, cell=.55;
+  const items=[
+    {label:"Bear",w:2,d:2,tint:0xb98362},
+    {label:"Train",w:1,d:3,tint:0x638a87},
+    {label:"Chocolate",w:2,d:1,tint:0xb95564},
+    {label:"Storybook",w:3,d:1,tint:0x647baf}
+  ];
+  const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
+  const pad=[0,.44,2.16];
+  let cargo, queue, turned, packFlash, dragFrom, preview, viewBlend;
   let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime;
   function reset(){
+    cargo=[];turned=false;packFlash=null;dragFrom=null;preview=null;viewBlend=0;
+    queue=[...items].sort((a,b)=>a.label.localeCompare(b.label));
+    for(let j=queue.length-1;j>0;j--){
+      const k=Math.floor(Math.random()*(j+1));[queue[j],queue[k]]=[queue[k],queue[j]];
+    }
     first=Math.floor(Math.random()*4);
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
     tension=0;holding=false;releaseAt=.69+Math.random()*.26;foldTime=0;finishTime=0;
-    ctx.ui(first?"Fold the gold-lined front flap.":"Fold the gold-lined back flap.",0);
+    ctx.ui("Drag toys into the box, or tap a starting cell.",0);
   }
   function setup(m){
     plankTop(m,0xbc8460,.05,7.8,10);
@@ -33,20 +48,102 @@ function makeGame(ctx){
     }
     m.tube([2.90,.46,-.40],[3.90,.46,-1.28],.21,.21,0xbda054,24,9);
     m.tube([2.87,.46,-.38],[2.85,.46,-.36],.135,.135,0x674d39,18,5);
-    m.box(0,.93,0,2.64,1.25,2.58,0x9c6b40,0,5);
-    m.box(0,1.565,0,2.72,.13,2.66,0xba8956,0,5);
+
+  }
+  const packed=()=>cargo.length===items.length;
+  function camera(){
+    const far=GAME.camera, near={eye:[1.05,7.2,7.35],at:[0,.47,.39],fov:.85};
+    return {eye:lerpPoint(near.eye,far.eye,viewBlend),at:lerpPoint(near.at,far.at,viewBlend),fov:lerp(near.fov,far.fov,viewBlend)};
+  }
+  function cursorCell(s,project){
+    let found=null,nearest=36;
+    for(let z=0;z<rows;z++)for(let x=0;x<cols;x++){
+      const q=project(point(x,z)),d=Math.hypot(s[0]-q[0],s[1]-q[1]);
+      if(d<nearest){found={x,z};nearest=d;}
+    }
+    return found;
+  }
+  function gesture(phase,s,project){
+    if(packed())return;
+    if(phase==="down"){
+      const toy=project(add(pad,[0,.19,0]));
+      dragFrom=Math.hypot(s[0]-toy[0],s[1]-toy[1])<67?s:null;
+      return;
+    }
+    if(!dragFrom)return;
+    if(phase==="move"){preview=cursorCell(s,project);return;}
+    const cell=cursorCell(s,project);
+    if(cell&&Math.hypot(s[0]-dragFrom[0],s[1]-dragFrom[1])>19)fit(cell.x,cell.z);
+    dragFrom=null;preview=null;
+  }
+  const progress=()=>.5+.5*step/5;
+  function fit(x,z){
+    const gift=queue[cargo.length];
+    if(!gift)return;
+    const w=turned?gift.d:gift.w,d=turned?gift.w:gift.d;
+    if(x+w>cols||z+d>rows||cargo.some(v=>x<v.x+v.w&&v.x<x+w&&z<v.z+v.d&&v.z<z+d)){
+      packFlash={x,z,left:.54};ctx.cue(135,.25,"wood",.62);ctx.ui("That won't fit. Rotate or lift the last toy.",cargo.length/8);return;
+    }
+    const p=point(x+(w-1)*.5,z+(d-1)*.5);
+    cargo.push({gift,p,x,z,w,d,turned});turned=false;packFlash=null;
+    ctx.sparkle(p,gift.tint,9);ctx.cue(315+cargo.length*41,.32,"wood",.65);
+    ctx.ui(packed()?"Toys snug. Fold the gold-edged flap first.":"Fit the next toy. They must lie flat.",cargo.length/8);
+  }
+  function toy(m,gift,p,w,d,turn=false){
+    const [x,y,z]=p,t=gift.tint;
+    m.box(x,y+.083,z,w*cell-.066,.18,d*cell-.066,t,0,9);
+    if(gift.label==="Bear"){
+      const f=[x,y+.23,z+.08];
+      m.sphere(f,[.302,.142,.236],t,10,15,9);
+      m.sphere(add(f,[0,.031,-.23]),[.158,.112,.135],t,10,14,8);
+      for(const dx of [-.13,.13])m.sphere(add(f,[dx,.001,-.35]),[.068,.057,.065],0xdaab7a,10,11,7);
+      m.sphere(add(f,[0,.129,-.228]),[.093,.02,.049],0xe3bd92,9,12,7);
+    }else if(gift.label==="Train"){
+      const offset=turn?[.30,0,0]:[0,0,.30];
+      const a=sub(p,offset),b=add(p,offset);
+      m.tube(add(a,[0,.20,0]),add(b,[0,.20,0]),.146,.146,0x567879,13,9);
+      m.tube(add(a,[0,.23,0]),add(a,[0,.39,0]),.058,.075,0xc5a16f,10,4);
+    }else{
+      for(const direction of [-1,1])m.box(x,y+.198,z+direction*(d*cell*.21),w*cell-.075,.047,.026,0xe4bd81,0,9);
+      star(m,[x,y+.221,z],gift.label==="Storybook"?.15:.12,0xf0d1a1,"xz",4);
+    }
+  }
+  function pack(m,t,dt){
+    m.box(0,.296,0,1.92,.20,2.51,0x704a55,0,5);
+    for(const x of [-.904,.904])m.box(x,.525,0,.105,.35,2.44,0x8e665a,0,5);
+    for(const z of [-1.173,1.173])m.box(0,.525,z,1.76,.35,.10,0x986b59,0,5);
+    for(let z=0;z<rows;z++)for(let x=0;x<cols;x++){
+      const p=point(x,z),bad=packFlash?.x===x&&packFlash?.z===z;
+      const active=preview?.x===x&&preview?.z===z;
+      m.box(p[0],p[1]-.013,p[2],.507,.034,.501,bad?0x9c394c:active?0xe6bb92:(x+z)%2?0xb17c63:0xd0aa7e,0,10);
+      m.sphere(add(p,[0,.014,0]),[.030,.010,.030],0xddb789,4,8,5);
+      ctx.mark("crate"+x+" "+z,"Box cell "+(String.fromCharCode(65+x))+(z+1),add(p,[0,.081,0]),()=>fit(x,z),{kind:"touch"});
+    }
+    cargo.forEach(v=>toy(m,v.gift,v.p,v.w,v.d,v.turned));
+    if(packFlash){packFlash.left-=dt;if(packFlash.left<=0)packFlash=null;}
+    const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
+    const spare=add(pad,[0,.044*Math.sin(t*5),0]);
+    toy(m,g,spare,w,d,turned);
+    ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active"});
+    if(cargo.length)ctx.control("unpack","Lift last toy",()=>{
+      cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/8);
+    });
   }
   function fold(i){
     if(i!==plan[step]){
-      flash=.38;ctx.ui(step<2?"Start with the lit long flap.":"Tuck the gold-lined end first.",step/5);
+      flash=.38;ctx.ui(step<2?"Start with the lit long flap.":"Tuck the gold-lined end first.",progress());
       ctx.cue(170,.28,"paper",.65);return;
     }
     folded[i]=.012;foldTime=.42;
     step++;
     ctx.cue(260+step*48,.31,"paper",.78);
-    ctx.ui(step===4?"Hold the ribbon. Release at the gold mark.":step===1?"Fold the other long flap.":"Tuck the gold-lined end first.",step/5);
+    ctx.ui(step===4?"Hold the ribbon. Release at the gold mark.":step===1?"Fold the other long flap.":"Tuck the gold-lined end first.",progress());
   }
   function draw(m,t,dt){
+    if(!packed()){pack(m,t,dt);return;}
+    viewBlend=lerp(viewBlend,1,Math.min(1,dt*5.5));
+    m.box(0,.93,0,2.64,1.25,2.58,0x9b694f,0,5);
+    m.box(0,1.565,0,2.72,.13,2.66,0xb78965,0,5);
     flash=Math.max(0,flash-dt);
     foldTime=Math.max(0,foldTime-dt);
     if(holding)tension=Math.min(1.36,tension+dt);
@@ -76,7 +173,7 @@ function makeGame(ctx){
         ctx.ui(tension<releaseAt?"Hold a little longer.":"A little less tension.",.8);
         tension=0;return;
       }
-      ribbon=true;ctx.cue(524,.45,"paper");ctx.finish("Gift wrapped!","The folds lie flat beneath a tight golden ribbon.",[0,1.90,0]);
+      ribbon=true;ctx.cue(524,.45,"paper");ctx.finish("Gift wrapped!","Four toys packed flat under a hand-tied gold ribbon.",[0,1.90,0]);
     }
     if(step===4&&!ribbon){
       ctx.mark("seal","Hold ribbon",[0,1.85,0],()=>{},{
@@ -105,5 +202,5 @@ function makeGame(ctx){
       }
     }
   }
-  return {reset,setup,draw};
+  return {reset,setup,draw,camera,gesture};
 }

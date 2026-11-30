@@ -12,11 +12,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 
 | Game | What you do |
 | --- | --- |
-| [Wreath Atelier](christmas-prep/wreath-atelier/) | Mirror eight ornaments across the fir wreath using the brass outlines and limited stock |
-| [Roofline Glow](christmas-prep/roofline-glow/) | Use a limited length of cable to light two lanterns and the rooftop star |
-| [Parcel Fold](christmas-prep/parcel-fold/) | Read the foil flap guides, then hold and release the ribbon at the right tension |
-| [Cookie Icing](christmas-prep/cookie-icing/) | Pipe along three cookie outlines with progressively tighter tolerances, then add sugar crystals |
-| [Santa's Sleigh Run](christmas-prep/mantel-express/) | Steer a reindeer sleigh under the arch or over the windy ridge, then time gift drops into three chimneys |
+| [Wreath Atelier](christmas-prep/wreath-atelier/) | Balance twelve ornaments across the fir wreath, align the lantern ring and finish the velvet bow |
+| [Roofline Glow](christmas-prep/roofline-glow/) | Route a limited cable across both roof slopes, unclip the ridge collar and light three lanterns |
+| [Parcel Fold](christmas-prep/parcel-fold/) | Pack four Christmas toys into the crate, fold the foil paper and tie it at the right tension |
+| [Cookie Icing](christmas-prep/cookie-icing/) | Pipe two icing layers, then match pearl, holly and heart decorations to the copper outlines |
+| [Santa's Sleigh Run](christmas-prep/mantel-express/) | Choose routes across two 3D valleys and time gift drops into five chimneys |
 
 ## 3D ASMR
 
@@ -24,11 +24,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 
 | Game | What you do |
 | --- | --- |
-| [Riverstone Polish](3d-asmr/riverstone-polish/) | Rotate and tilt the stone to uncover six seams, then restore them with different tools |
-| [Velvet Press](3d-asmr/velvet-press/) | Time light, medium and deep presses as the stamping pattern spreads from the center |
-| [Chime Bench](3d-asmr/chime-bench/) | Tune three swinging bronze chimes, then listen to and replay a five-note phrase |
-| [Quiet Pour](3d-asmr/quiet-pour/) | Allow for the trailing stream and settle three glass vessels at their gold marks |
-| [Cedar Turn](3d-asmr/cedar-turn/) | Choose the flat or V blade for each section, then turn the cedar to its brass gauges |
+| [Riverstone Polish](3d-asmr/riverstone-polish/) | Expose eight jade seams, remove their deposits, rinse the grit and buff each face |
+| [Velvet Press](3d-asmr/velvet-press/) | Match brass dies and press to depth, then brush along the velvet nap |
+| [Chime Bench](3d-asmr/chime-bench/) | Tune three bronze chimes, replay two melodies and strike the closing chords |
+| [Quiet Pour](3d-asmr/quiet-pour/) | Pour blue and rose layers and let the meniscus settle at the etched marks |
+| [Cedar Turn](3d-asmr/cedar-turn/) | Shape the cedar with flat and V blades, sand along the grain and work in the oil |
 
 ## Black Friday
 
