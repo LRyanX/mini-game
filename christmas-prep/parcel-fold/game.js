@@ -1,4 +1,4 @@
-const GAME={title:"Parcel Fold",description:"Fit the Christmas toys into their crate, fold the foil paper and tie the ribbon.",accent:"#f6bf81",form:"vault",grade:0xf1ab82,palette:{sky:0x211b33,haze:0x613844},lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
+const GAME={title:"Parcel Fold",description:"Fit the Christmas toys into their crate, fold the foil paper and tie the ribbon.",accent:"#f6bf81",form:"vault",grade:0x97c6a2,palette:{sky:0x192e2c,haze:0x755544},lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
 function makeGame(ctx){
   const flaps=[
     {id:"back",name:"Fold back",p:[0,.46,-2.60],axis:"z",side:-1,len:1.54,color:0xde5e55},
@@ -27,12 +27,29 @@ function makeGame(ctx){
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
     tension=0;holding=false;releaseAt=.69+Math.random()*.26;foldTime=0;finishTime=0;
-    ctx.ui("Drag toys into the box, or tap a starting cell.",0);
+    ctx.ui("Drag a toy into the box.",0);
   }
   function setup(m){
-    plankTop(m,0xbc8460,.05,7.8,10);
-    m.box(0,.19,.04,5.42,.16,6.40,0x444844,0,10);
-    m.box(0,.295,.04,5.33,.035,6.31,0x746556,0,10);
+    // Folded paper, wrapped stock and woven trim share the crate's workspace.
+    for(const side of [-1,1]){
+      const x=side*3.48;
+      for(let i=0;i<3;i++){
+        const z=1.0+i*.28,y=.12+i*.044;
+        m.box(x,y,z,.90,.055,2.42,[0xb75661,0xd7aa81,0x38685c][i],side*.18,10);
+        m.box(x,y+.03,z+.78,.87,.010,.026,0xc7a472,side*.18,4);
+      }
+      for(let i=0;i<3;i++){
+        const z=-3.74+i*.48,y=.17+i*.05, size=.46-i*.07;
+        m.box(x,y,z,size,.31+i*.09,size,[0xbe465d,0x558877,0xc57b4d][i],0,9);
+        m.box(x,y+.16+i*.045,z,.079,.014,size+.01,0xe7bd82,0,4);
+        m.box(x,y+.163+i*.045,z,size+.01,.015,.061,0xe7bd82,0,4);
+      }
+    }
+    for(const z of [-3.02,3.17])m.box(0,.318,z,5.24,.008,.016,0xc9a374,0,4);
+    for(const x of [-2.57,2.57])m.box(x,.318,.07,.015,.009,6.23,0xc9a374,0,4);
+    plankTop(m,0x925837,.05,8.8,10);
+    m.box(0,.19,.04,5.42,.16,6.40,0x283f38,0,10);
+    m.box(0,.295,.04,5.33,.035,6.31,0x537267,0,10);
     for(let i=0;i<22;i++){
       const x=-2.5+i*.236;
       m.box(x,.318,-3.06,.052,.008,.092,0xe1b888,0,5);
@@ -124,7 +141,7 @@ function makeGame(ctx){
     const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
     const spare=add(pad,[0,.044*Math.sin(t*5),0]);
     toy(m,g,spare,w,d,turned);
-    ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active"});
+    ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active",caption:"↻ "+g.label});
     if(cargo.length)ctx.control("unpack","Lift last toy",()=>{
       cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/8);
     });

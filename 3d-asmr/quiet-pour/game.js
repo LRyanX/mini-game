@@ -1,4 +1,4 @@
-const GAME={title:"Quiet Pour",description:"Pour two delicate layers into three glass vessels and settle each meniscus at its etched mark.",accent:"#d0edff",form:"basins",grade:0x77c8dd,palette:{sky:0x122a48,haze:0x4a758d},lampColor:[.64,.91,1.21],lamps:[[-2.1,4.7,-.25],[2.7,3.28,1.9]],light:[-.39,.71,.59],ambient:[.54,.65,.73],key:[.87,.98,1],camera:{eye:[2.11,6.65,9.7],at:[0,1.48,0],fov:.78}};
+const GAME={title:"Quiet Pour",description:"Pour two delicate layers into three glass vessels and settle each meniscus at its etched mark.",accent:"#d0edff",form:"basins",grade:0x77c8dd,palette:{sky:0x274054,haze:0x99b6b4},lampColor:[.64,.91,1.21],lamps:[[-2.1,4.7,-.25],[2.7,3.28,1.9]],light:[-.63,.79,-.31],ambient:[.52,.62,.69],key:[1.07,1.00,.91],camera:{eye:[2.11,6.65,9.7],at:[0,1.48,0],fov:.78}};
 function makeGame(ctx){
   const cups=[[-1.23,0,.78],[0,0,-.84],[1.24,0,.78]];
   const widths=[.53,.65,.48], tall=[1.31,1.02,1.60];
@@ -9,9 +9,25 @@ function makeGame(ctx){
     ideal=cutoff.map((v,i)=>v+[.31,.32,.38][i]);
     layer=[0,0,0];fluid=0;tintFlash=0;
     level=[0,0,0];filled=[false,false,false];current=0;held=false;flow=0;drip=0;settling=0;spill=-1;stirring=[0,0,0];finale=0;
-    ctx.ui("Pour the blue layer to the blue mark.",0);
+    ctx.ui("Fill to the blue line.",0);
   }
   function setup(m){
+    // Frosted facets form a light well behind the clear glasses.
+    for(let i=0;i<11;i++){
+      const x=(i-5)*.85;
+      for(let j=0;j<5;j++){
+        const y=.52+j*.85,z=-5.26;
+        const a=[x-.45,y,z],b=[x,y+.44,z],c=[x+.45,y,z],d=[x,y-.44,z];
+        m.tri(a,d,b,[0x85a8aa,0xc2cfba,0x769fAD,0xa7beba][(i+j*2)%4],9);
+        m.tri(d,c,b,[0x99b4bb,0x7fa2af,0xc1cfca][(i*3+j)%3],9);
+        m.tube(a,b,.010,.010,0xabbfc0,5,4);
+        m.tube(b,c,.010,.010,0xabbfc0,5,4);
+      }
+    }
+    for(const [x,z] of [[-2.96,.47],[2.67,-1.89],[-2.42,-2.50]]){
+      m.oval(x,.10,z,.42,.058,.41,0x728c8e,.4,4,17);
+      ring(m,[x,.156,z],.41,0xa5c4c4,"xz",.016,4,26);
+    }
     m.box(0,-.63,0,20,.83,20,0x39506d,0,8);
     m.box(0,.065,-3.82,8.3,.09,2.0,0x45566e,0,8);
     for(let i=-4;i<=4;i++){
@@ -21,7 +37,7 @@ function makeGame(ctx){
     }
     for(let i=0;i<3;i++)m.box(0,.48+i*1.62,-5.32,9.8,.067,.13,0xb0cbcb,0,4);
     m.box(0,-.1,0,5.70,.28,5.1,0x788796,0,4);
-    m.box(0,.054,0,5.55,.041,4.94,0x839ba7,0,8);
+    m.box(0,.054,0,5.55,.041,4.94,0x70939a,0,8);
     for(let i=-5;i<=5;i++){
       m.box(i*.51,.081,0,.009,.010,4.91,0x7894a7,0,4);
       m.box(0,.082,i*.455,5.53,.010,.009,0x7894a7,0,4);

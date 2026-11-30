@@ -206,22 +206,23 @@ function createRenderer(scene){
   );
   const world=program(
     `attribute vec3 point,normal,tint;attribute float material;
-      uniform mat4 viewProjection,lightMatrix;
-      varying vec3 pos,n,col; varying float mat; varying vec4 shadePoint;
+      uniform mat4 viewProjection,lightMatrix,matteProjection;
+      varying vec3 pos,n,col; varying float mat; varying vec4 shadePoint,paintPoint;
       void main(){
         pos=point;n=normal;col=tint;mat=material;
         shadePoint=lightMatrix*vec4(point,1.);
+        paintPoint=matteProjection*vec4(point,1.);
         gl_Position=viewProjection*vec4(point,1.);
       }`,
     `precision highp float;
       uniform vec3 eye,drone,sun,ambient,key,lampA,lampB,lampColor;
       uniform float time,shadeAvailable;
       uniform sampler2D shadowMap,scenePaint;
-      uniform vec2 paintScale,renderSize;
+      uniform vec2 paintScale;
       uniform float painted;
       varying vec3 pos,n,col;
       varying float mat;
-      varying vec4 shadePoint;
+      varying vec4 shadePoint,paintPoint;
       float hash(vec2 s){return fract(sin(dot(s,vec2(125.72,311.8)))*43758.54);}
       float noise(vec2 s){
         vec2 p=floor(s),f=fract(s);f=f*f*(3.-2.*f);
@@ -248,6 +249,9 @@ function createRenderer(scene){
         float d=dot(diff,diff);
         return max(.11,dot(norm,diff*inversesqrt(.02+d)))*1.16/(1.+d*.42);
       }
+      float grazingFromWater(vec3 n,vec3 toEye){
+        return pow(1.-abs(dot(n,toEye)),2.);
+      }
       void main(){
         vec3 norm=normalize(n+vec3(.00003));
         if(mat>2.5&&mat<3.5){
@@ -263,16 +267,18 @@ function createRenderer(scene){
         float sky=.5+.5*norm.y;
         float sh=directLight(NdotL);
         if(mat>11.5&&mat<12.5&&painted>.5){
-          vec2 screen=gl_FragCoord.xy/renderSize;
-          vec2 uv=(screen-.5)*paintScale+.5;
+          // Project the painting onto the scenery from the reference camera.
+          vec2 base=paintPoint.xy/max(.1,paintPoint.w)*.5;
+          vec2 drift=.0036*vec2(sin(pos.z*1.32+time*.88),cos(pos.x*1.84-time*.62));
+          vec2 uv=(base+drift)*paintScale+.5;
           vec3 ink=texture2D(scenePaint,uv).rgb;
-          float shade=mix(.60,1.,sh);
-          float fleck=noise(pos.xz*9.)*.031;
-          vec3 c=ink*(shade+fleck);
-          if(${underwater}){
-            float gleam=pow(.5+.5*sin(pos.x*3.8+sin(pos.z*4.6+time*.7)+time*1.1),14.);
-            c+=vec3(.033,.095,.102)*gleam*(.4+.6*sh);
-          }
+          float edge=max(abs(base.x),abs(base.y));
+          float covered=(1.-smoothstep(.47,.62,edge))*step(0.,paintPoint.w);
+          ink=mix(col*.75,ink,covered);
+          float caustic=pow(.5+.5*sin(pos.x*3.8+sin(pos.z*4.6+time*.7)+time*1.1),14.);
+          float shade=mix(.66,1.,sh);
+          vec3 c=ink*(shade+noise(pos.xz*9.)*.018);
+          c+=vec3(.044,.099,.111)*caustic*(.28+.72*sh);
           gl_FragColor=vec4(c,1.);
           return;
         }
@@ -304,6 +310,8 @@ function createRenderer(scene){
           c*=.83+.22*wash;
           c=mix(c,c+vec3(.038,.037,.055),.64*edge);
           c=mix(c,c*vec3(.88,.93,1.13),.56*(1.-NdotL));
+          vec3 waterBounce=texture2D(scenePaint,vec2(.45+.24*norm.x,.22+.12*norm.y)).rgb;
+          c+=waterBounce*(.13+.25*grazingFromWater(norm,viewDir))*(.36+.64*sky);
           if(mat>12.5&&mat<13.5){
             vec2 uv=vec2(.78,.57)+vec2(.16,.17)*fract(vec2(at.x*.29+at.y*.11,at.y*.24+at.x*.15));
             vec3 slate=texture2D(scenePaint,uv).rgb;
@@ -381,8 +389,11 @@ function createRenderer(scene){
           vec2 d=vec2(cos(a),sin(a))*pixel;
           b+=highlight(uv+d*7.)*.095+highlight(uv+d*19.)*.075;
         }
-        float vignette=smoothstep(.19,.735,length((uv-.5)*vec2(.78,.97)));
-        c=(c+b*.13)*(1.-vignette*.15);
+        float falloff=smoothstep(.23,.69,length((uv-vec2(.5,.49))*vec2(.89,.96)));
+        float luminance=dot(c,vec3(.2126,.7152,.0722));
+        c=mix(vec3(luminance),c,1.08);
+        c=max(c,0.)*(.95+.11*smoothstep(.08,.72,luminance));
+        c=(c+b*.22)*(1.-falloff*.17);
         gl_FragColor=vec4(c,1.);
       }`
   );
@@ -457,7 +468,7 @@ function createRenderer(scene){
   const matrixD=gl.getUniformLocation(depth,"lightMatrix");
   const stride=40;
   const attrs=["point","normal","tint","material"].map(name=>gl.getAttribLocation(world,name));
-  const uniforms=Object.fromEntries(["eye","drone","sun","ambient","key","lampA","lampB","lampColor","time","viewProjection","lightMatrix","shadeAvailable","shadowMap","scenePaint","paintScale","renderSize","painted"]
+  const uniforms=Object.fromEntries(["eye","drone","sun","ambient","key","lampA","lampB","lampColor","time","viewProjection","lightMatrix","shadeAvailable","shadowMap","scenePaint","paintScale","matteProjection","painted"]
     .map(name=>[name,gl.getUniformLocation(world,name)]));
   const addresses=[...new Set([skyP,depthP,depthM,compositeP,...attrs])].filter(i=>i>=0);
   const deactivate=()=>{for(const address of addresses)gl.disableVertexAttribArray(address);};
@@ -500,6 +511,7 @@ function createRenderer(scene){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
+  const referenceView=look(GAME.camera.eye,GAME.camera.at);
   return (eye,vp,drone,time,moving,focus)=>{
     const ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2200000/Math.max(1,canvas.clientWidth*canvas.clientHeight)));
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
@@ -534,7 +546,9 @@ function createRenderer(scene){
     gl.uniform1f(uniforms.painted,matteRatio>0?1:0);
     if(matteRatio>0){
       gl.uniform2f(uniforms.paintScale,Math.min(1,w/h/matteRatio),Math.min(1,matteRatio/(w/h)));
-      gl.uniform2f(uniforms.renderSize,w,h);
+      const aspect=w/h;
+      const lens=2*Math.atan(Math.tan(GAME.camera.fov/2)*Math.max(1,.47/aspect));
+      gl.uniformMatrix4fv(uniforms.matteProjection,false,multiply(perspective(lens,aspect,.12,100),referenceView));
     }
     gl.uniform1f(uniforms.shadeAvailable,shadows?1:0);
     gl.uniform3fv(uniforms.eye,eye);

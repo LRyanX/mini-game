@@ -4,9 +4,9 @@ const GAME={
   title:"Santa's Sleigh Run",
   description:"Deliver five gifts across two valleys by steering the reindeer sleigh, choosing sheltered or windy routes and timing each chimney drop.",
   presentation:"rail",accent:"#ffd394",form:"ice",grade:0xa9c0eb,
-  palette:{sky:0x10152e,haze:0x344668},light:[-.48,.68,.64],
-  ambient:[.40,.46,.61],key:[.96,.93,1.06],
-  lampColor:[1.39,.72,.43],lamps:[[-3.4,4.2,2.2],[4,5.2,-2.5]]
+  palette:{sky:0x121937,haze:0x546c91},light:[-.48,.68,.64],
+  ambient:[.43,.45,.57],key:[1.10,.91,.97],
+  lampColor:[1.58,.75,.42],lamps:[[-3.4,4.2,2.2],[4,5.2,-2.5]]
 };
 
 function makeGame(ctx){
@@ -49,6 +49,11 @@ function makeGame(ctx){
     tell("Drag Santa’s sleigh. Tap to drop a gift.");
   }
   function setup(m){
+    // The moon and its wide halo stay above the valley, even in orbit view.
+    const moon=[-6.9,13.7,-77.4];
+    m.sphere(moon,[1.4,1.4,1.4],0xf2dbbd,1,26,15);
+    m.oval(moon[0]+.25,moon[1]-.28,moon[2]+1.25,.29,.16,.19,0xbda8a6,.2,0,12);
+    m.oval(moon[0]-.39,moon[1]+.26,moon[2]+1.23,.38,.13,.12,0xd1b9a8,.3,0,12);
     winterValley(m,gifts,[low,hollow]);
   }
   function begin(){

@@ -1,4 +1,4 @@
-const GAME={title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x5fb4bc,palette:{sky:0x111b31,haze:0x284358},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
+const GAME={title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x77b59c,palette:{sky:0x142636,haze:0x455c54},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
 function makeGame(ctx){
   const pitches=[392,440,493.88,523.25,587.33,659.25,698.46];
   const names=["G","A","B","C","D","E","F"];
@@ -15,11 +15,26 @@ function makeGame(ctx){
     const cells=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
     phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),[3,6,5,7]];
     movement=0;phrase=phrases[movement];chord=0;waitForChord=0;
-    ctx.ui("Tap your chime. Tune it to the reference.",0);
+    ctx.ui("Listen. Match the chime to the reference.",0);
   }
   function setup(m){
+    // A curved gilded screen behind the hanging chimes catches their warm reflections.
+    for(let arc=0;arc<3;arc++){
+      let previous;
+      const r=2.27+arc*.34;
+      for(let i=0;i<=48;i++){
+        const a=i/48*TAU,p=[Math.cos(a)*r,2.97+Math.sin(a)*r,-.90-arc*.023];
+        if(previous)m.tube(previous,p,.014+arc*.004,.014+arc*.004,[0xb38b5d,0x648e80,0xbc9463][arc],6,4);
+        previous=p;
+        if(i%4===0)m.gem(...p,.037,.058,.017,arc%2?0x98b19b:0xe4c58d,4,a,4);
+      }
+    }
+    for(const side of [-1,1]){
+      m.box(side*3.18,2.06,-1.15,.35,4.12,.15,0x24433d,0,8);
+      m.box(side*3.01,2.06,-1.01,.018,4.18,.06,0xb3956e,0,4);
+    }
     m.box(0,1,-1.7,14,13,.35,0x263a4e,0,8);
-    m.box(0,3.32,-1.07,4.84,4.69,.07,0x25364b,0,8);
+    m.box(0,3.32,-1.07,4.84,4.69,.07,0x2c4951,0,8);
     for(let i=-4;i<=4;i++){
       const x=i*.52;
       m.tube([x,1.11,-.99],[x,5.43,-.99],.012,.012,0x506b6b,6,4);
@@ -140,7 +155,7 @@ function makeGame(ctx){
           ring(m,[x+sway,y-.22,.15+k*.037],.25+stretch+k*.068,0xe7cb97,"xy",.010,1,21);
         }
       }
-      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback});
+      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
     });
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
     m.gem(0,.50,1.27,.17,.21,.18,0xe2b378,6,t*.35,brief?1:4);

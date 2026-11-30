@@ -1,4 +1,4 @@
-const GAME={title:"Cedar Turn",description:"Shape cedar against brass guides, sand with the grain and finish it with oil.",accent:"#f7c38a",form:"vault",grade:0x659b9b,palette:{sky:0x21262c,haze:0x57434a},lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.57,.47,.43],key:[1,.83,.65],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
+const GAME={title:"Cedar Turn",description:"Shape cedar against brass guides, sand with the grain and finish it with oil.",accent:"#f7c38a",form:"vault",grade:0x659b9b,palette:{sky:0x202f35,haze:0x59473d},lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.52,.51,.50],key:[1.08,.83,.63],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
 function makeGame(ctx){
   const sections=[-1.49,0,1.49];
   const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
@@ -9,10 +9,25 @@ function makeGame(ctx){
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
     finishPhase=0;passes=0;stroke=null;polish=0;
     profile=Math.random()<.5?[0,1,1]:[1,0,0];blade=0;accepted=[false,false,false];finale=0;dust=0;
-    ctx.ui("Match the blade to the guide shape.",0);
+    ctx.ui("Match blade and guide.",0);
   }
   function setup(m){
-    plankTop(m,0x774b3e,-.07,10,9);
+    // Green workshop glazing and recessed panels give the lit lathe a place.
+    m.box(0,2.30,-4.08,11.18,5.22,.35,0x314b46,0,5);
+    m.box(.25,2.67,-3.86,6.85,3.01,.115,0x1c3435,0,8);
+    for(let i=0;i<8;i++){
+      const x=(i-3.5)*.78+.25;
+      m.box(x,2.68,-3.79,.71,2.88,.02,[0x527c7d,0x6a8f87,0x466f71][i%3],0,9);
+      m.box(x+.37,2.68,-3.73,.047,3,.081,0x9b8065,0,4);
+    }
+    m.box(.25,2.58,-3.74,6.88,.06,.08,0xa38b6f,0,4);
+    m.box(.25,1.15,-3.74,7.16,.116,.40,0x775340,0,5);
+    for(const x of [-3.73,3.94]){
+      m.box(x,2.65,-3.73,.092,3.03,.12,0x99745c,0,5);
+      m.tube([x,1.55,-3.2],[x,1.74,-3.2],.16,.15,0xb88d60,18,4);
+      m.sphere([x,1.82,-3.22],[.091,.095,.083],0xfab971,1,12,8);
+    }
+    plankTop(m,0x523931,-.07,10,9);
     m.box(0,.38,-2.51,7.40,.45,.21,0x47495c,0,5);
     for(let i=0;i<26;i++){
       const x=(i-12.5)*.28;

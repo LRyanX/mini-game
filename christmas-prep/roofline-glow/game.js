@@ -1,6 +1,6 @@
 const GAME={
   title:"Roofline Glow",description:"Wire the snowy chalet from the front eave, over the ridge and down to the far star.",
-  accent:"#ffcb8d",form:"ice",grade:0x86a7e7,palette:{sky:0x102042,haze:0x4c6081},
+  accent:"#ffcb8d",form:"ice",grade:0x93a5e7,palette:{sky:0x171c3c,haze:0x795f7e},
   lampColor:[1.43,.62,.32],lamps:[[-2,3.4,3.5],[2.2,4.7,-2.5]],light:[-.54,.65,.54],ambient:[.43,.53,.65],key:[.83,.91,1]
 };
 function makeGame(ctx){
@@ -31,7 +31,7 @@ function makeGame(ctx){
       blocked.add(spare.splice(index,1)[0]);
     }
     path=[start];used=0;collar=false;side=0;angle=.04;alert=0;finale=0;
-    ctx.ui("Run cable from the plug to the lanterns.",0);
+    ctx.ui("Link the plug to the lanterns.",0);
   }
   const current=()=>path.at(-1);
   const lampCount=()=>lamps.filter(i=>path.includes(i)).length;
@@ -85,6 +85,20 @@ function makeGame(ctx){
     m.box(x,y-.415,z,1.04,.11,.22,0x9daecc,0,6);
   }
   function setup(m){
+    // Irregular snow ridges sit behind both sides of the cabin.
+    const relief=seeded(398);
+    for(const sign of [-1,1]){
+      for(let layer=0;layer<2;layer++){
+        const z=sign*(17+layer*9);
+        const contour=Array.from({length:20},(_,i)=>[(i-9.5)*2.15,3.1+Math.sin(i*1.13+layer)*1.34+relief()*2.3+layer*1.05,z+sign*(relief()-.5)*2.6]);
+        for(let i=1;i<contour.length;i++){
+          const a=contour[i-1],b=contour[i],foot=[(a[0]+b[0])*.5,-.85,z-sign*2];
+          const midA=lerpPoint(a,foot,.28+relief()*.21),midB=lerpPoint(b,foot,.43+relief()*.20);
+          m.quad(midA,midB,[b[0],-.8,b[2]],foot,layer?0x5d6786:0x3a526f,8);
+          m.quad(a,b,midB,midA,layer?0x677493:0x637c9a,8);
+        }
+      }
+    }
     m.box(0,-.85,0,19,.53,20,0x7488aa,0,6);
     m.box(0,.22,0,5.37,1.72,5.98,0x573b45,0,5);
     for(let i=0;i<13;i++)m.box(0,-.57+i*.132,0,5.40,.020,6.02,0x382c3c,0,5);
@@ -96,7 +110,7 @@ function makeGame(ctx){
         const za=.005+n*.344,zb=za+.346;
         for(let x=-2.89,j=0;x<2.889;x+=.58,j++){
           const a=p(x,za),b=p(Math.min(2.89,x+.58),za),c=p(Math.min(2.89,x+.58),zb),d=p(x,zb);
-          m.quad(...(sign>0?[b,a,d,c]:[a,b,c,d]),[0x879ec3,0x9cb0ce,0x778fb8][(j+n*2)%3],6);
+          m.quad(...(sign>0?[b,a,d,c]:[a,b,c,d]),[0x7d98c0,0xb0b9d2,0x7490bb][(j+n*2)%3],6);
         }
         m.tube(p(-2.9,zb),p(2.9,zb),.022,.023,0xb3c3dd,6,6);
       }

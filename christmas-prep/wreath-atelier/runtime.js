@@ -3,11 +3,26 @@
 const $ = selector => document.querySelector(selector);
 const root = $("#game"), targets = $("#targets"), controls = $("#controls");
 const hint = $("#hint"), meter = $("#meter"), outcome = $("#outcome");
-const sound = $("#sound");
+const sound = $("#sound"), help = $("#help");
 const marks = new Map(), buttons = new Map();
 const confetti = [];
 let audio, noise, game, done = false, muted = false, vp, renderer, revealTimer;
-let markSeen, controlSeen;
+let markSeen, controlSeen, hintTimer;
+function showHint(duration) {
+  clearTimeout(hintTimer);
+  root.dataset.hint = "visible";
+  if (duration) hintTimer = setTimeout(hideHint, duration);
+}
+function hideHint() {
+  clearTimeout(hintTimer);
+  delete root.dataset.hint;
+  help.setAttribute("aria-expanded", "false");
+}
+help.addEventListener("click", () => {
+  if (help.getAttribute("aria-expanded") === "true") { hideHint(); return; }
+  help.setAttribute("aria-expanded", "true");
+  showHint();
+});
 root.style.setProperty("--accent", GAME.accent);
 if (GAME.presentation) root.dataset.presentation=GAME.presentation;
 try { muted = localStorage.getItem("sound:" + GAME.title) === "off"; } catch {}
@@ -119,7 +134,10 @@ function interact(element, hold) {
 const ctx = {
   cue,
   ui(message, progress) {
-    if (hint.textContent !== message) hint.textContent = message;
+    if (hint.textContent !== message) {
+      hint.textContent = message;
+      if (help.getAttribute("aria-expanded") !== "true") showHint(4200);
+    }
     const amount = clamp(progress, 0, 1);
     $("#fill").style.transform = "scaleX(" + amount + ")";
     meter.setAttribute("aria-valuenow", String(Math.round(amount * 100)));
@@ -143,8 +161,9 @@ const ctx = {
     b.dataset.symbol = options.symbol || "•";
     if (b.getAttribute("aria-label") !== label) {
       b.setAttribute("aria-label", label);
-      b.textContent = label;
     }
+    const caption = options.caption ?? label;
+    if (b.textContent !== caption) b.textContent = caption;
   },
   control(id, label, action, options = {}) {
     controlSeen.add(id);
@@ -180,6 +199,7 @@ const ctx = {
     $("#result").textContent = message;
     controls.hidden = true;
     root.dataset.won = "true";
+    hideHint();
     revealTimer = setTimeout(() => {
       outcome.hidden = false;
       $("#replay").focus({ preventScroll: true });
@@ -251,6 +271,8 @@ function restart() {
   done = false;
   clearTimeout(revealTimer);
   delete root.dataset.won;
+  hideHint();
+  hint.textContent = "";
   outcome.hidden = true;
   controls.hidden = false;
   confetti.length = 0;

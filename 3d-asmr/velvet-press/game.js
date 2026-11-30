@@ -1,4 +1,4 @@
-const GAME={title:"Velvet Press",description:"Match brass dies to the velvet pattern, press to depth and brush the nap.",accent:"#ffcaee",form:"vault",grade:0xdf7eb2,palette:{sky:0x231428,haze:0x633855},lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.7,10.4,6.65],at:[0,.1,0],fov:.72}};
+const GAME={title:"Velvet Press",description:"Match brass dies to the velvet pattern, press to depth and brush the nap.",accent:"#ffcaee",form:"vault",grade:0xe4a89a,palette:{sky:0x331d34,haze:0x77565c},lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.7,10.4,6.65],at:[0,.1,0],fov:.72}};
 function makeGame(ctx){
   const samples=Array.from({length:9},(_,i)=>[(i%3-1)*1.21,.59,(Math.floor(i/3)-1)*1.27]);
   const stampNames=["Round die","Diamond die"];
@@ -14,7 +14,7 @@ function makeGame(ctx){
     const seed=Math.floor(Math.random()*2);
     heads=patterns.map((v,i)=>i===4?0:(v+i+seed)%2);
     die=0;nap=[0,0,0];trail=null;brushing=false;
-    ctx.ui("Hold a lit stamp. Release at the gold mark.",0);
+    ctx.ui("Hold the lit stamp. Release at gold.",0);
   }
   const all=()=>patterns.length;
   const band=i=>i===4?0:i%2===1?1:2;
@@ -68,10 +68,27 @@ function makeGame(ctx){
     ctx.ui("Match the die, hold, and release at the gold mark.",progress());
   }
   function setup(m){
+    // A deep silk border and tarnished stencils read separately from the active swatches.
+    m.box(0,-.063,0,8.76,.044,8.4,0x3e2944,0,10);
+    for(const sign of [-1,1]){
+      m.box(sign*2.88,-.038,0,.31,.022,8.31,0x88566d,0,9);
+      for(const x of [2.75,3.01])m.box(sign*x,-.018,0,.025,.01,8.31,0xbb8a76,0,4);
+      for(let i=0;i<16;i++){
+        const z=-3.9+i*.51;
+        const p=[sign*2.88,-.017,z];
+        m.gem(...p,.058,.008,.12,0xdaac90,4,.2,4);
+      }
+    }
+    for(let i=0;i<4;i++){
+      const x=(i-1.5)*.57,z=-3.12, y=.28;
+      m.tube([x,.09,z],[x,y,z],.19,.19,0x59405b,16,4);
+      m.tube([x,y,z],[x,y+.055,z],.23,.20,0xc0936d,18,4);
+      for(let j=0;j<6;j++)ring(m,[x,.103+j*.027,z],.195,[0xb6818f,0xcc927e,0xc37ea6,0x8e769b][i],"xz",.008,10,14);
+    }
     m.box(0,-.29,0,20,.49,20,0x513d53,0,10);
     m.box(0,.04,0,5.5,.30,5.75,0x634657,0,5);
     m.box(0,.21,0,5.28,.055,5.50,0xd49c83,0,4);
-    m.box(0,.29,0,5.07,.12,5.28,0x633454,0,10);
+    m.box(0,.29,0,5.07,.12,5.28,0x663153,0,10);
     for(const x of [-2.44,2.44])for(let z=-2.43;z<2.44;z+=.125){
       m.tube([x,.363,z],[x-.04*Math.sign(x),.367,z+.065],.013,.013,0xce9fa5,6,10);
     }

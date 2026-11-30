@@ -1,7 +1,7 @@
 const GAME={
   title:"Riverstone Polish",description:"Turn a jade stone to uncover mineral seams. Brush, pick, rinse and buff each face.",
   presentation:"stone",backdrop:"river-grotto.jpg",accent:"#9ef4d9",form:"dive",grade:0x6fced4,
-  palette:{sky:0x101e35,haze:0x235064},light:[-.50,.70,.49],ambient:[.36,.51,.55],key:[.75,.96,.94],
+  palette:{sky:0x101e35,haze:0x235064},light:[-.50,.70,.49],ambient:[.39,.52,.55],key:[.83,1.05,.99],
   lampColor:[1.21,.75,.44],lamps:[[-2.0,3.52,1.47],[2.5,3.7,-1.84]],
   camera:{eye:[.45,7.68,10.1],at:[0,1.03,0],fov:.66}
 };
@@ -14,7 +14,7 @@ function makeGame(ctx){
     const salt=Math.random()<.5?[1,3,5]:[2,3,4];
     patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
     state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;
-    ctx.ui("Brush green moss. Blue salt needs the pick.",0);
+    ctx.ui("Brush moss. Pick blue crystals.",0);
   }
   const ratio=()=>patches.reduce((r,p)=>r+p.clear+p.wash+p.shine,0)/(patches.length*3);
   const orientationHint=()=>patches.filter(p=>p.e>=0).every(p=>p.shine===1)?"Tilt down to clean the underside.":"Turn the stone to see the hidden faces.";
@@ -206,6 +206,17 @@ function makeGame(ctx){
   }
   function draw(m,t){
     body(m);crust(m,t);tools(m);
+    // These ripples live on the 3D water plane and drift around the rock.
+    for(let i=0;i<3;i++){
+      const phase=(t*.28+i/3)%1,r=1.25+phase*1.28;
+      let last;
+      for(let j=0;j<=26;j++){
+        const a=-.12+j/26*Math.PI*1.16;
+        const p=[Math.cos(a)*r,.131,-.17+Math.sin(a)*r*.69];
+        if(last)m.tube(last,p,.003+.004*(1-phase),.004,0x588e92,5,7);
+        last=p;
+      }
+    }
     if(!done){
       if(patches.some(p=>p.clear===1))ctx.control("rinse","Rinse",()=>choose(4),{kind:state===4?"active":"label"});
       ctx.control("turn",state===3?"Turning · drag stone":"Turn stone",()=>choose(3),{kind:state===3?"active":"label"});

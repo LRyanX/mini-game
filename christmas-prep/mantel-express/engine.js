@@ -428,8 +428,11 @@ function createRenderer(scene,assets){
           vec2 d=vec2(cos(a),sin(a))*pixel;
           b+=highlight(uv+d*7.)*.095+highlight(uv+d*19.)*.075;
         }
-        float vignette=smoothstep(.19,.735,length((uv-.5)*vec2(.78,.97)));
-        c=(c+b*.13)*(1.-vignette*.15);
+        float falloff=smoothstep(.23,.69,length((uv-vec2(.5,.49))*vec2(.89,.96)));
+        float luminance=dot(c,vec3(.2126,.7152,.0722));
+        c=mix(vec3(luminance),c,1.08);
+        c=max(c,0.)*(.95+.11*smoothstep(.08,.72,luminance));
+        c=(c+b*.22)*(1.-falloff*.17);
         gl_FragColor=vec4(c,1.);
       }`
   );

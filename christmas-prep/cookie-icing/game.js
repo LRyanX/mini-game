@@ -1,4 +1,4 @@
-const GAME={title:"Cookie Icing",description:"Pipe a Christmas cookie set with two icing layers and fit matching sugar shapes.",accent:"#ffe8a8",form:"vault",grade:0xf0aca3,palette:{sky:0x281829,haze:0x654443},lampColor:[1.35,.66,.27],lamps:[[-2.1,3.0,.8],[2.6,4.1,-1.8]],light:[-.50,.83,.33],ambient:[.61,.52,.49],key:[1.03,.89,.77],camera:{eye:[1.23,10.55,6.05],at:[0,.16,0],fov:.75}};
+const GAME={title:"Cookie Icing",description:"Pipe a Christmas cookie set with two icing layers and fit matching sugar shapes.",accent:"#ffe8a8",form:"vault",grade:0xf0aca3,palette:{sky:0x322433,haze:0x875956},lampColor:[1.35,.66,.27],lamps:[[-2.1,3.0,.8],[2.6,4.1,-1.8]],light:[-.50,.83,.33],ambient:[.56,.48,.47],key:[1.16,.88,.71],camera:{eye:[1.23,10.55,6.05],at:[0,.16,0],fov:.75}};
 function makeGame(ctx){
   const centers=[[0,.37,2.27],[-.12,.40,-.09],[.05,.42,-2.54]];
   const patterns=[
@@ -27,13 +27,30 @@ function makeGame(ctx){
       const stroke=i<3?[...q,q[0]]:q;
       return stroke.map(([x,z])=>add(centers[i%3],[x,.20+(i>=3?.023:0),z]));
     });
-    points=all[0];ctx.ui("Drag from the glowing dot along the guide.",0);
+    points=all[0];ctx.ui("Drag along the icing guide.",0);
   }
   function setup(m){
-    plankTop(m,0x784938,-.07,8.5,9);
-    m.box(0,.042,0,4.78,.24,7.42,0x4c5456,0,4);
-    m.box(0,.172,0,4.50,.036,7.13,0xb2a099,0,4);
-    m.box(0,.204,0,4.24,.019,6.82,0xe6cba5,0,10);
+    // A linen runner and the baker's piping bag frame the working tray.
+    m.box(-2.99,-.047,0,1.25,.05,10.12,0xa95254,0,10);
+    m.box(2.99,-.047,0,1.25,.05,10.12,0x903c46,0,10);
+    for(const side of [-1,1]){
+      for(const x of [2.51,2.69,3.29,3.47])m.box(side*x,-.015,0,.021,.009,10.06,0xefc999,0,10);
+      for(let i=0;i<7;i++){
+        const z=-4.53+i*1.37;
+        star(m,[side*2.99,-.01,z],.114,0xe0a98e,"xz",10);
+      }
+    }
+    m.tube([-1.85,.24,-4.37],[.56,.29,-4.03],.35,.074,0xe4a095,20,10);
+    m.tube([.54,.29,-4.03],[1.0,.24,-3.95],.080,.027,0xd9b08a,13,4);
+    m.tube([-1.94,.24,-4.39],[-1.84,.24,-4.37],.34,.32,0xbb5266,19,9);
+    for(let i=0;i<7;i++){
+      const x=-1.77+i*.25,z=-4.35+i*.035;
+      m.tube([x,.536-i*.026,z-.06],[x+.15,.519-i*.026,z+.036],.009,.006,0xf2c8ac,5,10);
+    }
+    plankTop(m,0x6c332c,-.07,8.5,11);
+    m.box(0,.042,0,4.78,.24,7.42,0x813146,0,9);
+    m.box(0,.172,0,4.50,.036,7.13,0xf6bd90,0,4);
+    m.box(0,.204,0,4.24,.019,6.82,0xe9cc9e,0,5);
     for(const x of [-3.03,3.03]){
       m.tube([x,.09,-3.4],[x,.135,-3.4],.69,.63,0xb38379,24,9);
       m.tube([x,.134,-3.4],[x,.149,-3.4],.53,.53,0xe2b6a4,24,0);

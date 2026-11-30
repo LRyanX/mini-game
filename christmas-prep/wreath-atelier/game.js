@@ -1,4 +1,4 @@
-const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade:0xe8b279,palette:{sky:0x161526,haze:0x593039},light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.39,.34,.45],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[.60,3.91,11.20],at:[0,2.77,.28],fov:.81}};
+const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade:0x95bfa1,palette:{sky:0x1a302e,haze:0x46645b},light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.43,.48,.48],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[.60,3.91,11.20],at:[0,2.77,.28],fov:.81}};
 function makeGame(ctx){
   const colors=[0xc22042,0xe6a334,0x2da991,0xa965d2], shapes=["Bauble","Star","Drop","Bell"], letters=["●","★","◆","▲"];
   const trays=shapes.map((_,i)=>[(i-1.5)*.91,.99,1.70]);
@@ -25,7 +25,7 @@ function makeGame(ctx){
     clues=new Map([[0,recipe[0]],[2,recipe[2]],[7,recipe[1]],[10,recipe[4]]]);
     filled=Array(countSlots).fill(-1);selected=-1;count=0;bow=false;mistakes=0;last=-1;phase=0;finale=0;
     shift=1+Math.floor(Math.random()*(half-1));turnFrom=null;ringAngle=shift*TAU/half;
-    ctx.ui("Match the brass shapes. Pair across the wreath.",0);
+    ctx.ui("Match the brass shapes in pairs.",0);
   }
   const inventory=i=>stock[i]-filled.filter(value=>value===i).length;
   const score=()=>count/(countSlots+2);
@@ -60,9 +60,21 @@ function makeGame(ctx){
     m.box(x,y+r*1.05,z,.064*amount,.085*amount,.060*amount,0xd9a24f,0,4);
   }
   function setup(m){
-    m.box(0,3,-.76,13,11,.39,0x43242d,0,5);
+    // Raised paneling makes the wreath read as a finished piece hung on a door.
+    m.box(0,3.35,-.43,4.93,5.62,.105,0x557468,0,5);
+    m.box(0,3.35,-.352,4.64,5.35,.06,0x3d6053,0,5);
+    for(const x of [-2.38,2.38])m.box(x,3.35,-.301,.043,5.51,.042,0xb99a64,0,4);
+    for(const y of [.595,6.11])m.box(0,y,-.301,4.79,.043,.042,0xb99a64,0,4);
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const y=5.63+i*.17,x=side*(2.01-i*.10);
+        m.oval(x,y,-.232,.185,.039,.028,0x8aa88c,0,10,8);
+        m.tube([x,y,-.172],[x+side*.11,y+.22,-.167],.012,.006,0xc9a677,5,4);
+      }
+    }
+    m.box(0,3,-.76,13,11,.39,0x324e46,0,5);
     for(let x=-5;x<5;x+=.62){
-      m.box(x,2.88,-.54,.015,10,.031,0x211c29,0,5);
+      m.box(x,2.88,-.54,.015,10,.031,0x203b38,0,5);
       m.box(x,.77,.93,.592,.22,2.26,0x804638,0,5);
     }
     m.box(0,.68,1.91,4.90,.18,.085,0x63383a,0,4);
@@ -86,7 +98,7 @@ function makeGame(ctx){
     const rand=seeded(478);
     for(let i=0;i<210;i++){
       const a=i/210*TAU,r=1.51+(rand()-.5)*.49,x=Math.cos(a)*r,y=3.27+Math.sin(a)*r,z=.02+rand()*.47,d=.13+rand()*.17;
-      m.oval(x,y,z,d,d*.40,d*.66,[0x12382c,0x174d34,0x366b44,0x4b7f57][i%4],-a-.16,0,6);
+      m.oval(x,y,z,d,d*.40,d*.66,[0x164437,0x205e40,0x427b51,0x68966b][i%4],-a-.16,0,6);
       if(i%4===0){
         const endpoint=[x+.16*Math.cos(a+.35),y+.20*Math.sin(a+.35),z+.023];
         m.tube([x,y,z],endpoint,.027,.004,0x45674a,5,0);
@@ -126,7 +138,7 @@ function makeGame(ctx){
       if(n>1)ornament(m,i,add(p,[-.20,-.075,-.15]),.68);
       if(!bow&&count<countSlots&&n)ctx.mark("tray"+i,shapes[i]+" · "+n,[p[0],p[1]-.16,p[2]+.28],()=>{
         selected=i;ctx.ui("Pick a hook for the "+shapes[i].toLowerCase()+".",score());ctx.cue(488+i*93,.31);
-      },{kind:selected===i?"active":"label"});
+      },{kind:i===selected?"active":"label",caption:letters[i]+" ×"+n});
     });
     positions.forEach((p,i)=>{
       const mate=opposite(i),f=filled[i],known=clues.get(i),aligned=f>=0&&filled[mate]===f;
