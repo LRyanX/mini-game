@@ -1,76 +1,214 @@
-const GAME={title:"Riverstone Polish",description:"Rub away a rough mineral crust and polish all sides of a wet riverstone.",accent:"#a4f5e3",form:"dive",palette:{sky:0x15383b,haze:0x397079},light:[-.54,.72,.31],ambient:[.42,.62,.64],key:[.80,1,.94],camera:{eye:[2.03,9.7,9.3],at:[0,.12,0],fov:.71}};
+const GAME={
+  title:"Riverstone Polish",description:"Rotate and tilt a jade stone to find hidden mineral seams, then clean each with the appropriate tool.",
+  presentation:"stone",backdrop:"river-grotto.jpg",accent:"#9ef4d9",form:"dive",grade:0x6fced4,
+  palette:{sky:0x101e35,haze:0x235064},light:[-.50,.70,.49],ambient:[.36,.51,.55],key:[.75,.96,.94],
+  lampColor:[1.21,.75,.44],lamps:[[-2.0,3.52,1.47],[2.5,3.7,-1.84]],
+  camera:{eye:[.45,7.68,10.1],at:[0,1.03,0],fov:.66}
+};
 function makeGame(ctx){
-  const center=[0,1.16,0], size=[1.92,1.04,1.28];
-  const patches=[[-1.00,1.91,-.44],[.07,2.16,-.21],[1.10,1.93,-.36],[-1.1,1.66,.50],[.05,2.04,.65],[1.06,1.82,.59]];
-  let face, angle, shades, last, timer, nextCue, complete, showBack;
+  const diameters=[1.79,.97,1.225], center=[0,1.22,-.17];
+  const landmarks=[[0,.49],[-.96,.40],[1.16,.38],[2.79,.26],[-.38,-.92],[2.73,-.88]];
+  const colors=[0xa9d690,0x9edaff,0xa0f7d9], names=["Brush","Salt pick","Buff pad"];
+  let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale;
   function reset(){
-    face=0;angle=0;shades=patches.map(()=>0);last=null;timer=0;nextCue=0;complete=false;showBack=false;
-    ctx.ui("Rub the pale spots.",0);
+    const salt=Math.random()<.5?[1,3,5]:[2,3,4];
+    patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,shine:0}));
+    state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;
+    ctx.ui("Brush green moss. Blue salt needs the pick.",0);
   }
-  function turn(p){
-    const q=sub(p,center), c=Math.cos(angle),s=Math.sin(angle);
-    return add(center,[c*q[0]+s*q[2],q[1],-s*q[0]+c*q[2]]);
+  const ratio=()=>patches.reduce((r,p)=>r+p.clear+p.shine,0)/12;
+  const orientationHint=()=>patches.slice(0,4).every(p=>p.shine===1)?"Tilt down to reveal the two underside seams.":"Turn the stone to see the hidden faces.";
+  function rotate(v){
+    const [x,y,z]=v,c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
+    const q=z*c-x*s;
+    return [x*c+z*s,y*a-q*b,y*b+q*a];
+  }
+  function surface(a,e,inset=0){
+    const curve=.96+.062*Math.sin(a*3+.64)*Math.cos(e*2)+.038*Math.cos(a*5-e*3);
+    const raw=[diameters[0]*Math.sin(a)*Math.cos(e),diameters[1]*Math.sin(e),diameters[2]*Math.cos(a)*Math.cos(e)];
+    return add(center,rotate(scale(raw,curve+inset)));
+  }
+  function direction(a,e){
+    return unit(rotate([Math.sin(a)*Math.cos(e)/diameters[0],Math.sin(e)/diameters[1],Math.cos(a)*Math.cos(e)/diameters[2]]));
+  }
+  function exposed(p){
+    return dot(direction(p.a,p.e),unit(sub(GAME.camera.eye,surface(p.a,p.e))))>.21;
   }
   function setup(m){
-    m.box(0,-.7,0,18,1.05,18,0x23525b,0,8);
-    m.tube([0,-.12,0],[0,.09,0],3.45,3.62,0x294f5b,44,9);
-    m.tube([0,.068,0],[0,.101,0],3.27,3.31,0x4e8288,44,7);
-    ring(m,[0,.14,0],3.45,0x759aa0,"xz",.057,4,50);
-    const rng=seeded(912);
-    for(let i=0;i<24;i++){
-      const a=rng()*TAU,r=2.24+rng()*.96,d=.10+rng()*.17;
-      m.sphere([Math.cos(a)*r,.15,Math.sin(a)*r],[d,d*.53,d*.83],[0x53636a,0x718e89,0x657d79][i%3],9,11,6);
+    const water=.118;
+    m.quad([-9,water,-9],[-9,water,9],[9,water,9],[9,water,-9],0x416473,12);
+    const rockTint=[0x3b4c59,0x495a60,0x314554,0x3a5260];
+    m.oval(0,.191,-.20,1.47,.139,1.07,0x445659,.38,13,15);
+    m.oval(-.38,.194,.10,1.20,.119,.86,0x536561,.66,13,14);
+    m.oval(.45,.185,.19,.97,.105,.76,0x4e5e64,-.53,13,12);
+    const trays=[[-1.12,2.09],[0,2.42],[1.12,2.09]];
+    trays.forEach(([x,z],i)=>{
+      m.oval(x,.153,z,.48,.155,.405,rockTint[i],i*.51,13,14);
+      m.oval(x-.27,.124,z+.21,.34,.116,.31,rockTint[i+1],.51+i*.27,13,12);
+      m.oval(x+.09,.155,z-.31,.37,.090,.33,0x3b5651,i*.18,13,10);
+      m.tube([x-.23,.269,z-.14],[x+.22,.248,z-.20],.009,.006,0x7b9580,6,8);
+    });
+    m.tube([0,.281,-.17],[0,.327,-.17],.89,.81,0x486060,21,13);
+    const rnd=seeded(72);
+    for(let i=0;i<36;i++){
+      const side=i%2?1:-1,a=rnd()*TAU,r=2.39+rnd()*.72,d=.07+rnd()*.15,x=side*r+.29*Math.sin(a),z=-.78+rnd()*3.84;
+      m.oval(x,.168,z,d,d*(.28+rnd()*.7),d*.74,rockTint[i%4],rnd()*4,8,7);
+      if(i%4===0)m.oval(x,.199,z,d*.82,d*.18,d*.53,0x657d64,rnd()*4,10,6);
+    }
+    for(let i=0;i<9;i++){
+      const x=-2.54-.25*Math.sin(i),z=2.49+(i*.104),h=.39+.47*Math.sin(i*.61)**2;
+      const a=[x,.14,z],b=[x+.07,h*.67,z-.07],c=[x+.16,h+.14,z-.19];
+      m.tube(a,b,.012,.008,0x5b8971,5,8);
+      m.tube(b,c,.008,.004,0x74a075,5,8);
+    }
+  }
+  function choose(i){
+    state=i;contact=-1;previous=null;
+    ctx.cue([206,313,391,265][i],.24,i===0?"felt":"stone",.5);
+    if(i===3)ctx.ui("Drag sideways to turn. Drag down to tilt.",ratio());
+    else ctx.ui(["Brush the green moss.","Lift the blue crystals.","Buff the exposed jade seams."][i],ratio());
+  }
+  function markFailure(i,message){
+    if(warning?.i!==i||warning.until<time){
+      warning={i,until:time+.48};
+      ctx.cue(122,.23,"stone",.45);ctx.ui(message,ratio());
     }
   }
   function rub(i,amount){
-    if(complete||shades[i]>=1)return;
-    shades[i]=clamp(shades[i]+amount,0,1);
-    if(timer>nextCue){ctx.cue(152+shades[i]*230,.16,"stone",.75);nextCue=timer+.095;}
-    if(shades[i]===1){ctx.sparkle(turn(patches[i]),0xb6f1de,9);ctx.cue(649,.33);}
-    const progress=shades.reduce((s,v)=>s+v,0)/6;
-    if(progress>.999){complete=true;ctx.finish("Stone polished!","Jade veins shine beneath a glass-smooth finish.",center);return;}
-    showBack=shades.slice(face*3,face*3+3).every(v=>v>=1);
-    ctx.ui(showBack?"Rotate to reveal the other side.":"Rub the pale spots.",progress);
-  }
-  function rotate(){
-    face=1-face;showBack=shades.slice(face*3,face*3+3).every(v=>v>=1);
-    ctx.cue(220,.38,"water",.7);
-    ctx.ui(showBack?"Rotate to the rough side.":"Rub the pale spots.",shades.reduce((s,v)=>s+v,0)/6);
-  }
-  function gesture(phase,pos,project){
-    if(phase==="end"){last=null;return;}
-    if(!last){last=pos;return;}
-    const movement=Math.hypot(pos[0]-last[0],pos[1]-last[1]);last=pos;
-    if(Math.abs(angle-face*Math.PI)>.15)return;
-    let best=-1,distance=62;
-    for(let i=face*3;i<face*3+3;i++){
-      const [x,y]=project(turn(patches[i])),d=Math.hypot(x-pos[0],y-pos[1]);
-      if(d<distance&&shades[i]<1){best=i;distance=d;}
+    if(done||state===3)return;
+    const patch=patches[i];
+    if(!exposed(patch)||patch.shine===1)return;
+    const need=patch.clear===1?2:patch.type;
+    if(state!==need){
+      markFailure(i,["Moss needs the brush.","Blue salt needs the pick.","Use the pad on bare jade."][need]);return;
     }
-    if(best>=0&&movement>1)rub(best,Math.min(.27,movement*.014));
-  }
-  function draw(m,t,dt){
-    timer+=dt;
-    angle=lerp(angle,face*Math.PI,Math.min(1,dt*8));
-    m.sphere(center,size,0x307f73,9,35,20);
-    const seed=seeded(874);
-    for(let i=0;i<36;i++){
-      const theta=i/36*TAU;
-      const x=Math.cos(theta)*1.88,y=1.16+.132*Math.sin(theta*3),z=Math.sin(theta)*1.27;
-      m.sphere(turn([x,y,z]),[.105,.025,.079],i%3===0?0xcbd6a5:0x92b6a0,9,7,4);
+    const field=need===2?"shine":"clear";
+    patch[field]=clamp(patch[field]+amount*(need===1?.85:1),0,1);
+    if(time>=cueAt){
+      ctx.cue(153+patch[field]*244,.15,need===0?"felt":need===2?"water":"stone",need===2?.45:.65);
+      cueAt=time+.11;
     }
-    patches.forEach((p,i)=>{
-      const f=shades[i],point=turn(p);
-      if(f>=1||i<face*3||i>=face*3+3)return;
-      for(let j=0;j<19;j++){
-        const a=seed()*TAU,r=Math.sqrt(seed())*(.36-.16*f),k=(1-f)*.12+.03;
-        const q=turn(add(p,[Math.cos(a)*r,-.10*r,Math.sin(a)*r]));
-        m.sphere(q,[k,.062,k],j%3===0?0xc7c8ab:0xa1aa9d,8,8,5);
+    if(patch[field]===1){
+      ctx.sparkle(surface(patch.a,patch.e,.04),colors[need],need===2?13:8);
+      ctx.cue(need===2?587:388,.38,"bell",.56);
+      if(need===2)proof++;
+      if(proof===patches.length){
+        done=true;ctx.finish("Stone polished!","Six jade seams restored, including both hidden beneath the stone.",center);return;
       }
-      if(i>=face*3&&i<face*3+3&&Math.abs(angle-face*Math.PI)<.4)
-        ctx.mark("polish"+i,"Polish spot "+(i%3+1),point,()=>rub(i,.34),{kind:"trace"});
-    });
-    if(!complete)ctx.mark("rotate","Rotate stone",[0,.13,2.77],rotate,{kind:showBack?"active":"label"});
+      ctx.ui(patch.shine===1?orientationHint():"Bare jade. Switch to the buff pad.",ratio());
+    }else ctx.ui(need===2?"Buff the jade seam.":need===1?"Lifting the salt…":"Brushing the moss…",ratio());
   }
-  return {reset,setup,draw,gesture};
+  function gesture(phase,p,project){
+    if(phase==="end"){previous=null;contact=-1;return;}
+    if(phase==="down"){
+      previous=p;
+      if(state===3)return;
+      let closest=53;
+      for(let i=0;i<patches.length;i++){
+        const site=patches[i];
+        if(!exposed(site)||site.shine===1)continue;
+        const q=project(surface(site.a,site.e,.025)),d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+        if(d<closest){contact=i;closest=d;}
+      }
+      if(contact<0)ctx.ui(orientationHint(),ratio());
+      return;
+    }
+    if(!previous)return;
+    const dx=p[0]-previous[0],dy=p[1]-previous[1],distance=Math.hypot(dx,dy);
+    previous=p;
+    if(state===3){
+      yawGoal+=dx*.014;
+      pitchGoal=clamp(pitchGoal-dy*.014,-1.37,1.37);
+      if(time>=cueAt&&distance>2){ctx.cue(169,.16,"water",.31);cueAt=time+.19;}
+    }else if(contact>=0&&distance>1){
+      const site=patches[contact],q=project(surface(site.a,site.e,.025));
+      if(Math.hypot(q[0]-p[0],q[1]-p[1])<83)rub(contact,Math.min(.21,distance*.013));
+    }
+  }
+  function body(m){
+    const rings=19, sides=38;
+    for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){
+      const a=i/sides*TAU,b=(i+1)/sides*TAU,lo=(j/rings-.5)*Math.PI,hi=((j+1)/rings-.5)*Math.PI;
+      const x=surface(a,lo),y=surface(a,hi),z=surface(b,hi),w=surface(b,lo);
+      const nx=direction(a,lo),ny=direction(a,hi),nz=direction(b,hi),nw=direction(b,lo);
+      const tint=Math.sin(i*.24+j*.46)>.25?0x2e8276:0x2c7d72;
+      m.smooth(x,y,z,p=>p===x?nx:p===y?ny:nz,tint,9);
+      m.smooth(x,z,w,p=>p===x?nx:p===z?nz:nw,tint,9);
+    }
+    for(const lat of [-.37,.11,.22]){
+      for(let i=0;i<44;i++){
+        const a=i/44*TAU,b=(i+1)/44*TAU;
+        const grain=x=>lat+.065*Math.sin(x*7+lat)+.049*Math.cos(x*3.6);
+        if(i%9===7)continue;
+        const p=surface(a,grain(a),.004),q=surface(b,grain(b),.004);
+        m.tube(p,q,.009+.008*Math.sin(i*.9)**2,.010,i%3?0x5ea992:0x9ac7a1,5,9);
+      }
+    }
+  }
+  function crust(m,t){
+    patches.forEach((patch,i)=>{
+      const {a,e,clear,shine,type}=patch;
+      const rand=seeded(912+i*101);
+      if(clear<1){
+        for(let j=0;j<15;j++){
+          const angle=rand()*TAU,u=Math.sqrt(rand())*(1.-clear*.48),r=(.045+rand()*.05)*(1.-clear*.51);
+          const point=surface(a+Math.cos(angle)*u*.226,e+Math.sin(angle)*u*.23,.022);
+          if(!type)m.sphere(point,[r*1.33,r*.71,r],j%3?0x84ac76:0xb4ca90,8,9,6);
+          else m.gem(...point,r*.89,r*1.76,r*.87,j%4?0x789bb7:0x9ed7da,5,angle,9);
+        }
+      }else{
+        for(let j=0;j<12;j++){
+          const a1=a+(j-6)*.032,a2=a1+.033,e1=e+.045*Math.sin(j*.54),e2=e+.045*Math.sin((j+1)*.54);
+          m.tube(surface(a1,e1,.014),surface(a2,e2,.017),.012+shine*.009,.015,shine===1?0xace5b7:0x4e8f81,6,shine===1?1:4);
+        }
+      }
+      if(!exposed(patch)||done||shine===1)return;
+      const p=surface(a,e,.025);
+      if(warning?.i===i&&warning.until>time)ring(m,add(p,[0,.041,0]),.205,0xffb487,"xz",.011,1,18);
+      if(state!==3){
+        ctx.mark("site"+i,(clear===1?"Buff":type===0?"Moss":"Salt")+" seam "+(i+1),p,()=>rub(i,.19),{kind:"trace"});
+        const expected=clear===1?2:type;
+        if(expected===state) m.gem(...surface(a-.15,e+.075,.036),.027,.041+.011*Math.sin(t*5+i),.026,colors[expected],5,t*.43,1);
+      }
+    });
+  }
+  function tools(m){
+    const positions=[[-1.12,.35,2.09],[0,.36,2.42],[1.12,.35,2.09]];
+    positions.forEach((p,i)=>{
+      const [x,y,z]=p;
+
+      if(state===i)ring(m,[x,.308,z],.338,colors[i],"xz",.014,1,20);
+      if(i===0){
+        m.tube(add(p,[-.15,.012,-.24]),add(p,[.04,.017,.11]),.060,.047,0xa77455,10,5);
+        m.box(x+.100,y,z+.15,.282,.097,.23,0x9b785e,.33,5);
+        for(let j=0;j<8;j++)m.box(x+.01+j*.029,y-.06,z+.16,.017,.074,.195,0xbfb18b,.31,10);
+      }else if(i===1){
+        m.tube(add(p,[-.205,-.005,-.16]),add(p,[.094,.014,.076]),.051,.041,0x706678,8,4);
+        m.tube(add(p,[.09,.015,.065]),add(p,[.22,.014,.214]),.021,.011,0xb0c9da,7,4);
+      }else{m.sphere(p,[.24,.081,.213],0x77b3ad,10,17,9);m.sphere([x,y+.078,z],[.098,.021,.091],0x498884,10,10,6);}
+      if(!done)ctx.mark("tool"+i,names[i],add(p,[0,-.092,.231]),()=>choose(i),{kind:state===i?"active":"label"});
+    });
+  }
+  function tick(dt){
+    time+=dt;
+    if(done){finale+=dt;yawGoal+=dt*.31;pitchGoal=lerp(pitchGoal,-.36,dt*.31);}
+    yaw=lerp(yaw,yawGoal,Math.min(1,dt*11));
+    pitch=lerp(pitch,pitchGoal,Math.min(1,dt*11));
+    center[1]=.32+Math.hypot(diameters[1]*Math.cos(pitch),diameters[2]*Math.sin(pitch));
+  }
+  function draw(m,t){
+    body(m);crust(m,t);tools(m);
+    if(!done)ctx.control("turn",state===3?"Turning · drag stone":"Turn stone",()=>choose(3),{kind:state===3?"active":"label"});
+    for(let i=0;i<11;i++){
+      const a=i/11*TAU+t*.13,r=2.35+.19*Math.sin(t*.56+i*2.31),h=.24+((t*.21+i*.44)%1.23);
+      m.gem(Math.cos(a)*r,h,Math.sin(a)*r,.011,.036,.012,0xb1e0d7,4,a,1);
+    }
+    if(finale>0){
+      for(let i=0;i<31;i++){
+        const a=i/31*TAU+t*.44,r=1.49+.22*Math.sin(i*1.9+t*1.48);
+        m.gem(Math.cos(a)*r,.94+(i%10)*.105,Math.sin(a)*r,.023,.059,.024,0xb7efd7,4,a,1);
+      }
+    }
+  }
+  return {reset,setup,draw,tick,gesture};
 }

@@ -168,18 +168,29 @@ function createRenderer(scene){
   const key=GAME.key || (cold?[.69,.86,1.0]:[1.0,.89,.72]);
   const underwater=format==="dive";
   const lampColor=GAME.lampColor || [1,.56,.25];
+
   const lamps=GAME.lamps || [[-3,3,2],[3,2,-2]];
+  const grade=rgbText(GAME.grade || (cold?0xa4c3ff:0xffc2a2));
   const softSky=cold?.18:tunnel?.24:.40;
-  const mapSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)||512,768);
+  const mapSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)||512,1024);
   const sky=program(
     `attribute vec2 point; varying vec2 uv;
       void main(){uv=point*.5+.5;gl_Position=vec4(point,0.,1.);}`,
     `precision mediump float; varying vec2 uv;
+      uniform sampler2D matte;
+      uniform vec2 matteScale;
+      uniform float matteReady;
       void main(){
         vec3 low=vec3(${bottom}),high=vec3(${top});
         vec3 c=mix(low,high,smoothstep(.02,1.1,uv.y));
+        c*=1.-.22*length((uv-.52)*vec2(1.1,.73));
         float sun=exp(-6.2*length((uv-vec2(.18,.80))*vec2(1.13,.78)));
         c=mix(c,vec3(1.,.92,.80),sun*${softSky.toFixed(2)});
+        if(matteReady>.5){
+          vec2 xy=(uv-.5)*matteScale+.5;
+          vec3 art=texture2D(matte,xy).rgb;
+          c=art*.98+c*.02;
+        }
         gl_FragColor=vec4(c,1.);
       }`
   );
@@ -188,7 +199,7 @@ function createRenderer(scene){
       void main(){mat=material;gl_Position=lightMatrix*vec4(point,1.);}`,
     `precision highp float; varying float mat;
       void main(){
-        if(mat>2.5&&mat<3.5)discard;
+        if((mat>2.5&&mat<3.5)||(mat>10.5&&mat<12.5))discard;
         float v=gl_FragCoord.z*255.;
         gl_FragColor=vec4(floor(v)/255.,fract(v),0.,1.);
       }`
@@ -205,7 +216,9 @@ function createRenderer(scene){
     `precision highp float;
       uniform vec3 eye,drone,sun,ambient,key,lampA,lampB,lampColor;
       uniform float time,shadeAvailable;
-      uniform sampler2D shadowMap;
+      uniform sampler2D shadowMap,scenePaint;
+      uniform vec2 paintScale,renderSize;
+      uniform float painted;
       varying vec3 pos,n,col;
       varying float mat;
       varying vec4 shadePoint;
@@ -222,12 +235,14 @@ function createRenderer(scene){
         if(shadeAvailable<.5)return 1.;
         vec3 uv=shadePoint.xyz/shadePoint.w*.5+.5;
         if(uv.x<.013||uv.y<.013||uv.x>.987||uv.y>.987||uv.z<0.||uv.z>1.)return 1.;
-        float d=uv.z-(.00135+(1.-facing)*.0041);
+        float d=uv.z-(.00125+(1.-facing)*.00385);
         float s=${(1.64/mapSize).toFixed(7)};
         float pass=readLight(uv.xy,d)*2.;
         pass+=readLight(uv.xy+vec2(s,0.),d)+readLight(uv.xy-vec2(s,0.),d);
         pass+=readLight(uv.xy+vec2(0.,s),d)+readLight(uv.xy-vec2(0.,s),d);
-        return pass/6.;
+        pass+=.53*(readLight(uv.xy+vec2(s,s),d)+readLight(uv.xy+vec2(s,-s),d));
+        pass+=.53*(readLight(uv.xy+vec2(-s,s),d)+readLight(uv.xy+vec2(-s,-s),d));
+        return pass/8.12;
       }
       float lantern(vec3 diff,vec3 norm){
         float d=dot(diff,diff);
@@ -245,8 +260,22 @@ function createRenderer(scene){
           norm=normalize(norm+vec3(wave,0.,wave*.64));
         }
         float NdotL=max(0.,dot(norm,sun));
-        float sky=max(0.,norm.y);
+        float sky=.5+.5*norm.y;
         float sh=directLight(NdotL);
+        if(mat>11.5&&mat<12.5&&painted>.5){
+          vec2 screen=gl_FragCoord.xy/renderSize;
+          vec2 uv=(screen-.5)*paintScale+.5;
+          vec3 ink=texture2D(scenePaint,uv).rgb;
+          float shade=mix(.60,1.,sh);
+          float fleck=noise(pos.xz*9.)*.031;
+          vec3 c=ink*(shade+fleck);
+          if(${underwater}){
+            float gleam=pow(.5+.5*sin(pos.x*3.8+sin(pos.z*4.6+time*.7)+time*1.1),14.);
+            c+=vec3(.033,.095,.102)*gleam*(.4+.6*sh);
+          }
+          gl_FragColor=vec4(c,1.);
+          return;
+        }
         vec3 viewDir=normalize(eye-pos);
         vec3 halfDir=normalize(sun+viewDir);
         float specBase=max(0.,dot(norm,halfDir));
@@ -254,12 +283,28 @@ function createRenderer(scene){
         float wood=step(4.5,mat)*(1.-step(5.5,mat));
         float ice=step(5.5,mat)*(1.-step(6.5,mat));
         float water=step(6.5,mat)*(1.-step(7.5,mat));
-        vec3 diffuse=col*(ambient+.075*sky+key*(.58+.12*ice)*NdotL*(.19+.81*sh));
+        vec3 ambientWrap=mix(vec3(.65,.61,.76),vec3(.94,1.02,1.10),sky);
+        vec3 diffuse=col*(ambient*ambientWrap+.09*sky+key*(.64+.12*ice)*NdotL*(.14+.86*sh));
         float rough=pow(specBase,12.)*.044+metal*pow(specBase,43.)*.33+ice*pow(specBase,35.)*.27+water*pow(specBase,65.)*.40;
         vec3 c=diffuse+rough*key*(.29+.71*sh);
-        if(${tunnel})c+=col*lampColor*(lantern(lampA-pos,norm)+lantern(lampB-pos,norm));
+        vec3 sideLight=vec3(${grade});
+        c+=col*(lampColor*lantern(lampA-pos,norm)*.84+sideLight*lantern(lampB-pos,norm)*.64);
+        float bounce=max(0.,dot(norm,normalize(vec3(.70,.23,-.66))));
+        c+=col*sideLight*(.12*bounce+.065*sky);
         vec2 at=pos.xz+pos.y*vec2(.69,1.52);
         float grain=noise(at*14.);
+        if(painted>.5){
+          float wash=.64*noise(at*3.70)+.36*noise(at*13.3);
+          float edge=pow(1.-clamp(abs(dot(norm,viewDir)),0.,1.),2.7);
+          c*=.83+.22*wash;
+          c=mix(c,c+vec3(.038,.037,.055),.64*edge);
+          c=mix(c,c*vec3(.88,.93,1.13),.56*(1.-NdotL));
+          if(mat>12.5&&mat<13.5){
+            vec2 uv=vec2(.78,.57)+vec2(.16,.17)*fract(vec2(at.x*.29+at.y*.11,at.y*.24+at.x*.15));
+            vec3 slate=texture2D(scenePaint,uv).rgb;
+            c=mix(c,slate*(.58+.34*sh)*vec3(.95,.96,.98),.54);
+          }
+        }
         if(mat<.50)c*=.97+grain*.064+.026*noise(at*2.8);
         if(mat>7.5&&mat<8.5){
           vec2 strata=vec2(at.x*1.47,pos.y*3.1+at.y*.31);
@@ -279,25 +324,79 @@ function createRenderer(scene){
           c+=col*grazing*.31;
         }
         if(mat>10.5&&mat<11.5)c+=vec3(.26,.32,.36)*(pow(specBase,57.)+grazing*.65+ribbon*.4);
-        if(metal>.5)c*=.95+.055*noise(vec2(at.x*65.,at.y*.89));
-        if(wood>.5)c*=.87+.19*noise(vec2(at.x*12.,at.y*1.2)+vec2(pos.y*4.,0.));
+        if(metal>.5){
+          float brush=noise(vec2(at.x*92.,at.y*1.0));
+          c*=.90+.14*brush;
+          c+=mix(col,sideLight,.32)*(ribbon*.24+grazing*.31);
+        }
+        if(wood>.5){
+          vec2 fibers=vec2(at.x*15.+noise(at*.6)*2.3,at.y*.89);
+          c*=.81+.24*noise(fibers)+.065*noise(vec2(fibers.x*4.6,fibers.y*.48));
+          c+=vec3(.23,.11,.05)*pow(specBase,29.)*.33;
+        }
         if(ice>.5)c=mix(c,c+vec3(.033,.055,.099),pow(1.-abs(dot(norm,viewDir)),2.1));
         if(water>.5){
           float ripple=sin(at.x*8.2+sin(at.y*6.5+time*.82)*1.7+time*1.9);
           c+=vec3(.071,.107,.113)*pow(.5+.5*ripple,12.)*(.31+.69*sky);
         }
-        if(mat>.5&&mat<1.5)c=col*(1.03+.17*NdotL)+vec3(.021,.024,.028);
+        if(mat>.5&&mat<1.5)c=col*(1.37+.21*NdotL)+vec3(.044,.045,.05);
         if(mat>1.5&&mat<2.5){
           c=mix(c,col+vec3(.10,.13,.15),.31+.39*pow(1.-abs(dot(norm,viewDir)),2.));
           c+=key*pow(specBase,54.)*.23;
         }
         float fog=(1.-exp(-max(0.,length(eye-pos)-19.)*${(cold?.040:tunnel?.025:.023).toFixed(3)}));
         c=mix(c,vec3(${bottom}),fog*${underwater?".84":tunnel?".65":".72"});
-        gl_FragColor=vec4(c,mat>10.5&&mat<11.5?.43+grazing*.33:1.);
+        c=max(c,0.)/(vec3(.85)+.37*max(c,0.));
+        c=pow(c,vec3(1.08));
+        gl_FragColor=vec4(c,mat>10.5&&mat<11.5?.29+grazing*.47:1.);
       }`
   );
 
+  const composite=program(
+    `attribute vec2 point; varying vec2 uv;
+      void main(){uv=point*.5+.5;gl_Position=vec4(point,0.,1.);}`,
+    `precision mediump float;
+      uniform sampler2D image;
+      uniform vec2 pixel;
+      varying vec2 uv;
+      vec3 highlight(vec2 p){vec3 c=texture2D(image,p).rgb;return c*smoothstep(.72,.96,max(c.r,max(c.g,c.b)));}
+      void main(){
+        vec3 c=texture2D(image,uv).rgb;
+        vec3 b=highlight(uv)*.16;
+        for(int i=0;i<4;i++){
+          float a=float(i)*1.570796;
+          vec2 d=vec2(cos(a),sin(a))*pixel;
+          b+=highlight(uv+d*7.)*.095+highlight(uv+d*19.)*.075;
+        }
+        float vignette=smoothstep(.19,.735,length((uv-.5)*vec2(.78,.97)));
+        c=(c+b*.13)*(1.-vignette*.15);
+        gl_FragColor=vec4(c,1.);
+      }`
+  );
   const quad=buffer([-1,-1,1,-1,-1,1,1,1],gl.STATIC_DRAW);
+  const overlay=gl.createFramebuffer(), colorBuffer=gl.createTexture(), depthBuffer=gl.createRenderbuffer();
+  const compositeP=gl.getAttribLocation(composite,"point");
+  const compositeImage=gl.getUniformLocation(composite,"image");
+  const compositePixel=gl.getUniformLocation(composite,"pixel");
+  let overlayReady=false, overlayWidth=0, overlayHeight=0;
+  function prepareOverlay(width,height){
+    if(width===overlayWidth&&height===overlayHeight)return;
+    overlayWidth=width;
+    overlayHeight=height;
+    gl.bindTexture(gl.TEXTURE_2D,colorBuffer);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.bindRenderbuffer(gl.RENDERBUFFER,depthBuffer);
+    gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,width,height);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,overlay);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,colorBuffer,0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depthBuffer);
+    overlayReady=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  }
   const staticMesh=data=>({buffer:buffer(data,gl.STATIC_DRAW),count:data.length/10});
   const ground=staticMesh(scene.data),move=gl.createBuffer();
   const target=gl.createFramebuffer(),depthStorage=gl.createRenderbuffer(),shadowMap=gl.createTexture();
@@ -314,13 +413,40 @@ function createRenderer(scene){
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
 
   const skyP=gl.getAttribLocation(sky,"point");
+  const matteLocation=gl.getUniformLocation(sky,"matte");
+  const matteScaleLocation=gl.getUniformLocation(sky,"matteScale");
+  const matteReadyLocation=gl.getUniformLocation(sky,"matteReady");
+  const matteTexture=gl.createTexture();
+  gl.activeTexture(gl.TEXTURE2);
+  gl.bindTexture(gl.TEXTURE_2D,matteTexture);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.activeTexture(gl.TEXTURE0);
+  let matteRatio=0;
+  if(GAME.backdrop){
+    const painting=new Image();
+    painting.onload=()=>{
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D,matteTexture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,painting);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.activeTexture(gl.TEXTURE0);
+      matteRatio=painting.width/painting.height;
+    };
+    painting.src=GAME.backdrop;
+  }
   const depthP=gl.getAttribLocation(depth,"point"),depthM=gl.getAttribLocation(depth,"material");
   const matrixD=gl.getUniformLocation(depth,"lightMatrix");
   const stride=40;
   const attrs=["point","normal","tint","material"].map(name=>gl.getAttribLocation(world,name));
-  const uniforms=Object.fromEntries(["eye","drone","sun","ambient","key","lampA","lampB","lampColor","time","viewProjection","lightMatrix","shadeAvailable","shadowMap"]
+  const uniforms=Object.fromEntries(["eye","drone","sun","ambient","key","lampA","lampB","lampColor","time","viewProjection","lightMatrix","shadeAvailable","shadowMap","scenePaint","paintScale","renderSize","painted"]
     .map(name=>[name,gl.getUniformLocation(world,name)]));
-  const addresses=[...new Set([skyP,depthP,depthM,...attrs])].filter(i=>i>=0);
+  const addresses=[...new Set([skyP,depthP,depthM,compositeP,...attrs])].filter(i=>i>=0);
   const deactivate=()=>{for(const address of addresses)gl.disableVertexAttribArray(address);};
   const enable=(index,count,size,offset)=>{
     if(index<0)return;
@@ -365,15 +491,22 @@ function createRenderer(scene){
     const ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2200000/Math.max(1,canvas.clientWidth*canvas.clientHeight)));
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    prepareOverlay(w,h);
     gl.bindBuffer(gl.ARRAY_BUFFER,move);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(moving.data),gl.DYNAMIC_DRAW);
     const scenery=ground;
     writeShadow(time,moving,focus||[drone.x,drone.y,drone.z],scenery);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,overlayReady?overlay:null);
     gl.viewport(0,0,w,h);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.useProgram(sky);
+    gl.uniform1f(matteReadyLocation,matteRatio>0?1:0);
+    gl.uniform1i(matteLocation,2);
+    if(matteRatio>0){
+      gl.uniform2f(matteScaleLocation,Math.min(1,w/h/matteRatio),Math.min(1,matteRatio/(w/h)));
+    }
     deactivate();
     gl.bindBuffer(gl.ARRAY_BUFFER,quad);
     enable(skyP,2,0,0);
@@ -384,17 +517,21 @@ function createRenderer(scene){
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D,shadowMap);
     gl.uniform1i(uniforms.shadowMap,0);
+    gl.uniform1i(uniforms.scenePaint,2);
+    gl.uniform1f(uniforms.painted,matteRatio>0?1:0);
+    if(matteRatio>0){
+      gl.uniform2f(uniforms.paintScale,Math.min(1,w/h/matteRatio),Math.min(1,matteRatio/(w/h)));
+      gl.uniform2f(uniforms.renderSize,w,h);
+    }
     gl.uniform1f(uniforms.shadeAvailable,shadows?1:0);
     gl.uniform3fv(uniforms.eye,eye);
     gl.uniform3fv(uniforms.drone,[drone.x,drone.y,drone.z]);
     gl.uniform3fv(uniforms.sun,direction);
     gl.uniform3fv(uniforms.ambient,ambient);
     gl.uniform3fv(uniforms.key,key);
-    if(tunnel){
-      gl.uniform3fv(uniforms.lampA,lamps[0]);
-      gl.uniform3fv(uniforms.lampB,lamps[1]);
-      gl.uniform3fv(uniforms.lampColor,lampColor);
-    }
+    gl.uniform3fv(uniforms.lampA,lamps[0]);
+    gl.uniform3fv(uniforms.lampB,lamps[1]);
+    gl.uniform3fv(uniforms.lampColor,lampColor);
     gl.uniform1f(uniforms.time,time);
     gl.uniformMatrix4fv(uniforms.viewProjection,false,vp);
     gl.uniformMatrix4fv(uniforms.lightMatrix,false,lightM);
@@ -404,5 +541,19 @@ function createRenderer(scene){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,moving.data.length/10);
+    if(overlayReady){
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      gl.useProgram(composite);
+      deactivate();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D,colorBuffer);
+      gl.uniform1i(compositeImage,0);
+      gl.uniform2f(compositePixel,1/w,1/h);
+      gl.bindBuffer(gl.ARRAY_BUFFER,quad);
+      enable(compositeP,2,0,0);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    }
   };
 }

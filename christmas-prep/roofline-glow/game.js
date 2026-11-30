@@ -1,16 +1,31 @@
-const GAME={title:"Roofline Glow",description:"Route a limited string of lights across a snowy chalet roof to light the star.",accent:"#a7e8fd",form:"ice",palette:{sky:0x153251,haze:0x687a9a},light:[-.46,.67,.58],ambient:[.47,.6,.72],key:[.80,.90,1.05],camera:{eye:[2.05,6.4,11.9],at:[0,2.23,0],fov:.84}};
+const GAME={title:"Roofline Glow",description:"Route a limited string of lights across a snowy chalet roof to light the star.",accent:"#a7e8fd",form:"ice",grade:0x668fff,palette:{sky:0x0c1235,haze:0x4d557d},lampColor:[1.55,.60,.27],lamps:[[0,1.2,3.1],[2.1,4.4,-2.4]],light:[-.46,.67,.58],ambient:[.47,.6,.72],key:[.80,.90,1.05],camera:{eye:[2.05,6.4,11.9],at:[0,2.23,0],fov:.84}};
 function makeGame(ctx){
-  const heights=[.78,1.68,2.55,3.47], depths=[2.6,1.15,-.27,-1.82];
-  const points=Array.from({length:12},(_,i)=>[(i%3-1)*1.48,heights[Math.floor(i/3)],depths[Math.floor(i/3)]]);
-  const links=[[1,3],[0,2,4],[1,5],[0,4,6],[1,3,5,7],[2,4,8],[3,7,9],[4,6,8,10],[5,7,11],[6,10],[7,9,11],[8,10]];
-  let path, start, end, budget, spent;
+  const heights=[.69,1.34,2.02,2.68,3.37], depths=[2.68,1.62,.54,-.54,-1.68];
+  const points=Array.from({length:15},(_,i)=>[(i%3-1)*1.43,heights[Math.floor(i/3)],depths[Math.floor(i/3)]]);
+  const neighbors=points.map((_,i)=>points.map((p,j)=>j).filter(j=>Math.abs(j-i)===3||(Math.floor(i/3)===Math.floor(j/3)&&Math.abs(j-i)===1)));
+  let path,start,end,budget,spent,beacons,blocked,hits,complete,shiver;
   const cost=(a,b)=>a%3===b%3?1:2;
+  const mirror=i=>Math.floor(i/3)*3+2-i%3;
   function reset(){
-    start=Math.random()<.5?0:2;end=start===0?11:9;path=[start];budget=7;spent=0;
-    ctx.ui("Tap a glowing hook. Reach the star.",0);
+    const reversed=Math.random()<.5, orient=i=>reversed?mirror(i):i;
+    start=orient(0);end=orient(12);
+    beacons=[orient(4),orient(8)];
+    blocked=new Set([orient(Math.random()<.5?2:6),orient(Math.random()<.5?9:11)]);
+    path=[start];budget=14;spent=0;hits=0;complete=false;shiver=0;
+    ctx.ui("Link both lanterns, then the roof star.",0);
   }
   function setup(m){
-    m.box(0,-.48,0,19,.68,20,0xb7cddd,0,6);
+    m.box(0,-1.22,0,21,.58,22,0x425675,0,6);
+    const skyRand=seeded(35);
+    for(let i=0;i<70;i++){
+      const x=(skyRand()-.5)*21,z=-11-skyRand()*8,y=2.4+skyRand()*9;
+      m.gem(x,y,z,.018+skyRand()*.019,.045,.025,i%3?0x86aced:0xffd8af,4,i,1);
+    }
+    for(let i=0;i<8;i++){
+      const x=-10+i*2.8,h=1.28+(i*7%5)*.54,z=-7-Math.sin(i*3.1)*1.4;
+      m.tube([x,-.94,z],[x,h,z],1.93,.011,0x536487,6,8);
+      m.tube([x,h-.53,z],[x,h+.04,z],.44,.011,0x7897c3,6,6);
+    }
     m.box(0,-.19,.08,5.6,2.2,4.92,0x563e45,0,5);
     m.box(0,1.86,-1.5,5.86,.15,4.57,0x83b9ce,0,6);
     const roofPoint=(x,z)=>[x,2.22-.609*z,z];
@@ -36,22 +51,42 @@ function makeGame(ctx){
   }
   function connect(index){
     const price=cost(index,path.at(-1));
-    if(spent+price>budget){ctx.cue(170,.35,"wood",.5);ctx.ui("Short of cable. Undo a hook.",spent/budget);return;}
+    if(spent+price>budget){
+      shiver=1;ctx.cue(170,.35,"wood",.5);ctx.ui("Short of cable. Undo a hook.",spent/budget);return;
+    }
+    if(index===end&&hits<2){
+      shiver=1;ctx.cue(147,.26,"wood",.56);ctx.ui("Light both lanterns first.",spent/budget);return;
+    }
     spent+=price;path.push(index);
-    ctx.cue(392+spent*38,.38);ctx.sparkle(points[index],0xa8ecff,7);
-    if(index===end){ctx.finish("Chalet glowing!","The Christmas lights reached the rooftop star.",points[end]);return;}
-    ctx.ui(spent===budget?"Out of cable. Undo a hook.":(budget-spent)+" cable left. Keep climbing.",spent/budget);
+    hits=beacons.filter(i=>path.includes(i)).length;
+    ctx.cue(330+spent*26,.38);ctx.sparkle(points[index],beacons.includes(index)?0xffd391:0xa8ecff,beacons.includes(index)?25:7);
+    if(index===end){complete=true;ctx.finish("Chalet glowing!",(budget-spent)+" cable left. Both lanterns and the rooftop star are lit.",points[end]);return;}
+    ctx.ui(spent===budget?"Out of cable. Undo a hook.":(budget-spent)+" cable left · "+hits+"/2 lanterns",spent/budget);
   }
-  function draw(m,t){
+  function draw(m,t,dt){
+    shiver=Math.max(0,shiver-dt*1.5);
+    const snow=seeded(244);
+    for(let i=0;i<26;i++){
+      const x=(snow()-.5)*10,z=(snow()-.47)*10,y=(snow()*6-t*(.26+snow()*.35))%6;
+      m.gem(x+.27*Math.sin(t+i),y<0?y+6:y,z,.017,.044,.017,0xb3ccfb,4,i,1);
+    }
     const current=path.at(-1);
-    const edges=links[current];
+    const edges=neighbors[current];
     points.forEach((p,i)=>{
-      const lit=path.includes(i), active=edges.includes(i)&&!lit;
+      const lit=path.includes(i), active=edges.includes(i)&&!lit&&!blocked.has(i);
+      if(blocked.has(i)){
+        m.gem(...add(p,[0,.015,0]),.21,.13,.17,0xb0cef3,6,0,6);
+        return;
+      }
       m.tube(add(p,[0,-.18,0]),p,.042,.035,lit?0x5d4b47:0x394d65,7,4);
       if(i===end)star(m,add(p,[0,.16,0]),.28,lit?0xfade9c:0xc5c2a4,"xy",lit?1:4);
-      else m.sphere(p,[.102,.102,.102],lit?0xffcb86:active?0x9ce8f3:0x4d6171,lit||active?1:4,10,6);
-      if(active&&current!==end)ctx.mark("hook"+i,"Connect hook "+(i+1)+(i===end?" · Star":""),p,()=>connect(i),{kind:"dot",symbol:i===end?"★":cost(i,current)});
-      if(current===i)ring(m,add(p,[0,.018,0]),.18+.02*Math.sin(t*4),0xffd898,"xz",.011,1,15);
+      else if(beacons.includes(i)){
+        m.box(p[0],p[1]+.10,p[2],.17,.24,.17,0xb28955,0,4);
+        m.sphere(add(p,[0,.13,.09]),[.083,.124,.024],lit?0xffbf61:0x936f52,lit?1:9,14,7);
+        m.tube(add(p,[0,.21,0]),add(p,[0,.30,0]),.142,.016,0x61637e,7,4);
+      }else m.sphere(p,[.102,.102,.102],lit?0xffcb86:active?0x9ce8f3:0x4d6171,lit||active?1:4,11,7);
+      if(active&&current!==end)ctx.mark("hook"+i,"Connect hook "+(i+1)+(i===end?" · Star":""),p,()=>connect(i),{kind:"dot",symbol:i===end?"★":beacons.includes(i)?"✦":cost(i,current)});
+      if(current===i)ring(m,add(p,[0,.018,0]),.18+.02*Math.sin(t*4),shiver?0xff775a:0xffd898,"xz",.011,1,15);
     });
     for(let i=1;i<path.length;i++){
       const a=points[path[i-1]],b=points[path[i]];
@@ -62,8 +97,16 @@ function makeGame(ctx){
         if(j<7)m.sphere(add(p,[0,-.047,0]),[.059,.076,.059],[0xffdc86,0x8ee9f3,0xf299a3][(i+j)%3],1,8,6);
       }
     }
+    if(complete){
+      for(let i=0;i<24;i++){
+        const a=i*TAU/24+t*.6,r=.31+(i%4)*.15;
+        const pp=add(points[end],[r*Math.cos(a),.53+(i%7)*.15+.15*Math.sin(t*2+i),r*Math.sin(a)]);
+        m.gem(...pp,.034,.087,.035,i%3===0?0x79dfff:0xffc382,4,a,1);
+      }
+      for(let i=0;i<3;i++)ring(m,add(points[end],[0,.12+i*.24,0]),.28+i*.13,0xe3bd8f,"xz",.009,1,15);
+    }
     if(path.length>1&&current!==end)ctx.control("undo","Undo hook",()=>{
-      const last=path.pop();spent-=cost(last,path.at(-1));ctx.cue(260,.24,"wood",.6);
+      const last=path.pop();spent-=cost(last,path.at(-1));hits=beacons.filter(i=>path.includes(i)).length;ctx.cue(260,.24,"wood",.6);
       ctx.ui((budget-spent)+" cable left.",spent/budget);
     });
   }

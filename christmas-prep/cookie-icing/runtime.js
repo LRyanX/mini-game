@@ -6,9 +6,10 @@ const hint = $("#hint"), meter = $("#meter"), outcome = $("#outcome");
 const sound = $("#sound");
 const marks = new Map(), buttons = new Map();
 const confetti = [];
-let audio, noise, game, done = false, muted = false, vp, renderer;
+let audio, noise, game, done = false, muted = false, vp, renderer, revealTimer;
 let markSeen, controlSeen;
 root.style.setProperty("--accent", GAME.accent);
+if (GAME.presentation) root.dataset.presentation=GAME.presentation;
 try { muted = localStorage.getItem("sound:" + GAME.title) === "off"; } catch {}
 sound.setAttribute("aria-pressed", String(!muted));
 
@@ -159,6 +160,7 @@ const ctx = {
     b.action = action;
     b.held = options.hold;
     b.disabled = !!options.disabled;
+    b.dataset.kind = options.kind || "label";
     if (b.textContent !== label) b.textContent = label;
   },
   sparkle(point, color = 0xffda91, count = 14) {
@@ -176,9 +178,12 @@ const ctx = {
     [392, 523.25, 659.25].forEach((frequency, i) => cue(frequency, .85, "bell", .75, i * .13));
     $("#ending").textContent = title;
     $("#result").textContent = message;
-    outcome.hidden = false;
     controls.hidden = true;
-    $("#replay").focus({ preventScroll: true });
+    root.dataset.won = "true";
+    revealTimer = setTimeout(() => {
+      outcome.hidden = false;
+      $("#replay").focus({ preventScroll: true });
+    }, reduced ? 0 : 680);
   }
 };
 
@@ -244,6 +249,8 @@ function project(point) {
 
 function restart() {
   done = false;
+  clearTimeout(revealTimer);
+  delete root.dataset.won;
   outcome.hidden = true;
   controls.hidden = false;
   confetti.length = 0;

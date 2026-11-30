@@ -35,3 +35,17 @@ h1{font:650 clamp(28px,7.8vw,42px)/1.04 Georgia,serif;margin:0 56px 8px 0;letter
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .marker[data-kind="trace"]{padding:0;min-width:1px;min-height:1px;width:3px;height:3px;opacity:.001;background:transparent;border:0}
 .marker[data-kind="trace"]:focus-visible{opacity:1;width:44px;height:44px;color:transparent;background:#fff3d433}
+
+#game[data-won="true"] #fill{box-shadow:0 0 12px var(--accent)}
+#outcome{background:linear-gradient(160deg,#1d2530e8,#121620ef);border-top-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+
+#game[data-presentation] #hud{padding-bottom:33px;background:linear-gradient(180deg,#080e20e9,#111a2c91 62%,transparent)}
+#game[data-presentation] .eyebrow{color:var(--accent);letter-spacing:.17em}
+#game[data-presentation] h1{font-family:Georgia,serif;font-weight:740;font-size:clamp(27px,7.5vw,39px);text-shadow:0 2px 1px #040c21,0 3px 12px #090919}
+#game[data-presentation] #hint{text-shadow:0 1px 5px #080e20;color:#f8eece}
+#game[data-presentation] .marker:not([data-kind="touch"]):not([data-kind="trace"]),#game[data-presentation] .control{border-color:#c6b5a199;box-shadow:0 1px 0 #f8dfc537 inset,0 4px 13px #02051275;background:linear-gradient(180deg,#203044e8,#0e1a2af2);letter-spacing:.013em}
+#game[data-presentation] .marker[data-kind="active"],#game[data-presentation] .control[data-kind="active"]{border-color:var(--accent);color:var(--accent)}
+#game[data-presentation] .marker[data-kind="dot"]{background:none;box-shadow:none}
+#game[data-presentation] #outcome{background:linear-gradient(150deg,#27364aeb,#131823ef)}
+#game[data-presentation="stone"] #hud{background:linear-gradient(180deg,#0c1821eb,#0d243282 65%,transparent)}
+#game[data-presentation="stone"] .control{background:linear-gradient(180deg,#1d484be6,#10242df1)}

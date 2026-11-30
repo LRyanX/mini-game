@@ -12,11 +12,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 
 | Game | What you do |
 | --- | --- |
-| [Wreath Atelier](christmas-prep/wreath-atelier/) | Match six ornaments to a fir wreath and tie its velvet bow |
-| [Roofline Glow](christmas-prep/roofline-glow/) | Route a limited length of cable across the chalet roof to light the star |
-| [Parcel Fold](christmas-prep/parcel-fold/) | Fold the foil paper around the gift in order and pull the ribbon |
-| [Cookie Icing](christmas-prep/cookie-icing/) | Trace three icing patterns across a holiday cookie tray |
-| [Mantel Express](christmas-prep/mantel-express/) | Switch the toy railway and deliver five gifts to their matching stations |
+| [Wreath Atelier](christmas-prep/wreath-atelier/) | Mirror eight ornaments across the fir wreath using the brass outlines and limited stock |
+| [Roofline Glow](christmas-prep/roofline-glow/) | Use a limited length of cable to light two lanterns and the rooftop star |
+| [Parcel Fold](christmas-prep/parcel-fold/) | Read the foil flap guides, then hold and release the ribbon at the right tension |
+| [Cookie Icing](christmas-prep/cookie-icing/) | Pipe along three cookie outlines with progressively tighter tolerances, then add sugar crystals |
+| [Mantel Express](christmas-prep/mantel-express/) | Use two switches to route six gifts through a tunnel, up a ridge or onto a vertical rail lift |
 
 ## 3D ASMR
 
@@ -24,11 +24,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 
 | Game | What you do |
 | --- | --- |
-| [Riverstone Polish](3d-asmr/riverstone-polish/) | Scrub six rough patches from both faces of a wet riverstone |
-| [Velvet Press](3d-asmr/velvet-press/) | Time light, medium and deep presses to emboss a velvet tile |
-| [Chime Bench](3d-asmr/chime-bench/) | Listen to and tune three swinging bronze chimes to their references |
-| [Quiet Pour](3d-asmr/quiet-pour/) | Stop the water stream at the gold marks on three glass vessels |
-| [Cedar Turn](3d-asmr/cedar-turn/) | Shave three sections of a spinning cedar blank to their gauges |
+| [Riverstone Polish](3d-asmr/riverstone-polish/) | Rotate and tilt the stone to uncover six seams, then restore them with different tools |
+| [Velvet Press](3d-asmr/velvet-press/) | Time light, medium and deep presses as the stamping pattern spreads from the center |
+| [Chime Bench](3d-asmr/chime-bench/) | Tune three swinging bronze chimes, then listen to and replay a five-note phrase |
+| [Quiet Pour](3d-asmr/quiet-pour/) | Allow for the trailing stream and settle three glass vessels at their gold marks |
+| [Cedar Turn](3d-asmr/cedar-turn/) | Choose the flat or V blade for each section, then turn the cedar to its brass gauges |
 
 ## Black Friday
 
