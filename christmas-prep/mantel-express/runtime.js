@@ -228,7 +228,7 @@ function surfacePoint(e) {
   return [e.clientX-bounds.left,e.clientY-bounds.top];
 }
 canvas.addEventListener("pointerdown", e => {
-  if (done || !game.gesture || trackedPointer !== undefined) return;
+  if (done || !game?.gesture || trackedPointer !== undefined) return;
   activate();
   trackedPointer = e.pointerId;
   canvas.setPointerCapture(e.pointerId);
@@ -236,7 +236,7 @@ canvas.addEventListener("pointerdown", e => {
 });
 for (const type of ["pointermove", "pointerup", "pointercancel", "lostpointercapture"]) {
   canvas.addEventListener(type, e => {
-    if (e.pointerId !== trackedPointer || !game.gesture) return;
+    if (e.pointerId !== trackedPointer || !game?.gesture) return;
     if (type !== "pointermove") trackedPointer = undefined;
     game.gesture(type === "pointermove" ? "move" : "end", surfacePoint(e), project);
   });
@@ -296,17 +296,21 @@ function frame(time) {
   requestAnimationFrame(frame);
 }
 
-if (gl) {
-  try {
-    game = makeGame(ctx);
+async function startScene(){
+  if(!gl){$("#failure").hidden=false;return;}
+  try{
+    $("#hint").textContent="Preparing Santa’s sleigh…";
+    const assets=await loadSleighAssets();
+    game=makeGame(ctx);
     restart();
-    const stage = new Mesh();
+    const stage=new Mesh();
     game.setup(stage);
-    renderer = createRenderer(stage);
+    renderer=createRenderer(stage,assets);
     requestAnimationFrame(frame);
-  } catch (error) {
-    $("#failure").textContent = "This scene could not start. Reload to try again.";
-    $("#failure").hidden = false;
+  }catch(error){
+    $("#failure").textContent="The sleigh could not start. Reload to try again.";
+    $("#failure").hidden=false;
     console.error(error);
   }
-} else $("#failure").hidden = false;
+}
+startScene();

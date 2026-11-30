@@ -49,3 +49,8 @@ h1{font:650 clamp(28px,7.8vw,42px)/1.04 Georgia,serif;margin:0 56px 8px 0;letter
 #game[data-presentation] #outcome{background:linear-gradient(150deg,#27364aeb,#131823ef)}
 #game[data-presentation="stone"] #hud{background:linear-gradient(180deg,#0c1821eb,#0d243282 65%,transparent)}
 #game[data-presentation="stone"] .control{background:linear-gradient(180deg,#1d484be6,#10242df1)}
+
+#game[data-presentation="rail"] #hud{background:linear-gradient(180deg,#080e20cf,#111a2c55 60%,transparent)}
+#game[data-presentation="rail"] #hint{max-width:255px}
+#game[data-presentation="rail"] #meter{width:99px;background:#e9e5e66b}
+#game[data-presentation="rail"] .control{background:linear-gradient(180deg,#332c46ef,#161a30f2);border-color:#b1aac67f}

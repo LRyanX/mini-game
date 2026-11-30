@@ -3,19 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Route a Christmas train through a tunnel, over an alpine ramp and aboard a vertical rail lift.">
-<title>Mantel Express</title>
+<meta name="description" content="Fly a reindeer sleigh through a 3D village, choose the sheltered arch or windy ridge, and time three rooftop gift drops.">
+<title>Santa's Sleigh Run</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="game.js"></script>
 <script defer src="engine.js"></script>
+<script defer src="models.js"></script>
+<script defer src="scene.js"></script>
 <script defer src="runtime.js"></script>
 </head>
 <body>
-<main id="game" aria-label="Mantel Express">
+<main id="game" aria-label="Santa's Sleigh Run">
   <canvas id="world" aria-hidden="true"></canvas>
   <header id="hud">
     <p class="eyebrow" id="eyebrow">CHRISTMAS PREP</p>
-    <h1>Mantel Express</h1>
+    <h1>Santa's Sleigh Run</h1>
     <p id="hint" aria-live="polite"></p>
     <div id="meter" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="fill"></span></div>
     <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="slash" d="m15 10 5 5m0-5-5 5"/></svg></button>

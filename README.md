@@ -16,7 +16,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Roofline Glow](christmas-prep/roofline-glow/) | Use a limited length of cable to light two lanterns and the rooftop star |
 | [Parcel Fold](christmas-prep/parcel-fold/) | Read the foil flap guides, then hold and release the ribbon at the right tension |
 | [Cookie Icing](christmas-prep/cookie-icing/) | Pipe along three cookie outlines with progressively tighter tolerances, then add sugar crystals |
-| [Mantel Express](christmas-prep/mantel-express/) | Use two switches to route six gifts through a tunnel, up a ridge or onto a vertical rail lift |
+| [Santa's Sleigh Run](christmas-prep/mantel-express/) | Steer a reindeer sleigh under the arch or over the windy ridge, then time gift drops into three chimneys |
 
 ## 3D ASMR
 
