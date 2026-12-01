@@ -5,13 +5,13 @@ function makeGame(ctx){
   const stampNames=["Round die","Diamond die"];
   const stripeCenter=i=>samples[i*3+1];
   let heads, die, nap, trail, brushing, impression, brushGain, brushPan;
-  let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed,dieTilt,tiltDrag;
+  let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed,dieTilt,tiltDrag,miss;
   const levels=[.34,.68,1.04], shades=[0xcf4e8f,0xe65fa3,0xed87ba];
   function reset(){
     const formations=[[0,1,0,1,2,1,0,1,0],[1,0,1,0,2,0,1,0,1],[2,1,2,1,0,1,2,1,2]];
     patterns=formations[Math.floor(Math.random()*formations.length)];
     values=patterns.map(()=>-1);held=-1;elapsed=0;selected=-1;shock=0;reached=0;
-    crest=0;wave=0;finished=false;failed=0;
+    crest=0;wave=0;finished=false;failed=0;miss=null;
     const seed=Math.floor(Math.random()*2);
     heads=patterns.map((v,i)=>i===4?0:(v+i+seed)%2);
     die=0;dieTilt=0;tiltDrag=null;nap=[0,0,0];trail=null;brushing=false;impression=Array(9).fill(0);brushGain=0;brushPan=0;
@@ -77,19 +77,22 @@ function makeGame(ctx){
     held=-1;
     if(!available(i))return;
     if(die!==heads[i]){
+      miss={i,kind:"shape",age:1.65};
       shock=.66;selected=i;failed++;
       ctx.foley("press",{amount:.33,pan:samples[i][0]*.32,rate:.66});ctx.ui("The impression needs a "+stampNames[heads[i]].toLowerCase()+".",progress());return;
     }
     if(dot(tiltNormal(dieTilt),tiltNormal(padTilt(i)))<.978){
+      miss={i,kind:"angle",age:1.65};
       selected=i;shock=.61;failed++;ctx.foley("press",{amount:.29,pan:samples[i][0]*.34,rate:.67});
       ctx.ui("The die touched just one edge. Match the slope.",progress());return;
     }
     const ideal=levels[patterns[i]], ok=Math.abs(d-ideal)<[.192,.159,.124][crest];
     if(!ok){
+      miss={i,kind:"depth",depth:d,age:1.75};
       selected=i;shock=.40;failed++;ctx.foley("press",{amount:.27,pan:samples[i][0]*.32,rate:.66});
       ctx.ui(d<ideal?"Release a little later.":"Release a little sooner.",progress());return;
     }
-    values[i]=patterns[i];reached++;impression[i]=1;
+    values[i]=patterns[i];reached++;impression[i]=1;miss=null;
     if(!patterns.some((_,index)=>band(index)===crest&&values[index]<0)){
       crest++;wave=1;
       if(crest===1)ctx.stage(2,3,"Match the dies and depth");
@@ -169,6 +172,7 @@ function makeGame(ctx){
   }
   function draw(m,t,dt){
     if(held>=0)elapsed+=dt;
+    if(miss&&(miss.age-=dt)<=0)miss=null;
     brushGain=Math.max(0,brushGain-dt*3.5);
     if(brushing&&brushGain>.04&&!finished)ctx.texture("nap",{amount:brushGain,pan:brushPan,rate:.84+brushGain*.13,offset:.16});
     else if(held>=0)ctx.texture("nap",{amount:.24+Math.min(.29,elapsed*.23),pan:samples[held][0]*.36,rate:.66,offset:.28});
@@ -210,6 +214,19 @@ function makeGame(ctx){
         }
       }
       if(filled||!available(i)||brushing)return;
+      if(miss?.i===i&&held<0){
+        if(miss.kind==="angle"){
+          const front=[x,elevation+.24,z+.25],width=.35;
+          const line=(angle,tint,h)=>m.tube(add(front,[-width,h-width*angle,0]),add(front,[width,h+width*angle,0]),.021,.016,tint,8,1);
+          line(slope*.32,0xffd78c,0);line(dieTilt*.32,0xff8a83,.15);
+          const contact=slope>dieTilt?1:-1;
+          m.sphere(add(front,[contact*width,.054+contact*width*slope*.32,.036]),[.061,.061,.036],0xff9b84,1,12,7);
+        }else if(miss.kind==="shape"){
+          const front=[x,elevation+.26,z+.15];
+          if(heads[i])m.gem(...front,.12,.16,.12,0xffdb9e,4,.78,1);
+          else ring(m,front,.12,0xffdb9e,"xy",.019,1,24);
+        }
+      }
       const ringColor=i===selected&&shock>0?0xff9187:0xe7acac;
       if(crest===0&&held<0){
         const tip=[x,y+.18,z];
@@ -223,7 +240,7 @@ function makeGame(ctx){
       ctx.mark("stamp"+i,"Press tile "+(i+1)+" · "+["light","medium","deep"][grade]+" · "+stampNames[heads[i]]+(slope?" · "+(slope<0?"Left slope":"Right slope"):""),p,()=>stamp(i,levels[grade]),{
         kind:"touch",
         hold(duration,phase){
-          if(phase==="start"){held=i;elapsed=0;ctx.foley("press",{amount:.39,pan:p[0]*.36,rate:.81});}
+          if(phase==="start"){held=i;elapsed=0;miss=null;ctx.foley("press",{amount:.39,pan:p[0]*.36,rate:.81});}
           if(phase==="end")stamp(i,duration);
           if(phase==="cancel")held=-1;
         }
@@ -266,11 +283,17 @@ function makeGame(ctx){
         m.gem(r*Math.cos(a),.65+(i%5)*.11,r*Math.sin(a),.018,.041,.024,0xffdfda,4,a,1);
       }
     }
-    if(held>=0){
-      const [x,y,z]=samples[held],start=x-.43, stop=start+clamp(elapsed/1.33,0,1)*.86,ideal=start+levels[patterns[held]]/1.33*.86;
+    if(held>=0||miss?.kind==="depth"){
+      const tile=held>=0?held:miss.i,d=held>=0?elapsed:miss.depth;
+      const [x,y,z]=samples[tile],start=x-.43, stop=start+clamp(d/1.33,0,1)*.86,ideal=start+levels[patterns[tile]]/1.33*.86;
       m.box(x,y+.17,z,.89,.049,.087,0x3a2e43,0,4);
       m.box((start+stop)/2,y+.202,z,Math.max(.013,stop-start),.031,.058,0xffbdd6,0,1);
       m.box(ideal,y+.219,z,.042,.057,.113,0xffd697,0,1);
+      if(held<0){
+        m.box(stop,y+.228,z,.036,.072,.099,0xff8c7c,0,1);
+        gestureCue(m,[stop,y+.261,z+.068],[ideal,y+.261,z+.068],t,0xffd797);
+        return;
+      }
       const plunger=y+.67-Math.min(.53,elapsed*.58);
       const down=[x,plunger,z],normal=tiltNormal(dieTilt),up=add(down,scale(normal,.13));
       m.tube(down,up,.293,.23,0xc69581,die?4:24,4);

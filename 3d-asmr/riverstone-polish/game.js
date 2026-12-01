@@ -106,9 +106,9 @@ function makeGame(ctx){
     if(i===3)ctx.ui("Drag sideways to turn. Drag down to tilt.",ratio());
     else ctx.ui(["Brush the green moss.","Lift the blue crystals.","Buff the rinsed jade seams.","","Rinse the grit from the bare jade."][i],ratio());
   }
-  function markFailure(i,message){
+  function markFailure(i,message,reason){
     if(warning?.i!==i||warning.until<time){
-      warning={i,until:time+.48};
+      warning={i,reason,until:time+1.55};
       ctx.foley("grit",{amount:.27,rate:.69,pan:surface(patches[i].a,patches[i].e)[0]*.27});ctx.ui(message,ratio());
     }
   }
@@ -117,13 +117,14 @@ function makeGame(ctx){
     const patch=patches[i];
     if(!exposed(patch)||patch.shine===1)return;
     if(patch.e<0&&nextFace()<2){
-      markFailure(i,"Restore the upper seams before the underside.");return;
+      markFailure(i,"Restore the upper seams before the underside.","turn");return;
     }
     const need=toolFor(patch);
     if(state!==need){
-      markFailure(i,["Moss needs the brush.","Blue salt needs the pick.","Use the pad on rinsed jade.","","Rinse the grit before buffing."][need]);return;
+      markFailure(i,["Moss needs the brush.","Blue salt needs the pick.","Use the pad on rinsed jade.","","Rinse the grit before buffing."][need],need);return;
     }
     const field=need===2?"shine":need===4?"wash":"clear";
+    if(warning?.i===i)warning=null;
     patch[field]=clamp(patch[field]+amount*(need===1?.85:1),0,1);
     touch={i,need,at:time,force:Math.min(1,amount*4.9),stride:(touch?.stride||0)+amount};
     if(time>=cueAt){
@@ -180,7 +181,7 @@ function makeGame(ctx){
         if((site.type===1||site.e<0)&&toolFor(site)===2&&state===2){
           const [endA,endB]=grainEnds(site).map(project),a=endB[0]-endA[0],b=endB[1]-endA[1];
           const direction=(dx*a+dy*b)/(distance*Math.hypot(a,b));
-          if((site.e<0?direction:Math.abs(direction))<.58){markFailure(contact,"Buff along the lit mineral vein.");return;}
+          if((site.e<0?direction:Math.abs(direction))<.58){markFailure(contact,"Buff along the lit mineral vein.","grain");return;}
         }
         rub(contact,Math.min(.21,distance*.013));
       }
@@ -231,7 +232,18 @@ function makeGame(ctx){
       }
       if(!exposed(patch)||done||shine===1)return;
       const p=surface(a,e,.025);
-      if(warning?.i===i&&warning.until>time)ring(m,add(p,[0,.041,0]),.205,0xffb487,"xz",.011,1,18);
+      if(warning?.i===i&&warning.until>time){
+        const here=add(p,[0,.051,.035]);
+        ring(m,here,.215,0xff977b,"xy",.017,1,20);
+        if(warning.reason==="grain"){
+          const [start,end]=grainEnds(patch);
+          gestureCue(m,add(start,[0,.085,.03]),add(end,[0,.085,.03]),t,0xffd894);
+        }else if(warning.reason===4){
+          const fall=[0,.17,1.43];
+          gestureCue(m,here,fall,t,0xb0e8ee);
+          ring(m,fall,.25,0xa0e8ef,"xz",.020,1,24);
+        }
+      }
       if(state!==3){
         ctx.mark("site"+i,toolLabels[toolFor(patch)]+" seam "+(i+1),p,()=>rub(i,.19),{kind:"trace"});
         const expected=toolFor(patch);
@@ -252,6 +264,11 @@ function makeGame(ctx){
       const [x,y,z]=p;
 
       if(state===i)ring(m,[x,.308,z],.338,colors[i],"xz",.014,1,20);
+      if(warning?.reason===i&&warning.until>time){
+        const tip=add(p,[0,.10,.04]),patch=patches[warning.i];
+        ring(m,tip,.36+.052*Math.sin(time*7),0xffd692,"xz",.018,1,24);
+        gestureCue(m,surface(patch.a,patch.e,.11),tip,time,0xf2c895);
+      }
       if(i===0){
         m.tube(add(p,[-.15,.012,-.24]),add(p,[.04,.017,.11]),.060,.047,0xa77455,10,5);
         m.box(x+.100,y,z+.15,.282,.097,.23,0x9b785e,.33,5);
@@ -348,7 +365,7 @@ function makeGame(ctx){
     if(!done){
       if(patches.some(p=>p.clear===1))ctx.control("rinse","Rinse",()=>choose(4),{kind:state===4?"active":"label"});
       const handle=[-1.53,.43,.91],stage=nextFace();
-      const needsView=stage>=1&&!seamFaces[stage].some(i=>patches[i].shine<1&&exposed(patches[i]));
+      const needsView=warning?.reason==="turn"&&warning.until>time||stage>=1&&!seamFaces[stage].some(i=>patches[i].shine<1&&exposed(patches[i]));
       ring(m,handle,needsView?.22:.15,needsView?0xc4f8d0:0x536f78,"xz",.017,needsView?1:4,24);
       ctx.mark("turn",state===3?"Turning · drag stone":"Turn stone",handle,()=>choose(3),{kind:"dot",symbol:"↻"});
       if(needsView||state===3){

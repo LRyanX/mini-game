@@ -3,12 +3,12 @@ function makeGame(ctx){
   const sections=[-1.49,0,1.49];
   const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
   let gauge,size,selected,cut,cueAt,tool,profile,blade,accepted,complete,finale,dust;
-  let finishPhase, passes, stroke, polish, oilSide, turnAngle, targetAngle, shavings, rubGain, rubPan, frontReady;
+  let finishPhase, passes, stroke, polish, oilSide, turnAngle, targetAngle, shavings, rubGain, rubPan, frontReady,fault;
   function reset(){
     const options=[[.38,.61,.43],[.62,.41,.56],[.43,.53,.33]];
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
     finishPhase=0;passes=0;stroke=null;polish=0;oilSide=0;turnAngle=0;targetAngle=0;shavings=[];rubGain=0;rubPan=0;
-    frontReady=false;
+    frontReady=false;fault=null;
     profile=Math.random()<.5?[0,1,1]:[1,0,0];blade=0;accepted=[false,false,false];finale=0;dust=0;
     ctx.stage(1,3,"Shape the spindle");
     ctx.ui("Match blade and guide.",0);
@@ -116,6 +116,7 @@ function makeGame(ctx){
     cut=false;
     const i=selected;
     if(size[i]<gauge[i]-(profile[i]===0?.069:.053)){
+      fault={i,kind:"thin",radius:size[i],clock:1.7};
       size[i]=.83;accepted[i]=false;ctx.foley("grit",{amount:.35,pan:sections[i]*.26,rate:.62});
       ctx.ui("Too thin. That section was replaced.",progress());return;
     }
@@ -152,9 +153,13 @@ function makeGame(ctx){
     const point=[a[0]+axis[0]*f,a[1]+axis[1]*f];
     const close=Math.hypot(p[0]-point[0],p[1]-point[1])<(oilSide===1&&finishPhase===1?20:41);
     if(phase==="end"){stroke=null;rubGain=0;return;}
-    if(phase==="down"){stroke=close&&f<.26?f:null;return;}
+    if(phase==="down"){
+      stroke=close&&f<.26?f:null;
+      if(close&&stroke===null&&f>.43)fault={i:selected,kind:"grain",clock:1.4};
+      return;
+    }
     if(stroke===null||!close)return;
-    if(f<stroke-.13){ctx.ui("Follow the arrows along the grain.",progress());stroke=null;return;}
+    if(f<stroke-.13){ctx.ui("Follow the arrows along the grain.",progress());fault={i:selected,kind:"grain",clock:1.4};stroke=null;return;}
     if(f-stroke>.055){
       rubGain=Math.min(.80,.34+(f-stroke)*4.4);
       rubPan=(p[0]/canvas.clientWidth-.5)*1.27;
@@ -174,6 +179,7 @@ function makeGame(ctx){
     ctx.ui(i===0?"Flat blade selected.":"V blade selected.",progress());
   }
   function tick(dt,t){
+    if(fault&&(fault.clock-=dt)<=0)fault=null;
     tool=lerp(tool,sections[selected],Math.min(1,dt*10));
     turnAngle=lerp(turnAngle,targetAngle,Math.min(1,dt*5.6));
     for(const chip of shavings)chip.age=Math.min(1.01,chip.age+dt);
@@ -215,6 +221,11 @@ function makeGame(ctx){
         m.tube([x,guideHeight,guideZ],[x+.22,guideHeight+.11,guideZ],.020,.020,0xecc188,6,1);
       }
       m.box(x,1.33+r,guideZ+.041,.20,.039,.064,good?0xc8efd0:0xf0dec3,0,1);
+      if(fault?.i===i&&fault.kind==="thin"){
+        const height=1.33+fault.radius;
+        m.box(x,height,guideZ+.076,.28,.042,.055,0xf48372,0,1);
+        m.tube([x,height,guideZ+.081],[x,guideHeight,guideZ+.081],.017,.016,0xffb380,6,1);
+      }
       let previous;
       for(let j=0;j<=18;j++){
         const a=-Math.PI*.08+j/18*Math.PI*1.13;
@@ -251,6 +262,11 @@ function makeGame(ctx){
       if(i===0)m.box(x,.15,z+.26,.14,.036,.20,0xc1d3c9,0,4);
       else m.gem(x,.15,z+.27,.077,.109,.12,0xd5bb8b,4,.785,4);
       if(blade===i)ring(m,[x,.08,z],.42,0xcaa778,"xz",.015,1,20);
+      if(fault?.kind==="blade"&&profile[fault.i]===i){
+        ring(m,[x,.21,z],.36+.034*Math.sin(t*7),0xffd18c,"xz",.024,1,23);
+        const g=[sections[fault.i],1.51,.99];
+        ring(m,g,.18,0xff8975,"xy",.021,1,22);
+      }
       if(!complete&&!cut&&!finishPhase)ctx.mark("blade"+i,i===0?"Flat blade":"V blade",[x,.21,z+.31],()=>choose(i),{kind:blade===i?"active":"label"});
     }
     for(const chip of shavings){
@@ -295,6 +311,10 @@ function makeGame(ctx){
       m.box(space[0],space[1],space[2]+.139,.40,.14,.25,finishPhase===1?0xae6c64:0xe0ba86,0,10);
       m.tube(p[0],p[1],.013,.013,0xf1d2a0,6,1);
       if(stroke===null)gestureCue(m,p[0],p[1],t,0xf1ca89);
+      if(fault?.kind==="grain"){
+        ring(m,add(p[1],[0,.05,.08]),.135,0xff8c78,"xy",.018,1,21);
+        ring(m,add(p[0],[0,.05,.08]),.151+.037*Math.sin(t*8),0xffd489,"xy",.020,1,22);
+      }
       ctx.mark("grain-start","Spindle stroke start",p[0],()=>{},{kind:"trace"});
       ctx.mark("grain-end","Spindle stroke end",p[1],()=>{},{kind:"trace"});
       for(const side of [-1,1]){
@@ -308,10 +328,11 @@ function makeGame(ctx){
         if(phase==="start"){
           if(accepted[selected]){ctx.ui("This section already fits.",progress());return;}
           if(blade!==profile[selected]){
+            fault={i:selected,kind:"blade",clock:1.55};
             ctx.foley("grit",{amount:.33,pan:sections[selected]*.31,rate:.72});
             ctx.ui(profile[selected]?"Match the V blade to the guide.":"Match the flat blade to the guide.",progress());return;
           }
-          cut=true;
+          cut=true;fault=null;
         }
         if(phase==="end")stop();
         if(phase==="cancel")cut=false;

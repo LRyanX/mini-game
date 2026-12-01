@@ -178,7 +178,7 @@ function makeGame(ctx){
     if(!gift)return;
     const {w,d,y,flat,clears}=footprint(gift,x,z);
     if(x+w>cols||z+d>rows||cargo.some(v=>x<v.x+v.w&&v.x<x+w&&z<v.z+v.d&&v.z<z+d)){
-      packFlash={x,z,left:.54};ctx.cue(135,.25,"wood",.62);ctx.ui("That won't fit. Rotate or lift the last toy.",cargo.length/8);return;
+      packFlash={x,z,w,d,left:.96};ctx.cue(135,.25,"wood",.62);ctx.ui("That won't fit. Rotate or lift the last toy.",cargo.length/10);return;
     }
     if(!flat||!clears){
       packFlash={x,z,w,d,left:.94,height:true,tooTall:flat,top:point(x,z)[1]+y+gift.height};
@@ -253,7 +253,7 @@ function makeGame(ctx){
         const edge=add(foot,[0,lidY-foot[1],0]);
         ring(m,edge,.24+.06*Math.sin(t*8),0xff967c,"xz",.023,1,24);
         m.tube(edge,add(edge,[0,f.top-lidY+.08,0]),.023,.012,0xffbd8c,7,1);
-        ctx.light(edge,0xff746f,.63*f.left);
+        m.sphere(edge,[.049,.025,.049],0xff746f,1,10,6);
       }else{
         for(let z=f.z;z<f.z+f.d;z++)for(let x=f.x;x<f.x+f.w;x++){
           const p=floorPoint(x,z);
@@ -262,9 +262,15 @@ function makeGame(ctx){
         }
       }
     }
+    if(packFlash&&!packFlash.height){
+      const f=packFlash, a=point(f.x-.47,f.z-.47),b=point(f.x+f.w-.53,f.z+f.d-.53),y=.73;
+      const corners=[[a[0],y,a[2]],[b[0],y,a[2]],[b[0],y,b[2]],[a[0],y,b[2]]];
+      for(let i=0;i<corners.length;i++)m.tube(corners[i],corners[(i+1)%4],.013,.013,0xff8c83,7,1);
+    }
+    if(packFlash)ring(m,add(pad,[0,.14,.04]),.27+.035*Math.sin(t*6),0xeeca93,"xz",.016,1,24);
     ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active",caption:"↻ "+g.label});
     if(cargo.length)ctx.control("unpack","Lift last toy",()=>{
-      cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/8);
+      cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/10);
     });
   }
   function drawCargo(m,dt){

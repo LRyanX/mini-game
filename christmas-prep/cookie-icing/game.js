@@ -15,7 +15,7 @@ function makeGame(ctx){
   const colors=[0xffd47e,0x29b46b,0xe54a6a];
   const shapes=["Pearl","Holly","Candy heart"];
   let order, decor, selected, casing, trimOrder, turn, sockets;
-  let aboveRack,viewLift,viewDrag;
+  let aboveRack,viewLift,viewDrag,correction;
   const rackGuard={x:0,y:2.21,z:-1.11,width:1.72,height:1.22,depth:.14};
   const lowGuard={...rackGuard,y:1.83,height:1.02};
   const activeGuard=()=>cookie===2?lowGuard:cookie===5?rackGuard:null;
@@ -23,7 +23,7 @@ function makeGame(ctx){
   let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase, tipAt, tipCookie, stroke, icingAge, candyAge;
   function reset(){
     cookie=0;dot=0;dragging=false;
-    aboveRack=false;viewLift=0;viewDrag=null;
+    aboveRack=false;viewLift=0;viewDrag=null;correction=null;
     selected=-1;decor=[0,0,0];casing=-1;turn=false;
     sockets=[0,1,2].map(()=>Math.random()<.5);
     order=[0,1,2];const flip=Math.floor(Math.random()*3);
@@ -135,6 +135,7 @@ function makeGame(ctx){
   }
   function pipe(){
     if(cookie===6||hiddenByRack(points[dot]))return;
+    correction=null;
     const p=points[dot];
     ctx.cue(294+dot*28,.145,"water",.43);
     dot++;icingAge=.22;
@@ -171,7 +172,10 @@ function makeGame(ctx){
         const along=((s[0]-a[0])*vx+(s[1]-a[1])*vy)/(vx*vx+vy*vy||1);
         dragging=Math.hypot(s[0]-a[0],s[1]-a[1])<23&&along<.29;
       }else dragging=distance(s,a,b)<33;
-      if(!dragging)return;
+      if(!dragging){
+        if(cookie>=3&&dot>0&&distance(s,a,b)<28)correction={from:points[dot],back:points[dot-1],age:1.45};
+        return;
+      }
       trace=s;return;
     }
     if(viewDrag){
@@ -191,6 +195,8 @@ function makeGame(ctx){
     const tolerance=[33,31,28,27,24,23][cookie];
     if(distance(s,from,target)>tolerance&&distance(target,previous,s)>tolerance*.71){
       if(!edge){slips++;edge=true;ctx.cue(125,.19,"felt",.55);}
+      const back=slips>=3?points[0]:aw;
+      correction={from:add(tipAt,[0,.043,0]),back,age:1.6};
       if(slips>=3){
         breaks++;slips=0;dot=0;dragging=false;trace=null;
         ctx.ui("New icing bag. Follow the dotted guide.",cookie*.13);
@@ -236,6 +242,16 @@ function makeGame(ctx){
     if(glazed)showcase=Math.min(1,showcase+dt*.62);
     icingAge=Math.max(0,icingAge-dt);
     candyAge=candyAge.map(v=>Math.max(0,v-dt));
+    if(correction){
+      correction.age-=dt;
+      if(correction.age<=0)correction=null;
+      else{
+        const from=add(correction.from,[0,.047,0]),back=add(correction.back,[0,.080,0]);
+        ring(m,from,.115+.084*(1-correction.age/1.6),0xff9089,"xz",.016,1,23);
+        ring(m,back,.16+.024*Math.sin(t*7),0xffd28c,"xz",.015,1,23);
+        if(Math.hypot(...sub(from,back))>.22)gestureCue(m,from,back,t,0xfdb998);
+      }
+    }
     const oven=[-2.16,1.02,-4.68];
     ctx.light(oven,0xffa267,.72+.13*Math.sin(t*5.2));
     const g=activeGuard();

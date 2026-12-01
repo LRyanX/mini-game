@@ -22,7 +22,7 @@ const initialNose = [-.04, 2.62, 1.37];
 
 function makeGame(ctx) {
   let nose, targetNose, lifted, height, yaw, cameraGoal, grip, navigation, color, cup, holding, flow, settling,
-    depths, layers, lows, highs, displayGlow, splash, resultTime, messageKind, lastDrop, gentle;
+    depths, layers, lows, highs, displayGlow, splash, resultTime, messageKind, lastDrop, gentle, retry;
 
   function reset() {
     nose = [...initialNose]; targetNose = [...nose]; lifted = false; height = nose[1];
@@ -30,7 +30,7 @@ function makeGame(ctx) {
     settling = 0; depths = [0, 0, 0]; layers = [0, 0, 0]; displayGlow = [0, 0, 0]; splash = null;
     lows = [.35, .38, .33].map(value => value + (Math.random() - .5) * .035);
     highs = lows.map((v, i) => v + [.32, .29, .36][i]);
-    resultTime = 0; messageKind = ""; lastDrop = -1; gentle = false;
+    resultTime = 0; messageKind = ""; lastDrop = -1; gentle = false;retry=null;
     ctx.stage(1,3,"Fill the low glass");
     ctx.ui("Drag the brass spout over a glass.", 0);
   }
@@ -140,14 +140,17 @@ function makeGame(ctx) {
     grip = null;
     const target = findTarget();
     cup = target.i;
+    retry=null;
     if (cup >= 0 && layers[cup] === 2) {
       ctx.ui("That glass is already full.", progress());
       return;
     }
     if(cup>=0&&cup!==activeGlass()){
+      retry={kind:"miss",point:[target.x,target.y,target.z],age:1.6};
       ctx.ui("Follow the glowing rim to the next glass.",progress());return;
     }
     if (cup >= 0 && layers[cup] !== color) {
+      retry={kind:"color",age:1.45};
       ctx.foley("glass", {amount: .34, rate: .71, pan: glasses[cup].x * .37});
       ctx.ui("That glass needs " + (layers[cup] === 0 ? "blue." : "rose."), progress());
       return;
@@ -166,6 +169,8 @@ function makeGame(ctx) {
 
   function check() {
     if (cup < 0) {
+      const hit=findTarget();
+      retry={kind:"miss",point:[hit.x,hit.y,hit.z],age:1.65};
       ctx.ui("Slide the spout towards a rim.", progress());
       return;
     }
@@ -176,6 +181,7 @@ function makeGame(ctx) {
       return;
     }
     if (depth > correct + margin) {
+      retry={kind:"overflow",depth,age:1.7};
       splash = {point: [g.x, g.y + .022, g.z], age: 0, large: true};
       depths[i] = layers[i] ? lows[i] : 0; displayGlow[i] = .50;
       ctx.foley("drop", {amount: .62, pan: g.x * .37, rate: .77});
@@ -196,6 +202,7 @@ function makeGame(ctx) {
   }
 
   function tick(dt, t) {
+    if(retry&&(retry.age-=dt)<=0)retry=null;
     yaw = lerp(yaw, cameraGoal, reduced ? 1 : Math.min(1, dt * 5));
     if (!holding && !settling) {
       height = lerp(height, targetNose[1], reduced ? 1 : Math.min(1, dt * 7.5));
@@ -255,6 +262,22 @@ function makeGame(ctx) {
     drawBrassSpout(m, mount(), source, waterColors[color], lifted, flow, t);
 
     const mark = [target.x, target.y + .02, target.z];
+    if(retry&&!holding&&!settling){
+      const i=activeGlass(),g=glasses[i],mouth=[g.x,g.y+g.height+.051,g.z];
+      if(retry.kind==="miss"){
+        const p=add(retry.point,[0,.063,0]);
+        ring(m,p,.18+.10*(1-retry.age/1.65),0xffa18d,"xz",.020,1,26);
+        ring(m,mouth,(i===1?.27:g.radius*.83),0xffdb93,"xz",.018,1,32);
+      }else if(retry.kind==="color"){
+        const p=flaskPositions[layers[i]];
+        ring(m,add(p,[0,.03,0]),.25+.04*Math.sin(t*6),waterColors[layers[i]],"xz",.021,1,27);
+      }else{
+        const want=g.y+g.height*(layers[i]===0?lows[i]:highs[i]);
+        const excess=[g.x,Math.min(mouth[1],g.y+g.height*retry.depth),g.z];
+        ring(m,excess,g.radius*.85,0xff9582,"xz",.018,1,32);
+        ring(m,[g.x,want+.009,g.z],g.radius*.91,0xffd18b,"xz",.018,1,36);
+      }
+    }
     if (flow > .055) {
       const hitGlass = target.i >= 0 ? glasses[target.i] : null;
       const surface = hitGlass ? hitGlass.y + Math.max(.025, depths[target.i] * hitGlass.height) : .129;

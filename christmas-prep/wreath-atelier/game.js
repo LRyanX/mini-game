@@ -82,10 +82,15 @@ function makeGame(ctx){
       else{lensLit=true;ctx.ui("The sight is aligned. Tie the bow.",.965);}
     }
     const tint=remaining<.20?0xa7eabe:0xe9c88a;
-    ring(m,eyelet,practice?.22:.185,tint,"xy",.024,1,36);
+    ring(m,eyelet,practice?.22:.142,tint,"xy",.022,1,36);
     for(const side of [-1,1])m.tube(add(innerCenter,[side*.34,0,0]),add(eyelet,[side*.19,0,-.025]),.019,.019,0x987452,10,4);
     star(m,rear,.12,lensLit?0xffeeb9:0x80e8ba,"xy",1);
     if(lensLit||practice&&firstSight)return;
+    const crossing=add(eyelet,[clamp(errorX,-.65,.65),errorY,.032]);
+    const miss=remaining>(practice?.142:.101);
+    const edge=add(eyelet,scale(unit([errorX,errorY,0]),practice?.22:.142));
+    m.gem(...crossing,.042,.052,.027,miss?0xff997c:0xa1ebbd,4,.79,1);
+    if(miss&&remaining>(practice?.22:.142))m.tube(edge,crossing,.010,.007,0xffbd8e,6,1);
     const side=-Math.sign(errorX),track=add(eyelet,[0,-.62,.06]);
     if(practice||sightAge>5)gestureCue(m,track,add(track,[side*.72,0,0]),t,0xffd794);
     for(const d of [-1,1]){
@@ -201,7 +206,7 @@ function makeGame(ctx){
     if(selected<0){ctx.ui("Pick an ornament from the trays.",score());return;}
     const conflicts=[...neighbors(i),...neighbors(mate)].some(index=>filled[index]===selected||clues.get(index)===selected||clues.get(opposite(index))===selected);
     if(!inventory(selected)||known!==undefined&&known!==selected||partner!==undefined&&partner!==selected||filled[mate]>=0&&filled[mate]!==selected||conflicts){
-      last=i;phase=.55;mistakes++;
+      last=i;phase=.95;mistakes++;
       ctx.cue(162,.29,"felt",.75);
       ctx.ui(!inventory(selected)?"That tray is empty. Pick another.":conflicts?"Matching pairs need different neighbors.":"Mirror the outline across the wreath.",score());return;
     }
@@ -242,6 +247,12 @@ function makeGame(ctx){
       }else{
         const hot=phase>0&&last===i;
         ring(m,p,.215,hot?0xe7636d:0x9e8a5d,"xy",.016,hot?1:4,20);
+        if(hot){
+          const front=add(p,[0,0,.07]);
+          ring(m,front,.237+.08*(1-phase/.95),0xf18a7d,"xy",.013,1,22);
+          const match=known??clues.get(mate)??filled[mate];
+          if(match>=0)ring(m,add(trays[match],[0,0,.04]),.27,0xffd08f,"xz",.014,1,22);
+        }
         if(known!==undefined){
           if(known===0)ring(m,p,.101,0xd5a86f,"xy",.015,1,16);
           if(known===1)star(m,p,.145,0xd5a86f,"xy",1);
