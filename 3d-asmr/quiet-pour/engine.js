@@ -218,12 +218,13 @@ function createRenderer(scene){
       uniform float time,shadeAvailable;
       uniform vec4 responseSource[2];
       uniform vec3 responseTint[2];
-      uniform sampler2D shadowMap,scenePaint;
+      uniform sampler2D shadowMap,scenePaint,surfaceMap;
       uniform vec2 paintScale,renderSize;
       uniform float painted;
       varying vec3 pos,n,col;
       varying float mat;
       varying vec4 shadePoint;
+      float luminanceOf(vec3 v){return dot(v,vec3(.22,.69,.09));}
       float hash(vec2 s){return fract(sin(dot(s,vec2(125.72,311.8)))*43758.54);}
       float noise(vec2 s){
         vec2 p=floor(s),f=fract(s);f=f*f*(3.-2.*f);
@@ -320,6 +321,13 @@ function createRenderer(scene){
             vec3 slate=texture2D(scenePaint,uv).rgb;
             c=mix(c,slate*(.58+.34*sh)*vec3(.95,.96,.98),.54);
           }
+        }
+        if(mat>13.5&&mat<14.5){
+          vec2 uv=fract((pos.xz+vec2(.19,.08)*pos.y)*.39);
+          vec3 veins=texture2D(surfaceMap,uv).rgb;
+          float mineral=luminanceOf(veins);
+          c*=.57+veins*.63;
+          c+=vec3(.055,.068,.061)*mineral+key*pow(specBase,36.)*.24;
         }
         if(mat<.50)c*=.97+grain*.064+.026*noise(at*2.8);
         if(mat>7.5&&mat<8.5){
@@ -467,6 +475,23 @@ function createRenderer(scene){
     };
     painting.src=GAME.backdrop;
   }
+  const surfaceTexture=gl.createTexture();
+  const surfaceSampler=gl.getUniformLocation(world,"surfaceMap");
+  function prepareSurface(source){
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D,surfaceTexture);
+    if(source)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,source);
+    else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,1,1,0,gl.RGB,gl.UNSIGNED_BYTE,new Uint8Array([153,156,159]));
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.activeTexture(gl.TEXTURE0);
+  }
+  prepareSurface(null);
+  const materialImage=new Image();
+  materialImage.onload=()=>prepareSurface(materialImage);
+  materialImage.src=GAME.materialMap;
   const depthP=gl.getAttribLocation(depth,"point"),depthM=gl.getAttribLocation(depth,"material");
   const matrixD=gl.getUniformLocation(depth,"lightMatrix");
   const stride=40;
@@ -548,6 +573,7 @@ function createRenderer(scene){
     gl.bindTexture(gl.TEXTURE_2D,shadowMap);
     gl.uniform1i(uniforms.shadowMap,0);
     gl.uniform1i(uniforms.scenePaint,2);
+    gl.uniform1i(surfaceSampler,3);
     gl.uniform1f(uniforms.painted,matteRatio>0?1:0);
     if(matteRatio>0){
       gl.uniform2f(uniforms.paintScale,Math.min(1,w/h/matteRatio),Math.min(1,matteRatio/(w/h)));
