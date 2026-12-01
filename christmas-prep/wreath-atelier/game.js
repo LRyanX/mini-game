@@ -12,7 +12,9 @@ function makeGame(ctx){
   const innerCenter=[0,3.26,1.03];
   const opposite=i=>(i+half)%countSlots;
   const neighbors=i=>[(i+countSlots-1)%countSlots,(i+1)%countSlots];
+  const eyelet=[0,3.27,1.90];
   let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle, glassShift, glassAngle, flight;
+  let lensStar,viewX,viewGoal,lensLit;
   function reset(){
     const hues=[0,1,2,3];
     for(let i=hues.length-1;i>0;i--){
@@ -20,6 +22,8 @@ function makeGame(ctx){
     }
     const pattern=[0,1,2,0,1,3].map(i=>hues[i]);
     const rotation=Math.floor(Math.random()*half);
+    lensStar=[rotation%2===0?.49:-.49,3.12,.62];
+    viewX=viewGoal=GAME.camera.eye[0];lensLit=false;
     const recipe=Array.from({length:half},(_,i)=>pattern[(i+rotation)%half]);
     stock=shapes.map((_,i)=>recipe.filter(v=>v===i).length*2);
     clues=new Map([[0,recipe[0]],[2,recipe[2]],[7,recipe[1]],[10,recipe[4]]]);
@@ -44,17 +48,27 @@ function makeGame(ctx){
     const glassDestination=glassShift*TAU/half;
     glassAngle+=(glassDestination-glassAngle+Math.PI*5)%TAU-Math.PI;
     ctx.cue(315+shift*32,.23,"wood",.58);
-    ctx.stage(alignment()?3:2,3,alignment()?"Tie the velvet bow":"Align both lantern rings");
-    ctx.ui(alignment()?"Both rings match. Tie the bow.":brassAligned()?"Align the glass stars. Brass is set.":"Match the brass lanterns to the outer ornaments.",(count+Number(brassAligned())+Number(glassAligned()))/(countSlots+3));
+    ctx.stage(alignment()?3:2,3,alignment()?"Sight the star through the front eyelet":"Align both lantern rings");
+    ctx.ui(alignment()?"Slide sideways to line up the star and eyelet.":brassAligned()?"Align the glass stars. Brass is set.":"Match the brass lanterns to the outer ornaments.",(count+Number(brassAligned())+Number(glassAligned()))/(countSlots+3));
   }
   function gesture(phase,point){
     if(count!==countSlots||bow)return;
     if(phase==="down")turnFrom=point;
     else if(phase==="end")turnFrom=null;
     else if(turnFrom&&Math.abs(point[0]-turnFrom[0])>32){
-      turn(Math.sign(point[0]-turnFrom[0]));
+      if(alignment())slideView((point[0]-turnFrom[0])*.035);
+      else turn(Math.sign(point[0]-turnFrom[0]));
       turnFrom=point;
     }
+  }
+  function slideView(dx){
+    if(lensLit)return;
+    viewGoal=clamp(viewGoal+dx,-5.65,5.65);
+  }
+  function sightError(){
+    const {eye}=camera();
+    const intersection=lerpPoint(eye,lensStar,(eyelet[2]-eye[2])/(lensStar[2]-eye[2]));
+    return sub(intersection,eyelet);
   }
   function ornament(m,type,p,amount=1,material=9){
     const [x,y,z]=p,r=.205*amount;
@@ -171,6 +185,7 @@ function makeGame(ctx){
     ctx.ui(count===countSlots?"Turn the two rings to line up the colors and stars.":"Pair across the wreath. Keep neighbors different.",score());
   }
   function draw(m,t,dt){
+    viewX=lerp(viewX,viewGoal,reduced?1:Math.min(1,dt*10));
     phase=Math.max(0,phase-dt);
     flight=flight.map(v=>Math.max(0,v-dt*2.5));
     if(bow)finale+=dt;
@@ -234,6 +249,25 @@ function makeGame(ctx){
         ctx.control("glass","Turn glass ring",()=>turn(1,true),{kind:"label"});
         return;
       }
+      const error=sightError(),aligned=Math.hypot(error[0],error[1])<.116;
+      if(aligned&&!lensLit){
+        lensLit=true;viewGoal=viewX;ctx.sparkle(eyelet,0xb4efc4,19);ctx.cue(643,.65,"bell",.62);
+        ctx.ui("The sight is aligned. Tie the bow.",.965);
+      }
+      ring(m,eyelet,.185,lensLit?0xa5f5c7:0xe1b362,"xy",.024,lensLit?1:4,44);
+      for(const side of [-1,1]){
+        m.tube(add(innerCenter,[side*.34,0,0]),add(eyelet,[side*.19,0,-.025]),.019,.019,0x987452,10,4);
+      }
+      star(m,lensStar,.112,lensLit?0xffeeb9:0x80e8ba,"xy",1);
+      if(!lensLit){
+        const side=Math.sign(error[0]);
+        gestureCue(m,add(eyelet,[0,-.38,0]),add(eyelet,[-side*.63,-.38,0]),t,0xeac07a);
+        ctx.control("view-left","Slide left",()=>slideView(-1.10));
+        ctx.control("view-right","Slide right",()=>slideView(1.10));
+        ctx.mark("eyelet","Front eyelet",eyelet,()=>{},{kind:"trace"});
+        ctx.mark("lens-star","Rear star",lensStar,()=>{},{kind:"trace"});
+        return;
+      }
       const y=1.74,z=.91,f=bow?Math.min(1,finale*3+.56):.56;
       for(const s of [-1,1]){
         m.oval(s*.32*f,y,z,.35*f,.105,.21,0xb31b4d,s*.37,9,22);
@@ -265,7 +299,7 @@ function makeGame(ctx){
   function camera(){
     const still=GAME.camera;
     const angle=bow?Math.min(1,finale*.48):0;
-    const opening=lerpPoint(still.eye,[2.9,4.55,11.9],angle);
+    const opening=lerpPoint([viewX,still.eye[1],still.eye[2]],[2.9,4.55,11.9],angle);
     return {eye:opening,at:lerpPoint(still.at,[0,2.92,.33],angle),fov:still.fov};
   }
   return {reset,setup,draw,gesture,camera};

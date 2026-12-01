@@ -78,9 +78,21 @@ function makeGame(ctx){
   }
   const valid=i=>Math.abs(size[i]-gauge[i])<(profile[i]===0?.069:.053);
   const progress=()=>(accepted.filter(Boolean).length+passes+polish)/8;
+  const secondTurn=Math.PI*1.65;
+  const needsTurn=()=>oilSide===1&&finishPhase===1&&passes===3&&targetAngle<secondTurn-.1;
+  function grainFace(index){
+    const a=turnAngle-[Math.PI,secondTurn][index]+.53;
+    const track=x=>{
+      const i=clamp(Math.round(x/1.49)+1,0,2),local=Math.abs(x-sections[i]);
+      const r=size[i]+(profile[i]?(Math.min(1,local/.41))*(.025+(1-size[i]/.83)*.14):0)+.029;
+      const angle=a+x*(index===0?.077:-.093);
+      return [x,1.33+Math.sin(angle)*r,Math.cos(angle)*r];
+    };
+    return index===0?[track(-2.00),track(2.01)]:[track(2.01),track(-2.00)];
+  }
   function grainLine(){
     if(oilSide===1&&finishPhase===1){
-      return passes%2?[[1.90,1.18,.90],[-1.85,1.63,.45]]:[[-1.98,1.53,.52],[2.01,1.18,.86]];
+      return grainFace(passes-2);
     }
     return passes%2?[right,left]:[left,right];
   }
@@ -106,7 +118,7 @@ function makeGame(ctx){
     ctx.foley("sand",{amount:.29,pan:rubPan,rate:.84+passes*.05});
     if(passes===(oilSide===0?2:4)){
       finishPhase=2;ctx.ui("Rub on the finishing oil to reveal the wood grain.",progress());
-    }else ctx.ui("Reverse direction for a finishing pass.",progress());
+    }else ctx.ui(needsTurn()?"Turn to expose the second grain strip.":"Reverse direction for a finishing pass.",progress());
   }
   function oil(){
     if(oilSide===0&&polish>=.5)return;
@@ -118,7 +130,7 @@ function makeGame(ctx){
     }else ctx.ui("Spread the oil until the grain shines.",progress());
   }
   function gesture(phase,p,project){
-    if(!finishPhase||complete||(finishPhase===2&&oilSide===0&&polish>=.5)||Math.abs(turnAngle-targetAngle)>.4)return;
+    if(!finishPhase||complete||needsTurn()||(finishPhase===2&&oilSide===0&&polish>=.5)||Math.abs(turnAngle-targetAngle)>.15)return;
     const [a,b]=grainLine().map(project);
     const axis=[b[0]-a[0],b[1]-a[1]],length=axis[0]*axis[0]+axis[1]*axis[1];
     const f=clamp(((p[0]-a[0])*axis[0]+(p[1]-a[1])*axis[1])/length,0,1);
@@ -250,7 +262,17 @@ function makeGame(ctx){
         ctx.foley("grit",{amount:.32,pan:.47,rate:.74});ctx.ui("Sand the exposed grain before oiling.",progress());
       },{kind:"active"});
     }
-    if(finishPhase&&!complete&&!(finishPhase===2&&oilSide===0&&polish>=.5)){
+    if(oilSide===1&&finishPhase===1){
+      for(let i=0;i<2;i++){
+        const [a,b]=grainFace(i);
+        m.tube(a,b,.016,.014,passes>i+2?0x9a642f:0xe4b36e,8,5);
+      }
+      if(needsTurn())ctx.control("next-face","Turn to next face",()=>{
+        targetAngle=secondTurn;stroke=null;
+        ctx.foley("grit",{amount:.35,pan:.41,rate:.72});ctx.ui("Follow the newly exposed grain.",progress());
+      },{kind:"active"});
+    }
+    if(finishPhase&&!complete&&!needsTurn()&&Math.abs(turnAngle-targetAngle)<.15&&!(finishPhase===2&&oilSide===0&&polish>=.5)){
       const p=grainLine(),space=lerpPoint(p[0],p[1],stroke||.04);
       m.box(space[0],space[1],space[2]+.139,.40,.14,.25,finishPhase===1?0xae6c64:0xe0ba86,0,10);
       m.tube(p[0],p[1],.013,.013,0xf1d2a0,6,1);

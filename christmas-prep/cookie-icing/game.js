@@ -15,10 +15,13 @@ function makeGame(ctx){
   const colors=[0xffd47e,0x29b46b,0xe54a6a];
   const shapes=["Pearl","Holly","Candy heart"];
   let order, decor, selected, casing, trimOrder, turn, sockets;
+  let aboveRack,viewLift,viewDrag;
+  const rackGuard={x:0,y:2.21,z:-1.11,width:1.72,height:1.22,depth:.14};
   const base=[0xc48551,0x98603d,0xb77845];
   let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase, tipAt, tipCookie, stroke, icingAge, candyAge;
   function reset(){
     cookie=0;dot=0;dragging=false;
+    aboveRack=false;viewLift=0;viewDrag=null;
     selected=-1;decor=[0,0,0];casing=-1;turn=false;
     sockets=[0,1,2].map(()=>Math.random()<.5);
     order=[0,1,2];const flip=Math.floor(Math.random()*3);
@@ -27,11 +30,26 @@ function makeGame(ctx){
     sockets[trimOrder.findIndex(i=>i!==0)]=true;
     slips=0;breaks=0;edge=false;glazed=false;showcase=0;tipAt=null;tipCookie=-1;stroke=0;icingAge=0;candyAge=[0,0,0];dir=Math.random()<.5?-1:1;trace=null;
     all=[...patterns,...trims].map((p,i)=>{
-      const q=(dir*(i>=3&&i%2?-1:1))<0?[p[0],...p.slice(1).reverse()]:p;
-      const stroke=i<3?[...q,q[0]]:q;
+      const joined=p[0][0]===p.at(-1)[0]&&p[0][1]===p.at(-1)[1];
+      const closed=i<3||joined, path=joined?p.slice(0,-1):p;
+      const reverse=dir*(i>=3&&i%2?-1:1)<0;
+      const q=reverse?(closed?[path[0],...path.slice(1).reverse()]:[...path].reverse()):path;
+      const stroke=closed?[...q,q[0]]:q;
       return stroke.map(([x,z])=>add(centers[i%3],[x,.20+(i>=3?.023:0),z]));
     });
     points=all[0];ctx.stage(1,3,"Pipe the cookie outlines");ctx.ui("Drag along the icing guide.",0);
+  }
+  function hiddenByRack(p){
+    if(cookie!==5)return false;
+    const {eye}=camera();
+    const z=rackGuard.z+rackGuard.depth/2;
+    if(p[2]>=z)return false;
+    const q=lerpPoint(eye,p,(z-eye[2])/(p[2]-eye[2]));
+    return Math.abs(q[0]-rackGuard.x)<rackGuard.width/2&&Math.abs(q[1]-rackGuard.y)<rackGuard.height/2;
+  }
+  function setRackView(above){
+    aboveRack=above;
+    ctx.cue(above?375:283,.22,"wood",.50);
   }
   function setup(m){
     // A cast oven recess and tile surround finish the far end of the bakery.
@@ -113,7 +131,7 @@ function makeGame(ctx){
     }
   }
   function pipe(){
-    if(cookie===6)return;
+    if(cookie===6||hiddenByRack(points[dot]))return;
     const p=points[dot];
     ctx.cue(294+dot*28,.145,"water",.43);
     dot++;icingAge=.22;
@@ -122,7 +140,9 @@ function makeGame(ctx){
       dot=0;cookie++;slips=0;edge=false;
       points=all[cookie];trace=null;dragging=false;
       if(cookie===3)ctx.stage(2,3,"Pipe the fine accents");
+      if(cookie===5)ctx.ui("The rack guard is in the way. Look above it.",.65);
       if(cookie===6){
+        aboveRack=false;
         ctx.stage(3,3,"Fill both sugar sockets");ctx.ui("Match the shapes to the two sockets on each cookie.",.78);
         ctx.cue(662,.44,"bell",.58);return;
       }
@@ -135,10 +155,13 @@ function makeGame(ctx){
     return Math.hypot(p[0]-a[0]-v[0]*f,p[1]-a[1]-v[1]*f);
   }
   function gesture(phase,s,project){
-    if(phase==="end"){dragging=false;trace=null;edge=false;tipAt=null;return;}
+    if(phase==="end"){dragging=false;trace=null;edge=false;tipAt=null;viewDrag=null;return;}
     if(cookie===6)return;
     if(phase==="down"){
       const a=project(points[Math.max(0,dot-1)]),b=project(points[dot]);
+      if(cookie===5&&(hiddenByRack(points[dot])||hiddenByRack(points[Math.max(0,dot-1)])||distance(s,a,b)>35)){
+        viewDrag=s;return;
+      }
       if(cookie>=3&&dot>0){
         const vx=b[0]-a[0],vy=b[1]-a[1];
         const along=((s[0]-a[0])*vx+(s[1]-a[1])*vy)/(vx*vx+vy*vy||1);
@@ -147,6 +170,12 @@ function makeGame(ctx){
       if(!dragging)return;
       trace=s;return;
     }
+    if(viewDrag){
+      const dy=s[1]-viewDrag[1];
+      if(Math.abs(dy)>30){setRackView(dy<0);viewDrag=null;}
+      return;
+    }
+    if(hiddenByRack(points[dot])){dragging=false;return;}
     if(!dragging)return;
     const previous=trace||s,target=project(points[dot]);
     const from=project(points[Math.max(0,dot-1)]);
@@ -199,11 +228,20 @@ function makeGame(ctx){
     }else ctx.ui("Match the next copper outline.",sweetsProgress());
   }
   function draw(m,t,dt){
+    viewLift=lerp(viewLift,aboveRack?1:0,reduced?1:Math.min(1,dt*7.4));
     if(glazed)showcase=Math.min(1,showcase+dt*.62);
     icingAge=Math.max(0,icingAge-dt);
     candyAge=candyAge.map(v=>Math.max(0,v-dt));
     const oven=[-2.16,1.02,-4.68];
     ctx.light(oven,0xffa267,.72+.13*Math.sin(t*5.2));
+    if(cookie===5){
+      const g=rackGuard;
+      m.box(g.x,g.y,g.z,g.width,g.height,g.depth,0x905950,0,5);
+      m.box(g.x,g.y+g.height/2,g.z,g.width+.10,.067,g.depth+.047,0xdaaa69,0,4);
+      for(const side of [-1,1])m.tube([side*.89,1.06,g.z],[side*.89,g.y+g.height/2,g.z],.034,.034,0xa57b5a,10,4);
+      if(!aboveRack)gestureCue(m,[.04,2.32,-.98],[.04,3.22,-.98],t,0xffd28b);
+      ctx.control("rack-view",aboveRack?"Lower view":"Look above rack",()=>setRackView(!aboveRack));
+    }
     for(let i=0;i<9;i++){
       const q=(t*.79+i*.128)%1;
       m.gem(oven[0]+.48*Math.sin(i*5.6),oven[1]-.25+q*.81,oven[2]+.10+q*.18,
@@ -215,6 +253,7 @@ function makeGame(ctx){
       for(let j=1;j<count;j++)m.tube(p[j-1],p[j],thick,thick,frosting,9,9);
       for(let j=0;j<count;j++)m.sphere(p[j],[thick,thick,thick],frosting,9,9,6);
       if(i!==cookie)return;
+      if(hiddenByRack(p[dot])||hiddenByRack(p[Math.max(0,dot-1)]))return;
       for(let j=dot;j<p.length;j++)m.sphere(p[j],[.032,.029,.032],0xe8ba82,4,7,5);
       if(dot>0){
         for(let j=1;j<6;j++){
@@ -277,9 +316,9 @@ function makeGame(ctx){
     const still=GAME.camera;
     const blend=showcase*showcase*(3-2*showcase);
     return {
-      eye:lerpPoint(still.eye,[4.3,6.8,9.6],blend),
-      at:lerpPoint(still.at,[0,.80,-.40],blend),
-      fov:lerp(still.fov,.78,blend)
+      eye:lerpPoint(lerpPoint(still.eye,[1.15,13.2,3.80],viewLift),[4.3,6.8,9.6],blend),
+      at:lerpPoint(lerpPoint(still.at,[0,.81,-.82],viewLift),[0,.80,-.40],blend),
+      fov:lerp(still.fov,.72,viewLift*(1-blend))
     };
   }
   return {reset,setup,draw,gesture,camera};

@@ -4,6 +4,9 @@ function makeGame(ctx){
   const names=["G","A","B","C","D","E","F"];
   const xs=[-1.49,0,1.49], colors=[0xbc773d,0xc8a640,0xc77d53];
   const players=[1,2,4], depth=[-.22,1.06,.40];
+  const floorStops=[[-1.53,.27,1.49],[0,.15,2.85],[1.53,.27,1.49],[0,.15,2.24]];
+  const stopNames=["Left listening mat","Middle listening mat","Right listening mat","Ensemble mat"];
+  let station,listener;
   let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord, beat;
   const timed=()=>phase==="phrase"&&movement===2&&cursor>=3;
   const beatOpen=()=>beat%1.70<.75;
@@ -18,7 +21,26 @@ function makeGame(ctx){
     const chords=Math.random()<.5?[3,6,5,3,7]:[5,3,6,5,7];
     phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),chords];
     movement=0;phrase=phrases[movement];chord=0;waitForChord=0;beat=0;
+    station=1;listener=[...floorStops[station]];
     ctx.stage(1,3,"Tune the chimes");ctx.ui("Listen. Match the chime to the reference.",0);
+  }
+  function stepTo(i){
+    station=i;
+    ctx.foley("grit",{amount:.20,pan:floorStops[i][0]*.25,rate:.70});
+    if(phase==="tune")update();
+    else ctx.ui("Reach all three chimes from the large mat.",progress());
+  }
+  function canReach(i){
+    return Math.hypot(xs[i]-listener[0],depth[i]-listener[2])<(phase==="tune"?1.92:2.94);
+  }
+  function camera(){
+    const side=listener[0]*.39,forward=(2.85-listener[2])*.38;
+    return {eye:[.67+side,4.85,11.36-forward],at:[side*.38,2.48,.23],fov:GAME.camera.fov};
+  }
+  function outOfReach(i){
+    const at=xs[i]<-.1?"left":xs[i]>.1?"right":"middle";
+    ctx.ui(phase==="tune"?"Step onto the "+at+" mat to reach this chime.":"Use the large ensemble mat to reach all the chimes.",phase==="tune"?verified.filter(Boolean).length*.4/3:progress());
+    ctx.foley("grit",{amount:.24,pan:xs[i]*.26,rate:.66});
   }
   function setup(m){
     // Side bays, brass suspension wires and wooden beams frame the resonant space.
@@ -88,7 +110,7 @@ function makeGame(ctx){
   function ringTone(i){
     ringing[i]=1.1;
     const f=pitches[pegs[i]];
-    const pan=xs[i]*.36;
+    const pan=clamp((xs[i]-listener[0])*.34,-.75,.75);
     ctx.foley("tap",{amount:.46,pan,rate:.81+i*.068});
     ctx.foley("chime",{amount:.33,pan:pan*.79,delay:.034,rate:.78+i*.085,softness:2400});
     ctx.cue(f,1.34,"bell",.58,.023,pan);
@@ -97,6 +119,7 @@ function makeGame(ctx){
   }
   function play(i,verify){
     if(phase==="done"||playback)return;
+    if(!canReach(i)||(phase==="phrase"&&station!==3)){outOfReach(i);return;}
     if(phase==="phrase"){
       ringTone(i);
       if(timed()&&chord===0&&!beatOpen()){
@@ -146,6 +169,7 @@ function makeGame(ctx){
     ctx.ui(movement===2?"Watch which chimes ring together.":"Watch which chimes ring.",progress());
   }
   function tick(dt){
+    listener=lerpPoint(listener,floorStops[station],reduced?1:Math.min(1,dt*8.2));
     if(phase==="done"){finale+=dt;return;}
     beat+=dt;
     if(waitForChord>0){
@@ -169,12 +193,27 @@ function makeGame(ctx){
     ctx.ui("Reference "+names[notes[active]]+" → Chime "+names[pegs[active]],verified.filter(Boolean).length*.4/3);
   }
   function adjust(direction){
+    if(!canReach(active)){outOfReach(active);return;}
     pegs[active]=clamp(pegs[active]+direction,0,6);
     if(verified[active])verified[active]=false;
     play(active,true);
   }
   function draw(m,t,dt){
     brief=Math.max(0,brief-dt);
+    if(phase!=="done"){
+      const stops=phase==="tune"?[0,1,2]:[3];
+      stops.forEach(i=>{
+        const p=floorStops[i],radius=i===3?.39:.28;
+        const at=station===i;
+        m.tube(add(p,[0,-.07,0]),p,radius,radius,at?0x6ea98d:0x436a60,24,8);
+        ring(m,add(p,[0,.025,0]),radius*.90,at?0xbfe7a5:0xdab578,"xz",.019,at?1:4,29);
+        if(!at)ctx.mark("stop"+i,stopNames[i],add(p,[0,.081,.08]),()=>stepTo(i),{kind:"dot",symbol:"⇥"});
+      });
+      if((phase==="tune"&&!canReach(active))||(phase==="phrase"&&station!==3)){
+        const i=phase==="phrase"?3:active;
+        gestureCue(m,add(listener,[0,.14,0]),add(floorStops[i],[0,.14,0]),t,0xf4cc82);
+      }
+    }
     xs.forEach((x,i)=>{
       const r=Math.max(0,ringing[i]-dt);ringing[i]=r;
       const sway=(reduced?.01:.26)*Math.sin(t*(12+i*2)+i)*r*r;
@@ -198,7 +237,8 @@ function makeGame(ctx){
         }
       }
       if(r>.28)ctx.light(at(y-.39,.31),[0xffce89,0xf6d99e,0xffb980][i],r*.85);
-      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,z+.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
+      const activeTone=(phase==="tune"&&i===active&&canReach(i))||r>.76;
+      ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,z+.32],()=>play(i,true),{kind:activeTone?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
     });
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
     m.gem(0,.50,1.27,.17,.21,.18,0xe2b378,6,t*.35,brief?1:4);
@@ -245,5 +285,5 @@ function makeGame(ctx){
       }
     }
   }
-  return {reset,setup,draw,tick};
+  return {reset,setup,draw,tick,camera};
 }

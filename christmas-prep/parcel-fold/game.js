@@ -8,12 +8,24 @@ function makeGame(ctx){
   ];
   const cols=3, rows=4, cell=.55;
   const items=[
-    {label:"Bear",w:2,d:2,tint:0xb98362},
-    {label:"Train",w:1,d:3,tint:0x638a87},
-    {label:"Chocolate",w:2,d:1,tint:0xb95564},
-    {label:"Storybook",w:3,d:1,tint:0x647baf}
+    {label:"Bear",w:2,d:2,height:.375,tint:0xb98362},
+    {label:"Train",w:1,d:3,height:.391,tint:0x638a87},
+    {label:"Chocolate",w:2,d:1,height:.251,tint:0xb95564},
+    {label:"Storybook",w:3,d:1,height:.251,tint:0x647baf}
   ];
+  const liner=[.16,.215],lidY=.929;
+  const raised=(x,z)=>z===3||z===2&&x<2;
   const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
+  const floorPoint=(x,z)=>add(point(x,z),[0,raised(x,z)?liner[1]:0,0]);
+  function footprint(gift,x,z){
+    const w=turned?gift.d:gift.w,d=turned?gift.w:gift.d;
+    const pads=[];
+    for(let r=z;r<z+d;r++)for(let c=x;c<x+w;c++)pads.push(raised(c,r)?liner[1]:0);
+    const y=Math.max(...pads);
+    const flat=pads.every(p=>p===y);
+    const clears=point(x,z)[1]+y+gift.height<lidY;
+    return {w,d,y,flat,clears};
+  }
   const platforms=[[-1.00,.67,2.27],[1.03,.94,2.25],[-1.15,.89,1.68],[1.02,.55,2.95]];
   let ribbonPaths;
   const shelf=()=>platforms[cargo.length%platforms.length];
@@ -113,7 +125,7 @@ function makeGame(ctx){
   function cursorCell(s,project){
     let found=null,nearest=36;
     for(let z=0;z<rows;z++)for(let x=0;x<cols;x++){
-      const q=project(point(x,z)),d=Math.hypot(s[0]-q[0],s[1]-q[1]);
+      const q=project(floorPoint(x,z)),d=Math.hypot(s[0]-q[0],s[1]-q[1]);
       if(d<nearest){found={x,z};nearest=d;}
     }
     return found;
@@ -166,11 +178,15 @@ function makeGame(ctx){
   function fit(x,z){
     const gift=queue[cargo.length];
     if(!gift)return;
-    const w=turned?gift.d:gift.w,d=turned?gift.w:gift.d;
+    const {w,d,y,flat,clears}=footprint(gift,x,z);
     if(x+w>cols||z+d>rows||cargo.some(v=>x<v.x+v.w&&v.x<x+w&&z<v.z+v.d&&v.z<z+d)){
       packFlash={x,z,left:.54};ctx.cue(135,.25,"wood",.62);ctx.ui("That won't fit. Rotate or lift the last toy.",cargo.length/8);return;
     }
-    const p=point(x+(w-1)*.5,z+(d-1)*.5);
+    if(!flat||!clears){
+      packFlash={x,z,left:.65,height:true};
+      ctx.cue(158,.29,"wood",.62);ctx.ui(flat?"Too tall for the lid here. Find the deep pocket.":"The toy rocks across the step. Find a level pocket.",cargo.length/10);return;
+    }
+    const p=add(point(x+(w-1)*.5,z+(d-1)*.5),[0,y,0]);
     cargo.push({gift,p,x,z,w,d,turned,from:carried||shelf(),age:0});
     if(packed())ctx.stage(2,3,"Fold the foil");
     turned=false;packFlash=null;settled=false;
@@ -212,10 +228,13 @@ function makeGame(ctx){
   }
   function pack(m,t,dt){
     crate(m);
+    const corners=[[-.875,lidY,-1.15],[.875,lidY,-1.15],[.875,lidY,1.15],[-.875,lidY,1.15]];
+    for(let i=0;i<4;i++)m.tube(corners[i],corners[(i+1)%4],.012,.012,packFlash?.height?0xf4a295:0xe6bc6d,8,packFlash?.height?1:4);
     for(let z=0;z<rows;z++)for(let x=0;x<cols;x++){
-      const p=point(x,z),bad=packFlash?.x===x&&packFlash?.z===z;
+      const p=floorPoint(x,z),bad=packFlash?.x===x&&packFlash?.z===z;
       const active=preview?.x===x&&preview?.z===z;
-      m.box(p[0],p[1]-.013,p[2],.507,.034,.501,bad?0x9c394c:active?0xe6bb92:(x+z)%2?0xb17c63:0xd0aa7e,0,10);
+      if(raised(x,z))m.box(p[0],p[1]-liner[0]/2,p[2],.52,liner[0],.52,0xa37454,0,5);
+      m.box(p[0],p[1]-.013,p[2],.507,.034,.501,bad?0x9c394c:active?0xe6bb92:raised(x,z)?0xcca15b:0x4b8074,0,10);
       m.sphere(add(p,[0,.014,0]),[.030,.010,.030],0xddb789,4,8,5);
       ctx.mark("crate"+x+" "+z,"Box cell "+(String.fromCharCode(65+x))+(z+1),add(p,[0,.081,0]),()=>fit(x,z),{kind:"touch"});
     }
