@@ -4,7 +4,7 @@ const GAME={
   palette:{sky:0x473b69,haze:0xdf8f9d},saturation:1.23,exposure:1.13,
   light:[-.50,.82,.39],ambient:[.54,.44,.58],key:[1.17,.90,.96],
   camera:{eye:[3.19,8.14,6.19],at:[.61,5.34,-3.32],fov:.85},
-  foley:{paper:{gain:.71,lowpass:5500},crease:{gain:.75,lowpass:4250},wind:{gain:.68,lowpass:3500}},
+  foley:{paper:{gain:.71,lowpass:5500,takes:2},crease:{gain:.75,lowpass:4250,takes:2},wind:{gain:.68,lowpass:3500}},
   finishStyle:"quiet",finishDelay:1450
 };
 function makeGame(ctx){
@@ -37,7 +37,7 @@ function makeGame(ctx){
   function brake(value){
     if(mode!=="glide"||folded===value)return;
     folded=value;
-    ctx.foley("paper",{pan:ctx.pan(point),amount:.64,rate:value?.86:1.28});
+    ctx.foley(value?"crease":"paper",{pan:ctx.pan(point),amount:.64,rate:value?.96:1.13});
   }
   function keys(k){if(k===" "||k==="ArrowUp"){if(mode==="glide")brake(!folded);else start();}}
   function gesture(phase){
@@ -88,7 +88,7 @@ function makeGame(ctx){
       fold=lerp(fold,Number(folded),Math.min(1,dt*7.5));
       u=Math.min(end,u+speed*dt);point=line(u);
       if(Math.floor(u)>index)cross(index+1);
-      if(mode==="glide")ctx.texture("wind",{pan:ctx.pan(point),amount:.27+speed*.16,rate:.73+speed*.21,offset:.33});
+      if(mode==="glide")ctx.texture("wind",{pan:ctx.pan(point),amount:.19+speed*.12,rate:.73+speed*.21,offset:.33});
     }
     view=lerpPoint(view,point,Math.min(1,dt*6.8));
   }

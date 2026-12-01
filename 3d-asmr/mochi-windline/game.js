@@ -4,7 +4,7 @@ const GAME={
   palette:{sky:0x6d676d,haze:0xe5a86b},saturation:1.20,exposure:1.12,
   light:[-.48,.73,.52],ambient:[.61,.52,.47],key:[1.20,1.01,.78],
   camera:{eye:[-3.92,4.41,6.12],at:[0,1.80,-2.16],fov:.82},
-  foley:{silk:{gain:.61,lowpass:4280},cushion:{gain:.82,lowpass:3150},bamboo:{gain:.72,lowpass:5300}},
+  foley:{silk:{gain:.49,lowpass:4920},sweep:{gain:.67,lowpass:5640,takes:2},cushion:{gain:.82,lowpass:3150,takes:2},bamboo:{gain:.72,lowpass:5300}},
   finishStyle:"quiet",finishDelay:1250
 };
 function makeGame(ctx){
@@ -36,14 +36,14 @@ function makeGame(ctx){
       return;
     }
     ride={start:[...body],end:pad(index+1),age:0,duration:.74+stage(index)*.09,loft:1.06+stage(index)*.35};
-    ctx.foley("silk",{pan:ctx.pan(ride.start),amount:.70,rate:1.18});
+    ctx.foley("sweep",{pan:ctx.pan(ride.start),amount:.66,rate:1.06});
   }
   function land(){
     index++;body=ride.end;ride=null;meter();
     const kind=index%3;
     hits.push({i:index,p:[...body],kind,age:0});
-    ctx.foley(kind===1?"bamboo":"cushion",{pan:ctx.pan(body),amount:.87,rate:kind===0?.67:kind===1?1.18:.90});
-    ctx.foley("silk",{pan:ctx.pan(add(body,[.40,0,.21])),amount:.53,rate:kind===0?.92:1.1,delay:.10});
+    ctx.foley("cushion",{pan:ctx.pan(body),amount:.88,rate:.89+kind*.09});
+    ctx.foley("sweep",{pan:ctx.pan(add(body,[.40,0,.21])),amount:.33,rate:kind===0?.94:1.04,delay:.095});
     ctx.ui("Grip the next lantern's loop.",index/end);
     if(index===end){
       done=true;ctx.foley("bamboo",{pan:-.48,amount:.63,rate:.91,delay:.29});

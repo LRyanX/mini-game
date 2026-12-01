@@ -4,7 +4,7 @@ const GAME = {
   palette:{sky:0x214b68,haze:0x6dbec4}, saturation:1.08, exposure:1.05,
   light:[-.51,.74,.43], ambient:[.49,.64,.69], key:[.93,1.08,1.07],
   camera:{eye:[1.94,5.35,6.13],at:[.12,1.35,-3.28],fov:.84},
-  foley:{glass:{gain:.71,lowpass:5800},gel:{gain:.83,lowpass:3080},shell:{gain:.65,lowpass:4400}},
+  foley:{glass:{gain:.71,lowpass:5800},gel:{gain:.83,lowpass:3080,takes:2},shell:{gain:.65,lowpass:4400,takes:2}},
   finishStyle:"quiet",finishDelay:1180
 };
 function makeGame(ctx) {
@@ -55,7 +55,7 @@ function makeGame(ctx) {
     ctx.foley(clips[material],{pan:ctx.pan(p),amount:strength,rate:.78+(i%5)*.092});
     if(matched){
       heard.add(material);passes++;
-      ctx.foley("shell",{pan:ctx.pan(add(p,[.32,0,-.09])),amount:.31,rate:1.18,delay:.14});
+
     }
   }
   function tick(dt){

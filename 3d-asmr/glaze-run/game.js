@@ -8,10 +8,10 @@ const GAME = {
   light: [-.56, .78, .52], ambient: [.53, .50, .63], key: [1.14, .97, .86],
   camera: {eye:[.32,4.32,5.38],at:[0,1.26,-3.25],fov:.79},
   foley: {
-    snap: {gain: .78, lowpass: 7200},
+    snap: {gain: .78, lowpass: 7200,takes:2},
     crackle: {gain: .58, lowpass: 4500},
-    spring: {gain: .86, lowpass: 3150},
-    juice: {gain: .83, lowpass: 4900},
+    spring: {gain: .86, lowpass: 3150,takes:2},
+    juice: {gain: .83, lowpass: 4900,takes:2},
     drip: {gain: .62, lowpass: 4450},
     step: {gain: .48, lowpass: 3500}
   },
@@ -170,8 +170,8 @@ function makeGame(ctx) {
     effects.push({tile,age:0,fragments,point:contactPoint});
     if (kind==="crisp") {
       ctx.foley("snap",{pan,amount:.80*velocity,rate:.94+(tile.i%4)*.037});
-      ctx.foley("crackle",{pan:ctx.pan(add(contactPoint,[-.45,0,0])),amount:.52,rate:.87,delay:.071});
-      ctx.foley("crackle",{pan:ctx.pan(add(contactPoint,[.43,0,0])),amount:.39,rate:1.22,delay:.13});
+      ctx.foley("crackle",{pan:ctx.pan(add(contactPoint,[-.45,0,0])),amount:.45,rate:.94,delay:.055});
+      ctx.foley("crackle",{pan:ctx.pan(add(contactPoint,[.43,0,0])),amount:.34,rate:1.14,delay:.113});
     } else if (kind==="soft") {
       ctx.foley("spring",{pan,amount:.90,rate:.84+velocity*.20});
     } else if (kind==="juice") {

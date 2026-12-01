@@ -4,9 +4,25 @@ Each game packages edited mono samples locally. The browser places the contact a
 
 Soap Slice Studio and Paper Peel Gallery use the fabric recording as a soft contact layer. Porcelain Orbit uses the glass tap, Rain Observatory uses the water drops, and Sand Tide Garden uses the sanding recording. Each combines that texture with original synthesized audio for the objects and actions in its scene.
 
-Glaze Run uses six original synthesized clips. The screen projection of each landing, crumb and droplet controls the stereo position of its crack, spring or juice sound.
+## Recorded foley for the parkour games
 
-Lagoon Ribbon, Cocoa Helix, Mochi Windline and Fold Current each use three original synthesized clips. The source positions of the pads, ledges, silk and paper controls feed the stereo mix.
+Glaze Run and Pawprint Pantry combine short, edited wafer fractures, cushion impacts and squeezed-citrus takes. The follow-up crumb and droplet sounds sit at the corresponding projected contact positions. Pawprint Pantry also uses a recorded purr at the window basket.
+
+Lagoon Ribbon uses recorded glass, gelatin and intact shell contacts. Cocoa Helix alternates real chocolate fractures with different brittle flake takes. Mochi Windline uses close fabric movement, pillow impacts and bamboo taps. Fold Current uses recorded page movement, paper folds and a quiet wind loop. In Jingle Spire, gift tops use snow, paper or floor contacts, and the sleigh bells mark collection and completion.
+
+- Wafer crunch — [Crunch 4 by sribubba](https://freesound.org/people/sribubba/sounds/152743/)
+- Chocolate fractures — [Chocolate Crumble and Snapping by Finnssound](https://freesound.org/people/Finnssound/sounds/660866/)
+- Cushioned landings — [Soft Impact – Pillow Hit by KoimeMatsuchiya](https://freesound.org/people/KoimeMatsuchiya/sounds/872227/) and [Generic Soft Wood/Floor Hits by SirBagel](https://freesound.org/people/SirBagel/sounds/732813/)
+- Fruit pressure — [Orange Hard Squeeze by minituffy](https://freesound.org/people/minituffy/sounds/385964/) and [Lemon Squeeze by nazwhale](https://freesound.org/people/nazwhale/sounds/845258/)
+- Gel and cream — [Jello Squish by Fugeni](https://freesound.org/people/Fugeni/sounds/559768/)
+- Shell contact — [SeaShell_01 by agoniasboy](https://freesound.org/people/agoniasboy/sounds/152772/)
+- Silk movement and its supports — [cloth moving close by KrystianPawlowski](https://freesound.org/people/KrystianPawlowski/sounds/584888/) and [Bamboo hit by michorvath](https://freesound.org/people/michorvath/sounds/386888/)
+- Paper and wind — [creasing paper by krb21](https://freesound.org/people/krb21/sounds/118606/), [turn_paper_sheet by vibe_crc](https://freesound.org/people/vibe_crc/sounds/59879/) and [soft wind by bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/664164/)
+- Tile — [Foot tapping by DSCreative](https://freesound.org/people/DSCreative/sounds/439901/)
+- Snow and bells — [footsteps snow crunchy close by lwdickens](https://freesound.org/people/lwdickens/sounds/261222/) and [Sleigh Bell Short 02 by JoshuaPomeroy](https://freesound.org/people/JoshuaPomeroy/sounds/541359/)
+- Cat purr — [purr by moxobna](https://freesound.org/people/moxobna/sounds/19797/)
+
+## Sources for the earlier ASMR games
 
 - Water stream and drops — [Pouring water in a glass by DenysFontanarosa](https://freesound.org/people/DenysFontanarosa/sounds/579752/)
 - Glass touches — [Glass Tap by zembacraftworks](https://freesound.org/people/zembacraftworks/sounds/427389/)

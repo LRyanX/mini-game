@@ -22,6 +22,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Reindeer Supper](christmas-prep/reindeer-supper/) | Time nine servings for the reindeer, then ring the bell to send off Santa’s sleigh |
 | [Star Window](christmas-prep/star-window/) | Turn the prisms and lift a shutter to light a Christmas star, tree and wrapped gift |
 | [Nutcracker Workshop](christmas-prep/nutcracker-workshop/) | Match eight wooden parts on both sides, then wrap the finished Christmas nutcracker |
+| [Jingle Spire](christmas-prep/jingle-spire/) | Climb the lit fir on gift lids, time the sleigh lifts and collect three bells to light the spire |
 
 ## 3D ASMR
 
@@ -39,6 +40,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Cocoa Helix](3d-asmr/cocoa-helix/) | Climb thirty thin ledges around a chocolate tower and hold to reach the higher outer steps |
 | [Mochi Windline](3d-asmr/mochi-windline/) | Hold and release twenty-four lantern loops to swing through a silk garden |
 | [Fold Current](3d-asmr/fold-current/) | Fold a paper glider to slow down through tight turns and open its wings for the gold lifts |
+| [Pawprint Pantry](3d-asmr/pawprint-pantry/) | Guide a kitten over biscuit, knitted and jam-covered ledges to a warm window basket |
 
 ## Black Friday
 

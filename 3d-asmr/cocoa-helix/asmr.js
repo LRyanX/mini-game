@@ -2,29 +2,40 @@
 
 // Download the small local clips while the scene opens. Decoding and playback
 // wait for the first user gesture.
-const foleyFiles = Object.fromEntries(Object.keys(GAME.foley).map(name => [
+const foleyFiles = Object.fromEntries(Object.entries(GAME.foley).map(([name, spec]) => [
   name,
-  fetch("audio/" + name + ".wav").then(response => {
-    if (!response.ok) throw new Error("Could not load " + name);
-    return response.arrayBuffer();
-  }).catch(() => null)
+  Array.from({length: spec.takes ?? 1}, (_, i) => {
+    const take = name + (i ? "-" + (i + 1) : "");
+    return fetch("audio/" + take + ".wav").then(response => {
+      if (!response.ok) throw new Error("Could not load " + take);
+      return response.arrayBuffer();
+    }).catch(error => {
+      console.warn("Could not load ASMR take", take, error);
+      return null;
+    });
+  })
 ]));
 
 function createFoley(audio) {
   const levels = GAME.foley;
-  const buffer = new Map();
-  const loading = Promise.all(Object.entries(foleyFiles).map(async ([name, download]) => {
-    try {
-      const bytes = await download;
-      if (bytes) buffer.set(name, await audio.decodeAudioData(bytes.slice(0)));
-    } catch (error) {
-      console.warn("Could not decode ASMR clip", name, error);
-    }
+  const bank = new Map(), nextTake = new Map();
+  const loading = Promise.all(Object.entries(foleyFiles).map(async ([name, downloads]) => {
+    const takes = await Promise.all(downloads.map(async download => {
+      try {
+        const bytes = await download;
+        return bytes ? await audio.decodeAudioData(bytes.slice(0)) : null;
+      } catch (error) {
+        console.warn("Could not decode ASMR clip", name, error);
+        return null;
+      }
+    }));
+    const loaded = takes.filter(Boolean);
+    if (loaded.length) bank.set(name, loaded);
   }));
 
   const dry = audio.createGain(), room = audio.createGain(), limiter = audio.createDynamicsCompressor();
-  dry.gain.value = .67;
-  room.gain.value = .13;
+  dry.gain.value = .71;
+  room.gain.value = .078;
   limiter.threshold.value = -14;
   limiter.knee.value = 13;
   limiter.ratio.value = 5;
@@ -74,16 +85,19 @@ function createFoley(audio) {
   }
 
   function start(name, options, loop = false) {
-    if (!buffer.has(name) || voices.size >= 12) return null;
+    if (!bank.has(name) || voices.size >= 12) return null;
     const source = audio.createBufferSource(), mix = routes();
-    source.buffer = buffer.get(name);
+    const takes = bank.get(name);
+    const take = loop ? 0 : (nextTake.get(name) ?? 0);
+    source.buffer = takes[take];
+    if (!loop) nextTake.set(name, (take + 1) % takes.length);
     source.loop = loop;
     source.connect(mix.gain);
     const voice = {source, ...mix};
     voices.add(voice);
     const then = audio.currentTime + options.delay;
     mix.gain.gain.setValueAtTime(0, then);
-    update(voice, name, options, then, loop ? .090 : .013);
+    update(voice, name, options, then, loop ? .090 : .0032);
     source.onended = () => {
       voices.delete(voice);
       source.disconnect();
@@ -102,9 +116,9 @@ function createFoley(audio) {
     const onset = now + options.delay;
     const side = options.pan < -.22 ? "L" : options.pan > .22 ? "R" : "C";
     const voiceKey = name + ":" + side;
-    if (onset - (last.get(voiceKey) ?? -1) < .066) return;
+    if (onset - (last.get(voiceKey) ?? -1) < .041) return;
     last.set(voiceKey, onset);
-    if (buffer.has(name)) { start(name, options); return; }
+    if (bank.has(name)) { start(name, options); return; }
     const before = generation;
     loading.then(() => {
       if (before === generation && audio.currentTime - now < .25) start(name, options);
@@ -112,7 +126,7 @@ function createFoley(audio) {
   }
 
   function sustain(name, values = {}) {
-    if (!buffer.has(name)) return;
+    if (!bank.has(name)) return;
     const options = {amount: 1, pan: 0, rate: 1, delay: 0, ...values};
     const voice = sustained.get(name);
     if (voice) {
@@ -141,6 +155,7 @@ function createFoley(audio) {
     generation++;
     sustained.clear();
     last.clear();
+    nextTake.clear();
     const now = audio.currentTime;
     for (const voice of voices) {
       voice.gain.gain.cancelScheduledValues(now);

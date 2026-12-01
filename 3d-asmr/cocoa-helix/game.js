@@ -4,7 +4,7 @@ const GAME={
   palette:{sky:0x382b4b,haze:0xd39580},saturation:1.22,exposure:1.16,
   light:[-.5,.72,.48],ambient:[.54,.45,.50],key:[1.21,.96,.75],
   camera:{eye:[-1.7,4.38,7.6],at:[0,2.6,.96],fov:.82},
-  foley:{snap:{gain:.84,lowpass:6400},flake:{gain:.60,lowpass:5100},cream:{gain:.76,lowpass:3200}},
+  foley:{snap:{gain:.84,lowpass:6400,takes:2},flake:{gain:.60,lowpass:5100,takes:2},cream:{gain:.76,lowpass:3200}},
   finishStyle:"quiet",finishDelay:1400
 };
 function makeGame(ctx){
