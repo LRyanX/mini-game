@@ -6,6 +6,8 @@ Soap Slice Studio and Paper Peel Gallery use the fabric recording as a soft cont
 
 Glaze Run uses six original synthesized clips. The screen projection of each landing, crumb and droplet controls the stereo position of its crack, spring or juice sound.
 
+Lagoon Ribbon, Cocoa Helix, Mochi Windline and Fold Current each use three original synthesized clips. The source positions of the pads, ledges, silk and paper controls feed the stereo mix.
+
 - Water stream and drops — [Pouring water in a glass by DenysFontanarosa](https://freesound.org/people/DenysFontanarosa/sounds/579752/)
 - Glass touches — [Glass Tap by zembacraftworks](https://freesound.org/people/zembacraftworks/sounds/427389/)
 - Fabric, brushing and oil application — [Fabric petting – slow by conk0018](https://freesound.org/people/conk0018/sounds/713009/)

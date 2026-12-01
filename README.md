@@ -34,12 +34,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Chime Bench](3d-asmr/chime-bench/) | Tune three bronze chimes, replay two melodies and strike the closing chords |
 | [Quiet Pour](3d-asmr/quiet-pour/) | Pour blue and rose layers and let the meniscus settle at the etched marks |
 | [Cedar Turn](3d-asmr/cedar-turn/) | Shape the cedar with flat and V blades, sand along the grain and work in the oil |
-| [Soap Slice Studio](3d-asmr/soap-slice-studio/) | Pull a wire press through one layered soap loaf and set the feed thickness for eight slices |
-| [Paper Peel Gallery](3d-asmr/paper-peel-gallery/) | Pull six curling paper strips and turn the frame to expose the next working face |
-| [Porcelain Orbit](3d-asmr/porcelain-orbit/) | Set two levels of gates and time releases to send six marbles down the porcelain chutes |
-| [Rain Observatory](3d-asmr/rain-observatory/) | Move between listening seats and adjust shutters to blend roof, leaf and pool rain |
-| [Sand Tide Garden](3d-asmr/sand-tide-garden/) | Rake six curves around a stone island and wait for the tide to uncover outer paths |
 | [Glaze Run](3d-asmr/glaze-run/) | Run through three connected areas of a glaze factory. Tap to hop over gaps and swipe at forks to change the route, material and stereo landing sounds |
+| [Lagoon Ribbon](3d-asmr/lagoon-ribbon/) | Steer down a continuous lagoon channel, align with six resonators and hear three surfaces while the pads stay intact |
+| [Cocoa Helix](3d-asmr/cocoa-helix/) | Climb thirty thin ledges around a chocolate tower and hold to reach the higher outer steps |
+| [Mochi Windline](3d-asmr/mochi-windline/) | Hold and release twenty-four lantern loops to swing through a silk garden |
+| [Fold Current](3d-asmr/fold-current/) | Fold a paper glider to slow down through tight turns and open its wings for the gold lifts |
 
 ## Black Friday
 
