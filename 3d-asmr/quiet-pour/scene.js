@@ -79,21 +79,6 @@ function buildOrangery(m) {
 
   m.box(0,-.26,-.09,5.58,.49,5.61,0x537b72,0,8);
   jadeCounter(m);
-  for (const g of glasses) {
-    const radius = g.radius + .20, lower=.145, top=g.y-.022;
-    const profile=[[0,.96],[.065,1],[.22,1],[.76,.91],[.88,.89],[1,.94]];
-    for(let i=1;i<profile.length;i++){
-      const [a,b]=profile[i-1],[c,d]=profile[i];
-      m.tube([g.x,lerp(lower,top,a),g.z],[g.x,lerp(lower,top,c),g.z],radius*b,radius*d,i===2?0xadcbb6:0x719b89,48,14,i===profile.length-1);
-    }
-    ring(m,[g.x,g.y-.028,g.z],radius*.918,bronze,"xz",.011,4,37);
-    for(let k=0;k<8;k++){
-      const a=k*TAU/8,p=[g.x+radius*.95*Math.cos(a),g.y-.009,g.z+radius*.95*Math.sin(a)];
-      m.sphere(p,[.022,.018,.022],0xb6a483,4,9,6);
-    }
-    buildGlass(m,g);
-  }
-
   m.tube([2.67,.13,-2.47],[2.67,3.82,-2.47],.11,.082,patina,16,4);
   m.tube([2.67,.13,-2.47],[2.67,.42,-2.47],.227,.146,0x9a8a67,22,4);
   for (const y of [2.80,3.62]) {
@@ -105,9 +90,10 @@ function buildOrangery(m) {
     const x=side*2.46,z=side>0?-1.38:1.42;
     plant(m,x,.125,z,.54+side*.13,side*17);
   }
+  const mounts=glassLayouts.flat();
   for (let i = 0; i < 21; i++) {
     const x = (random()-.50)*5.21, z = (random()-.50)*5.20;
-    if (glasses.some(g=>Math.hypot(g.x-x,g.z-z)<g.radius+.25)) continue;
+    if (mounts.some(g=>Math.hypot(g.x-x,g.z-z)<g.radius+.25)) continue;
     m.sphere([x,.145,z],[.019+random()*.039,.009,.028],0x9ec6c3,9,10,6);
   }
 }
@@ -156,7 +142,18 @@ function vesselWall(m, g, from, to, inset, sides, rows, color, material) {
   }
 }
 
-function buildGlass(m, g) {
+function buildVesselStation(m, g) {
+  const radius=g.radius+.20,lower=.145,top=g.y-.022;
+  const profile=[[0,.96],[.065,1],[.22,1],[.76,.91],[.88,.89],[1,.94]];
+  for(let i=1;i<profile.length;i++){
+    const [a,b]=profile[i-1],[c,d]=profile[i];
+    m.tube([g.x,lerp(lower,top,a),g.z],[g.x,lerp(lower,top,c),g.z],radius*b,radius*d,i===2?0xadcbb6:0x719b89,48,14,i===profile.length-1);
+  }
+  ring(m,[g.x,g.y-.028,g.z],radius*.918,bronze,"xz",.011,4,37);
+  for(let k=0;k<8;k++){
+    const a=k*TAU/8,p=[g.x+radius*.95*Math.cos(a),g.y-.009,g.z+radius*.95*Math.sin(a)];
+    m.sphere(p,[.022,.018,.022],0xb6a483,4,9,6);
+  }
   vesselWall(m,g,.025,1,0,60,19,0xb9e1df,11);
 }
 
@@ -196,20 +193,21 @@ function drawFlask(m,p,tint,selected) {
   ring(m,[x,.210,z],.273,selected?tint:bronze,"xz",.012,selected?1:4,26);
 }
 
-function drawBrassSpout(m, pump, source, tint, raised, flow, time) {
+function drawBrassSpout(m, pump, source, tint, raised, flow, time, side) {
   const shoulder = [pump[0]+.08,pump[1]+.02,pump[2]];
   const y=raised?3.62:2.80;
-  m.tube([2.66,y,-2.47],[pump[0]+.48,y,-2.47],.043,.047,0x82978d,10,4);
-  m.tube([pump[0]+.48,y,-2.47],[pump[0]+.48,y,pump[2]],.051,.046,bronze,11,4);
-  m.tube([pump[0]+.48,y,pump[2]],shoulder,.087,.093,patina,13,4);
+  const joint=pump[0]+.48;
+  m.tube([2.66,y,-2.47],[joint,y,-2.47],.043,.047,0x82978d,10,4);
+  m.tube([joint,y,-2.47],[joint,y,pump[2]],.051,.046,bronze,11,4);
+  m.tube([joint,y,pump[2]],shoulder,.087,.093,patina,13,4);
   m.oval(...shoulder,.177,.174,.151,0xa59370,0,4,18);
   const body=add(pump,[-.12,-.042,0]);
   m.sphere(body,[.28,.23,.238],0xb29a76,4,24,13);
-  const elbow=add(body,[-.18,-.059,-.015]);
+  const elbow=side>0?add(body,[-.18,-.059,-.015]):add(source,[-.115,.115,-.015]);
   m.tube(body,elbow,.125,.102,bronze,16,4);
   m.tube(elbow,source,.094,.064,0xbd9f72,15,4);
-  m.tube(source,add(source,[-.051,-.016,0]),.076,.079,0xd3c19a,15,4);
-  m.sphere(add(source,[-.045,-.020,0]),[.048,.044,.056],tint,flow>.05?1:9,12,8);
+  m.tube(source,add(source,[-side*.051,-.016,0]),.076,.079,0xd3c19a,15,4);
+  m.sphere(add(source,[-side*.045,-.020,0]),[.048,.044,.056],tint,flow>.05?1:9,12,8);
   const handle=add(pump,[.15,.21,.10]);
   m.tube(pump,handle,.045,.047,0x668c80,10,4);
   m.sphere(handle,[.108,.068,.106],0xdac5a0,4,16,9);

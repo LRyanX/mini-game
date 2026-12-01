@@ -173,7 +173,7 @@ function orthographic(l,r,b,t,n,f){
   ];
 }
 
-function createRenderer(scene){
+function createRenderer(scene,layouts){
   const format=GAME.form;
   const rgbText=h=>rgb(h).map(n=>n.toFixed(4)).join(",");
   const top=rgbText(GAME.palette.sky),bottom=rgbText(GAME.palette.haze);
@@ -471,7 +471,8 @@ function createRenderer(scene){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
   const staticMesh=data=>({buffer:buffer(data,gl.STATIC_DRAW),count:data.length/10});
-  const ground=staticMesh(scene.data),glass=staticMesh(scene.glass),move=gl.createBuffer();
+  const stages=layouts.map(layout=>({scenery:staticMesh(scene.data.concat(layout.data)),glass:staticMesh(layout.glass)}));
+  const move=gl.createBuffer();
   const target=gl.createFramebuffer(),depthStorage=gl.createRenderbuffer(),shadowMap=gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D,shadowMap);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,mapSize,mapSize,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
@@ -588,7 +589,7 @@ function createRenderer(scene){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
-  return (eye,vp,drone,time,moving,focus,lights)=>{
+  return (eye,vp,drone,time,moving,focus,lights,layout)=>{
     const cssWidth=Math.max(1,canvas.clientWidth),cssHeight=Math.max(1,canvas.clientHeight);
     const ratio=Math.min(renderQuality,Math.sqrt(1550000/(cssWidth*cssHeight)),maxTexture/Math.max(cssWidth,cssHeight));
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
@@ -596,7 +597,7 @@ function createRenderer(scene){
     prepareOverlay(w,h);
     gl.bindBuffer(gl.ARRAY_BUFFER,move);
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(moving.data),gl.DYNAMIC_DRAW);
-    const scenery=ground;
+    const {scenery,glass}=stages[layout];
     writeShadow(time,moving,focus||[drone.x,drone.y,drone.z],scenery);
     gl.bindFramebuffer(gl.FRAMEBUFFER,overlayReady?overlay:null);
     gl.viewport(0,0,w,h);

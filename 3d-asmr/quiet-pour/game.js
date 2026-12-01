@@ -15,6 +15,7 @@ const glasses = [
   {name: "Upper glass", x: -.23, y: 1.06, z: -1.60, height: 1.47, radius: .53, tint: 0x469fc6, curve: .044},
   {name: "Right glass", x: 1.34, y: .55, z: .24, height: 1.04, radius: .50, tint: 0x439fa5, curve: .24}
 ];
+const glassLayouts = [glasses, glasses.map((g,i)=>({...g,x:-g.x+(i===1?.29:0),z:g.z+(i===1?.16:0)}))];
 const waterColors = [0x71c9ea, 0xe994b2];
 const glassSequence = [0,2,1];
 const gravity = 3.68;
@@ -27,7 +28,7 @@ function makeGame(ctx) {
 
   function reset() {
     benchSide=-benchSide;
-    vessels=glasses.map((g,i)=>({...g,x:benchSide*g.x+(benchSide<0&&i===1?.29:0),z:g.z+(benchSide<0&&i===1?.16:0)}));
+    vessels=glassLayouts[benchSide>0?0:1];
     nose = [benchSide*initialNose[0],initialNose[1],initialNose[2]]; targetNose = [...nose]; lifted = false; height = nose[1];
     yaw = cameraGoal = .27; grip = null; navigation = false; color = 0; cup = -1; holding = false; flow = 0;
     settling = 0; depths = [0, 0, 0]; layers = [0, 0, 0]; displayGlow = [0, 0, 0]; splash = null;
@@ -263,7 +264,7 @@ function makeGame(ctx) {
 
     if (splash && !reduced) makeWaterMarks(m, splash, color);
     if (finished()) return;
-    drawBrassSpout(m, mount(), source, waterColors[color], lifted, flow, t);
+    drawBrassSpout(m, mount(), source, waterColors[color], lifted, flow, t, benchSide);
 
     const mark = [target.x, target.y + .02, target.z];
     if(retry&&!holding&&!settling){
@@ -372,5 +373,5 @@ function makeGame(ctx) {
     });
   }
 
-  return {reset, setup: buildOrangery, draw, tick, camera, gesture};
+  return {reset, setup: buildOrangery, layout:()=>benchSide>0?0:1, draw, tick, camera, gesture};
 }

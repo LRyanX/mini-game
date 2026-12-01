@@ -358,7 +358,7 @@ function frame(time) {
   const lens = 2 * Math.atan(Math.tan(fov/2) * Math.max(1, .47/aspect));
   vp = multiply(perspective(lens,aspect,.12,100),look(eye,at));
   lights.sort((a,b)=>b.strength-a.strength);
-  renderer(eye,vp,{x:0,y:0,z:0},time,moving,at,lights);
+  renderer(eye,vp,{x:0,y:0,z:0},time,moving,at,lights,game.layout());
   for (const [id,b] of marks) {
     if (markSeen.has(id)) position(b,b.point);
     else { b.remove(); marks.delete(id); }
@@ -377,7 +377,12 @@ if (gl) {
     restart();
     const stage = new Mesh();
     game.setup(stage);
-    renderer = createRenderer(stage);
+    const layouts=glassLayouts.map(vessels=>{
+      const mesh=new Mesh();
+      vessels.forEach(vessel=>buildVesselStation(mesh,vessel));
+      return mesh;
+    });
+    renderer = createRenderer(stage,layouts);
     requestAnimationFrame(frame);
   } catch (error) {
     $("#failure").textContent = "This scene could not start. Reload to try again.";
