@@ -4,6 +4,8 @@ Each game packages edited mono samples locally. The browser places the contact a
 
 Soap Slice Studio and Paper Peel Gallery use the fabric recording as a soft contact layer. Porcelain Orbit uses the glass tap, Rain Observatory uses the water drops, and Sand Tide Garden uses the sanding recording. Each combines that texture with original synthesized audio for the objects and actions in its scene.
 
+Glaze Run uses six original synthesized clips. The screen projection of each landing, crumb and droplet controls the stereo position of its crack, spring or juice sound.
+
 - Water stream and drops — [Pouring water in a glass by DenysFontanarosa](https://freesound.org/people/DenysFontanarosa/sounds/579752/)
 - Glass touches — [Glass Tap by zembacraftworks](https://freesound.org/people/zembacraftworks/sounds/427389/)
 - Fabric, brushing and oil application — [Fabric petting – slow by conk0018](https://freesound.org/people/conk0018/sounds/713009/)

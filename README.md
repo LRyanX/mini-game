@@ -39,6 +39,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Porcelain Orbit](3d-asmr/porcelain-orbit/) | Set two levels of gates and time releases to send six marbles down the porcelain chutes |
 | [Rain Observatory](3d-asmr/rain-observatory/) | Move between listening seats and adjust shutters to blend roof, leaf and pool rain |
 | [Sand Tide Garden](3d-asmr/sand-tide-garden/) | Rake six curves around a stone island and wait for the tide to uncover outer paths |
+| [Glaze Run](3d-asmr/glaze-run/) | Run through three connected areas of a glaze factory. Tap to hop over gaps and swipe at forks to change the route, material and stereo landing sounds |
 
 ## Black Friday
 
