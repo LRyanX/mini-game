@@ -11,7 +11,7 @@ function makeGame(ctx){
   const end=26, branches=[3,8,14,18,22], long=[6,10,13,16,20,24], names=["Pantry ledge","Jam shelves","Window basket"];
   const tunes=["biscuit","knit","jam"], colors=[0xf2b16d,0x8cd7d3,0xf47799];
   const offsets=[0,.12,.24,.50,.54,.66,1.10,1.11,1.19,1.48,1.88,1.76,1.86,2.24,2.16,2.42,2.86,2.70,2.63,2.48,2.92,2.80,2.69,2.65,3.03,3.09,3.10];
-  let index,body,cam,flight,splash,done,purrTime,charge,grip,flash,listen,run=0,mirror;
+  let index,body,cam,flight,landed,done,purrTime,charge,grip,flash,listen,run=0,mirror;
   const stage=i=>Math.min(2,Math.floor(i/9));
   const track=(i,lane=0)=>{
     const x=mirror*(.81*Math.sin(i*.67)+.39*Math.sin(i*.38))+lane*.83;
@@ -22,7 +22,7 @@ function makeGame(ctx){
   const range=()=>stage(index)===0?[.32,1.14]:stage(index)===1?[.39,1.0]:[.49,.96];
   function reset(){
     index=0;mirror=run++%2?-1:1;body=track(0).p;cam=[...body];flight=null;
-    splash=[];done=false;purrTime=0;charge=0;grip=false;flash=0;listen=new Set();
+    landed=new Map();done=false;purrTime=0;charge=0;grip=false;flash=0;listen=new Set();
     ctx.pause(false);status();ctx.ui("Tap a pawprint to hop.",0);
   }
   function move(lane=0){
@@ -44,7 +44,7 @@ function makeGame(ctx){
   }
   function contact(item){
     const old=index;index=item.i;body=[...item.p];flight=null;status();
-    const {k}=item,p=body,clip=tunes[k];listen.add(k);splash.push({k,p,i:item.i,lane:item.lane,age:0});
+    const {k}=item,p=body,clip=tunes[k];listen.add(k);landed.set(item.i,{k,p,lane:item.lane,age:0});
     ctx.foley(clip,{pan:ctx.pan(add(p,[-.14,.04,.10])),amount:.88,rate:.93+(index%4)*.039});
     const right=ctx.pan(add(p,[.16,.05,-.12]));
     if(k===2){
@@ -61,7 +61,7 @@ function makeGame(ctx){
   }
   function tick(dt){
     flash=Math.max(0,flash-dt);
-    splash.forEach(item=>item.age+=dt);splash=splash.filter(item=>item.age<1.13);
+    for(const item of landed.values())item.age=Math.min(1.3,item.age+dt);
     if(grip)charge+=dt;
     if(done)purrTime+=dt;
     if(flight){
@@ -110,6 +110,25 @@ function makeGame(ctx){
     for(const d of [-2.26,0,2.26])m.box(x+d,y+1.91,z-2.01,.10,3.25,.069,0xf9c39a,0,4);
     for(const h of [.30,1.89,3.48])m.box(x,y+h,z-2.01,4.51,.083,.065,0xf9c39a,0,4);
   }
+  function biscuit(m,x,y,z,hit){
+    m.box(x,y-.161,z,1.53,.22,1.36,0x9f5f3e,0,9);
+    const seam=hit?Math.min(1,.29+hit.age/.13):0;
+    const cross=[[0,0],[-.18,-.32],[-.11,-.68],[.34,-.15],[.78,-.17],
+      [.21,.35],[.18,.69],[-.38,.20],[-.78,.31]];
+    const pieces=[[0,1,2,[-.78,-.69],8,7],[0,3,4,[.78,-.69],2,1],
+      [0,5,6,[.78,.69],4,3],[0,7,8,[-.78,.69],6,5]];
+    for(const [i,piece] of pieces.entries()){
+      const sx=(i===0||i===3?-1:1)*seam*.071,sz=(i<2?-1:1)*seam*.091;
+      const top=piece.map(key=>{const p=Array.isArray(key)?key:cross[key];return [x+p[0]+sx,y+.025-seam*(.01+(i%3)*.013),z+p[1]+sz]});
+      const center=top.reduce((out,p)=>add(out,scale(p,1/top.length)),[0,0,0]);
+      for(let j=0;j<top.length;j++){
+        const a=top[j],b=top[(j+1)%top.length];
+        m.tri(center,a,b,i%2?0xefb573:0xf3be7d,9);
+        m.quad(a,add(a,[0,-.071,0]),add(b,[0,-.071,0]),b,0xb77950,8);
+      }
+      m.oval(center[0],center[1]+.007,center[2],.052,.014,.038,0x8f5247,0,9,9);
+    }
+  }
   function pad(m,item,hit){
     const {i,k,p:[x,y,z]}=item,s=hit?.age<.34?Math.sin(hit.age*Math.PI/.34)*.12:0;
     if(i===end){
@@ -119,18 +138,21 @@ function makeGame(ctx){
       return;
     }
     if(k===0){
-      m.box(x,y-.14,z,1.52,.265,1.34,0xa96b5d,.12,9);
-      m.box(x,y+.016,z,1.58,.076,1.40,colors[k],.12,9);
-      for(let j=0;j<6;j++){
-        const a=j*2.4;m.sphere([x+.58*Math.cos(a),y+.061,z+.52*Math.sin(a)],[.047,.018,.045],0xc18f74,8,9,6);
-      }
+      biscuit(m,x,y,z,hit);
     }else{
       m.oval(x,y-.12,z,.76,.19,.72,k===1?0x7d94aa:0xb4546e,0,9,23);
       m.oval(x,y-.008-s*.44,z,.71+s,.113-s*.26,.68+s,colors[k],0,9,22);
       if(k===1)for(let j=0;j<6;j++){
         m.tube([x-.46,y+.061,z+(j-2.5)*.143],[x+.46,y+.061,z+(j-2.5)*.143],.018,.016,0xe6c9d5,7,8);
       }
-      if(k===2)m.oval(x,y+.097,z,.30+s,.033,.325+s,0xe47591,0,9,16);
+      if(k===2){
+        const opened=hit?Math.min(1,.2+hit.age/.18):0;
+        m.oval(x,y+.097-s*.35,z,.30+opened*.19,.033-s*.14,.325+opened*.15,0xd34771,0,9,20);
+        for(let j=0;j<4;j++){
+          const a=j*TAU/4+.29;
+          m.oval(x+Math.cos(a)*(.15+opened*.25),y+.122-s*.31,z+Math.sin(a)*(.17+opened*.26),.062,.018,.038,0xf3a6a9,a,9,10);
+        }
+      }
     }
     helpSupport(m,x,y,z,i);
   }
@@ -143,7 +165,8 @@ function makeGame(ctx){
   }
   function cat(m,t){
     const [x,y,z]=body,back=done?.29:.34,jump=flight?Math.sin(Math.PI*clamp(flight.age/flight.span,0,1)):0;
-    const squish=splash.at(-1)?.age<.25?Math.sin(splash.at(-1).age*Math.PI/.25)*.055:0;
+    const landing=landed.get(index);
+    const squish=landing?.age<.25?Math.sin(landing.age*Math.PI/.25)*.055:0;
     const fur=0xec984d,cream=0xffdbb3,ear=0xc47180;
     m.oval(x,y+back-squish,z+.07,.240,.217-squish,.351,fur,.05,9,21);
     for(let j=0;j<3;j++){
@@ -179,18 +202,20 @@ function makeGame(ctx){
       const lanes=branches.includes(i)?[-1,1]:[0];
       for(const lane of lanes){
         const q=track(i,lane);
-        pad(m,q,splash.find(f=>f.i===i&&f.lane===lane));
+        const landing=landed.get(i);
+        pad(m,q,landing?.lane===lane?landing:null);
         if(i>index&&i<index+4)paw(m,add(q.p,[0,.146,0]),0xffd7a9,.72);
       }
     }
     cat(m,t);
-    for(const {k,p,age} of splash){
-      const u=Math.min(1,age/.76);
+    for(const {k,p,age} of landed.values()){
+      if(age>.86)continue;
+      const u=Math.min(1,age/.86);
       if(k===1)ring(m,add(p,[0,.10,0]),.18+.42*u,0xf3dbc1,"xz",.015,9,25);
       for(let j=0;j<10;j++){
-        const a=j*2.4,r=.17+u*(.39+j%4*.14),v=add(p,[r*Math.cos(a),.1+.52*Math.sin(u*Math.PI),r*Math.sin(a)]);
-        if(k===0)m.gem(...v,.047,.053,.043,0xd39b76,4,a,9);
-        if(k===2)m.sphere(v,[.047,.056,.049],0xe1577f,9,10,7);
+        const a=j*2.4,r=.17+u*(.39+j%4*.14),v=add(p,[r*Math.cos(a),.10+(k===2?.55:.30)*Math.sin(u*Math.PI)-u*u*.41,r*Math.sin(a)]);
+        if(k===0)m.gem(...v,.035+j%3*.016,.042,.041,0xe2a265,4,a+u*4,9);
+        if(k===2)m.sphere(v,[.047,.056+.031*Math.sin(u*Math.PI),.049],0xe1577f,9,10,7);
       }
     }
     if(done){

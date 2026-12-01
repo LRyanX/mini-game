@@ -181,7 +181,7 @@ function makeGame(ctx) {
     } else {
       ctx.foley("step",{pan,amount:.70,rate:.93});
     }
-    if(kind!=="stone")history.push({i:tile.i,kind});
+    if(kind!=="stone")history.push({i:tile.i,side:tile.side,kind});
   }
   function land() {
     const destination = leg.to;
@@ -258,14 +258,9 @@ function makeGame(ctx) {
     }
   }
   function baseTile(m,tile) {
-    const [x,y,z]=tile.p,k=tile.kind,shade=palette[k];
+    const [x,y,z]=tile.p,k=tile.kind;
     if (k==="crisp") {
       pastryShape(m,[x,y-.07,z],1.86,.33,2.12,0xbb8055,0x9f5e47,8);
-      pastryShape(m,tile.p,1.94,.15,2.23,shade,0xb97149,9);
-      for(let col=-1;col<=1;col++)for(let row=-1;row<=1;row++){
-        const q=[x+col*.52,y+.018,z+row*.60];
-        pastryShape(m,q,.48,.086,.56,(row+col)%2?0xeeb36f:0xf1bd74,0xc8864e,9);
-      }
       return;
     }
     if(k==="soft") {
@@ -274,17 +269,29 @@ function makeGame(ctx) {
     }
     if(k==="juice") {
       pastryShape(m,[x,y-.082,z],1.92,.36,2.26,0xb75874,0x975270,9);
-      pastryShape(m,tile.p,1.98,.14,2.29,shade,0xb35373,9);
-      m.oval(x,y+.017,z,.72,.036,.90,0xe97488,0,9,19);
-      for(let j=0;j<8;j++){
-        const a=j*TAU/8+.12,px=x+.71*Math.cos(a),pz=z+.94*Math.sin(a);
-        m.oval(px,y+.035,pz,.046,.022,.082,0xffceaa,a*.52,4,9);
-      }
       return;
     }
     pastryShape(m,tile.p,2.30,.43,2.57,0x8fcabb,0x427e80,9);
     for(const d of [-1,1])m.box(x+d*.85,y-.013,z,.027,.03,2.12,0xd5d3a2,0,4);
     for(let j=0;j<4;j++)m.box(x,y+.013,z-.70+j*.44,.67,.016,.023,0xf5e0ad,0,4);
+  }
+  function glazeTop(m,tile,hit,landed){
+    const [x,y,z]=tile.p,amount=landed?Math.min(1,.24+(hit?.age??.4)/.18):0;
+    if(tile.kind==="crisp"){
+      for(let col=-1;col<=1;col++)for(let row=-1;row<=1;row++){
+        const outer=Math.abs(row)+Math.abs(col);
+        const q=[x+col*(.592+amount*.069),y+.034-amount*(.080-outer*.02),z+row*(.684+amount*.09)];
+        pastryShape(m,q,.575,.083,.66,(row+col)%2?0xeeb36f:0xf1bd74,0xc8864e,9);
+      }
+    }else{
+      const open=.19+amount*.48,wet=.033-amount*.011;
+      m.oval(x,y+.015-amount*.047,z,.87+amount*.11,.085-amount*.038,1.01+amount*.073,palette.juice,0,9,21);
+      m.oval(x,y+.049-amount*.044,z,open,wet,.32+amount*.49,0xe9517e,0,9,21);
+      for(let j=0;j<8;j++){
+        const a=j*TAU/8+.12,px=x+(.71+amount*.142)*Math.cos(a),pz=z+(.92+amount*.081)*Math.sin(a);
+        m.oval(px,y+.059-amount*.044,pz,.040,.017,.069,0xffceaa,a*.52,4,9);
+      }
+    }
   }
   function softTop(m,tile,squash) {
     const [x,y,z]=tile.p;
@@ -407,24 +414,13 @@ function makeGame(ctx) {
     const {tile,age,fragments,point}=event,k=tile.kind;
     if(k==="stone"||age>1.02)return;
     const u=Math.min(1,age/.65),light=k==="crisp"?0xffd591:k==="juice"?0xff8ba3:0xffc4ed;
-    if(k==="crisp"){
-      for(let a=0;a<7;a++){
-        const theta=a*TAU/7;
-        for(let j=0;j<2;j++){
-          const f=j*.29,d=.09+u*.36;
-          const v=add(point,[Math.cos(theta+f)*(d-.071),-.011,Math.sin(theta+f)*(d-.071)]);
-          const w=add(point,[Math.cos(theta+f+.22)*(d+.11),-.012,Math.sin(theta+f+.22)*(d+.11)]);
-          m.tube(v,w,.013,.010,0xa2564e,5,8);
-        }
-      }
-    }
     if(k==="juice"){
       m.oval(point[0],point[1]-.010,point[2],.18+u*.46,.018,.22+u*.51,0xe34974,age,9,18);
       ring(m,add(point,[0,.057,0]),.18+u*.54,0xfe9ca5,"xz",.017,9,20);
     }
     if(k==="soft"&&u<.75)ring(m,add(point,[0,.052,0]),.20+u*.65,0xffe0eb,"xz",.014,9,25);
     for(const drop of fragments){
-      const z=drop.z*(.22+u*1.17),x=drop.x*(.22+u*1.17),y=.031+drop.h*Math.sin(Math.PI*u);
+      const z=drop.z*(.22+u*1.17),x=drop.x*(.22+u*1.17),y=.031+drop.h*Math.sin(Math.PI*u)-u*u*.39;
       const p=add(point,[x,y,z]),s=drop.scale*(1-u*.70);
       if(k==="crisp")m.gem(...p,s,s*1.33,s*.74,light,4,age*10+drop.x,9);
       else m.sphere(p,[s,s*(k==="juice"?1.34:.67),s*.92],light,k==="juice"?9:4,9,6);
@@ -450,10 +446,12 @@ function makeGame(ctx) {
   }
   function draw(m,t) {
     for(const tile of shownTiles){
-      if(tile.kind!=="soft"||Math.abs(tile.p[2]-body[2])>17)continue;
+      if(tile.kind==="stone"||Math.abs(tile.p[2]-body[2])>20)continue;
       const hit=effects.find(e=>e.tile.i===tile.i&&e.tile.side===tile.side);
-      const squash=hit?Math.max(0,Math.sin(Math.min(1,hit.age/.36)*Math.PI*1.6))*(1-hit.age*.52):0;
-      softTop(m,tile,squash);
+      if(tile.kind==="soft"){
+        const squash=hit?Math.max(0,Math.sin(Math.min(1,hit.age/.36)*Math.PI*1.6))*(1-hit.age*.52):0;
+        softTop(m,tile,squash);
+      }else glazeTop(m,tile,hit,history.some(e=>e.i===tile.i&&e.side===tile.side));
     }
     robot(m,t);
     effects.forEach(e=>feedback(m,e));

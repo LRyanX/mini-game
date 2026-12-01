@@ -30,7 +30,6 @@ function makeGame(ctx){
     const to=climb(index+1,high);
     journey={from:[...body],to,t:0,length:high?1.01:.78};
     if(high)counts.add(index+1);
-    ctx.foley("cream",{pan:ctx.pan(body),amount:.27,rate:.82});
   }
   const range=()=>stage(index)===0?[.31,1.16]:stage(index)===1?[.42,.99]:[.49,.92];
   function gripLedge(duration,phase){
@@ -41,7 +40,6 @@ function makeGame(ctx){
     const [low,high]=range();
     if(duration>=low&&duration<=high){jump(true);return;}
     flash=.96;
-    ctx.foley("flake",{pan:ctx.pan(targetHigh().p),amount:.33,rate:.62});
     ctx.hint(duration<low?"Hold until the outer ring glows.":"Release before the ring dims.");
   }
   function keys(key){if(key===" "||key==="ArrowUp")jump(false);}
@@ -49,8 +47,8 @@ function makeGame(ctx){
     index++;journey=null;body=[...tile.p];sync();
     const pan=ctx.pan(tile.p),h=tile.high;
     flakes.push({tile,age:0});
-    ctx.foley(h?"flake":"snap",{pan,amount:.91,rate:.83+(index%5)*.081});
-    ctx.foley(h?"snap":"cream",{pan:ctx.pan(add(tile.p,[h?.37:-.28,0,.15])),amount:.48,rate:h?1.22:.93,delay:.085});
+    ctx.foley("snap",{pan,amount:h?.98:.87,rate:.91+(index%5)*.040});
+    ctx.foley("flake",{pan:ctx.pan(add(tile.p,[h?.37:-.28,0,.15])),amount:h?.57:.38,rate:h?1.12:.98,delay:.077});
     ctx.ui("Look to the next lit ledge.",index/end);
     if(index===end){
       mode="won";
@@ -80,17 +78,21 @@ function makeGame(ctx){
     const target=climb(Math.min(end,index+1),index+1<end).p;
     return {eye:[side*r*Math.sin(a),view[1]+3.52,r*Math.cos(a)],at:[lerp(view[0],target[0],.32)*.72,view[1]+1.45,lerp(view[2],target[2],.32)*.72],fov:.83};
   }
-  function plate(m,tile){
+  function plate(m,tile,broken,age){
     const [x,y,z]=tile.p,mat=tints[tile.i%3],w=tile.high?1.31:1.19,d=tile.high?.78:.96;
-    m.box(x,y-.099,z,w,.075,d,0x3d2729,side*tile.a,9);
-    m.box(x,y-.049,z,w-.024,.024,d-.017,tile.high?0x98dfc5:0xd49070,side*tile.a,9);
-    m.box(x,y-.012,z,w+.055,.062,d+.045,mat,side*tile.a,9);
     const a=side*tile.a;
-    for(let k=0;k<4;k++){
-      const u=(k-1.5)*.251;
-      for(const v of [-d*.232,d*.232])
-        m.box(x+u*Math.cos(a)+v*Math.sin(a),y+.026,z-u*Math.sin(a)+v*Math.cos(a),
-          .229,.025,d*.424,tile.high?0x6d4a39:mat,a,9);
+    const fraction=broken?Math.min(1,.25+age/.17):0;
+    for(const s of [-1,1]){
+      const u=s*(w*.25+fraction*.101);
+      const q=[x+u*Math.cos(a),y-.028-fraction*(s>0?.074:.019),z-u*Math.sin(a)];
+      m.box(q[0],q[1]-.063,q[2],w*.50,.075,d,0x3d2729,a,9);
+      m.box(q[0],q[1]-.019,q[2],w*.50-.009,.027,d-.018,tile.high?0x98dfc5:0xd49070,a,9);
+      m.box(q[0],q[1]+.012,q[2],w*.50,.054,d+.045,mat,a,9);
+      for(const k of [-1,1])for(const v of [-d*.234,d*.234]){
+        const local=k*w*.105;
+        m.box(q[0]+local*Math.cos(a)+v*Math.sin(a),q[1]+.050,q[2]-local*Math.sin(a)+v*Math.cos(a),
+          w*.185,.023,d*.427,tile.high?0x6d4a39:mat,a,9);
+      }
     }
   }
   function setup(m){
@@ -109,8 +111,9 @@ function makeGame(ctx){
   }
   function draw(m,t){
     for(let i=Math.max(0,index-4);i<=Math.min(end,index+7);i++){
-      plate(m,climb(i));
-      if(i>0&&i<end)plate(m,climb(i,true));
+      const hit=i>0&&i<=index,outer=counts.has(i),age=flakes.find(f=>f.tile.i===i)?.age??1;
+      plate(m,climb(i),hit&&!outer,age);
+      if(i>0&&i<end)plate(m,climb(i,true),hit&&outer,age);
     }
     const [x,y,z]=body;
     m.oval(x,y+.225,z,.233,.231,.226,0xeed6ac,0,9,20);
@@ -123,9 +126,8 @@ function makeGame(ctx){
       const f=Math.min(1,age/.83);
       for(let j=0;j<13;j++){
         const a=j*2.4,r=.15+f*(.42+j%4*.17);
-        const p=add(tile.p,[Math.cos(a)*r,.10+.54*Math.sin(f*Math.PI)-(f>.62?(f-.62)*1.75:0),Math.sin(a)*r]);
-        m.gem(...p,.085*(1-f*.65),.039,.068,0xe0a370,4,age*13+j,9);
-        if(j%3===0)m.tube(tile.p,add(p,[0,-.09,0]),.012,.010,0x583446,5,8);
+        const p=add(tile.p,[Math.cos(a)*r,.07+.44*Math.sin(f*Math.PI)-f*f*.92,Math.sin(a)*r]);
+        m.gem(...p,.091*(1-f*.46),.049,.074,j%4?0x75472f:0xd9aa7b,4,age*13+j,9);
       }
     }
     if(mode==="won"){

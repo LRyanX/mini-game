@@ -140,14 +140,20 @@ function makeGame(ctx){
   function showStep(m,s){
     const [x,y,z]=s.p,r=s.wide?1.39:1.58,mat=s.material;
     const tint=paint[(s.i+(s.wide?2:0))%4],ribbon=[0xffd48a,0xf4c474,0xf5dcac][mat];
+    const contact=marks.find(mark=>mark.p===s.p);
+    const impact=contact?Math.max(0,1-contact.age*4):0;
     boxGift(m,s.p,r,tint,ribbon,s.twist);
     if(mat===0){
-      m.oval(x,y+.046,z,.63,.078,.39,0xf9e7e5,s.twist,8,18);
+      m.oval(x,y+.046-impact*.036,z,.63+impact*.08,.078-impact*.034,.39+impact*.045,0xf9e7e5,s.twist,8,18);
       for(let k=0;k<7;k++)m.sphere([x+.54*Math.sin(k*TAU/7),y+.07,z+.35*Math.cos(k*TAU/7)],
         [.045,.026,.037],0xffede8,8,8,5);
     }else if(mat===1){
       for(const dx of [-.52,.52])for(const dz of [-.32,.29])
         star(m,[x+dx,y+.076,z+dz],.113,ribbon,"xz",9);
+      if(contact)for(const d of [-1,1]){
+        const q=[x+d*.42,y+.074,z+d*.22];
+        m.tri(q,add(q,[d*.22,0,-d*.15]),add(q,[-d*.13,.054+impact*.042,-d*.12]),0xf6b697,9);
+      }
     }else{
       for(const dz of [-.43,.43])m.box(x,y+.077,z+dz,1.33,.058,.10,0xb2724f,s.twist,9);
     }
@@ -189,9 +195,10 @@ function makeGame(ctx){
     for(const f of marks){
       const s=f.age/.76;
       if(s<1)ring(m,add(f.p,[0,.092,0]),.22+s*.44,[0xc5e5f0,0xffd087,0x9bf1ce][f.material],"xz",.013,9,24);
-      for(let j=0;j<7;j++){
+      for(let j=0;j<(f.material===0?10:f.material===1?4:0);j++){
         const a=j*2.4,p=add(f.p,[s*.59*Math.sin(a),.08+.33*Math.sin(s*Math.PI),s*.53*Math.cos(a)]);
-        m.gem(...p,.046,.053,.041,[0xe6f2f3,0xffc984,0xb9e6ce][f.material],4,s,9);
+        if(f.material===0)m.sphere(p,[.035,.027,.032],0xf6edec,8,7,5);
+        else m.gem(...p,.045,.019,.052,0xffc984,4,s*3+a,9);
       }
     }
     if(done){

@@ -49,14 +49,11 @@ function makeGame(ctx) {
     }
   }
   function tone(i,matched){
-    const p=position(i,matched?lane(i):drift),material=i%3;
-    const strength=matched?.81:.44;
-    glows.push({p,material,age:0,matched});
-    ctx.foley(clips[material],{pan:ctx.pan(p),amount:strength,rate:.78+(i%5)*.092});
-    if(matched){
-      heard.add(material);passes++;
-
-    }
+    if(!matched)return;
+    const p=position(i,lane(i)),material=i%3;
+    glows.push({i,p,material,age:0});
+    ctx.foley(clips[material],{pan:ctx.pan(position(i,drift)),amount:.81,rate:.78+(i%5)*.092});
+    heard.add(material);passes++;
   }
   function tick(dt){
     glows.forEach(g=>g.age+=dt);
@@ -138,9 +135,17 @@ function makeGame(ctx) {
   function draw(m,t){
     const [x,y,z]=point;
     for(let i=Math.max(1,Math.floor(travel)-4);i<=Math.min(end,Math.floor(travel)+9);i++){
-      const [a,b,c]=position(i,lane(i)),tint=colors[i%3];
-      m.oval(a,b+.014,c,.30,.046,.45,tint,0,9,18);
-      ring(m,[a,b+.049,c],.21,i===next?0xffe1ac:0xafd5cb,"xz",.016,i===next?1:4,19);
+      const [a,b,c]=position(i,lane(i)),mat=i%3,tint=colors[mat],hit=glows.find(g=>g.i===i);
+      const u=hit?clamp(hit.age/.53,0,1):1;
+      const press=mat===1?Math.sin(u*Math.PI)*.044:0;
+      m.oval(a,b+.017-press*.17,c,.31+press*.85,.056-press,.46+press,tint,0,9,20);
+      if(mat===0)ring(m,[a,b+.059,c],.21,i===next?0xffe1ac:0xafd5cb,"xz",.016,i===next?1:4,19);
+      if(mat===2){
+        for(let j=-2;j<=2;j++){
+          const x=a+j*.091,y=b+.068+Math.sin(u*8)*.010*(1-u);
+          m.tube([x,y,c-.27],[x+j*.014,y-.004,c+.29],.015,.012,0xffddc2,7,9);
+        }
+      }
     }
     m.oval(x,y+.16,z,.276,.178,.476,0xc0efde,drift*.16,9,20);
     m.oval(x,y+.294,z-.052,.169,.141,.238,0x71b4c7,0,9,18);
@@ -153,13 +158,9 @@ function makeGame(ctx) {
       const f=(t*.96+k*.158)%1;
       m.sphere([x+(k%2-.5)*(.37+f*.27),y+.045,z+.38+f*.90],[.039*(1-f*.55),.013,.045],0xa5e6dc,1,8,5);
     }
-    for(const {p,material,age,matched} of glows){
+    for(const {p,material,age} of glows){
       const v=age/.86;
-      if(v<1)ring(m,add(p,[0,.057+v*.04,0]),.21+(matched?.68:.38)*v,colors[material],"xz",.021*(1-v)+.006,1,27);
-      for(let q=0;q<6;q++){
-        const angle=q*TAU/6;
-        m.sphere(add(p,[.50*v*Math.cos(angle),.06+.34*Math.sin(Math.min(1,v)*Math.PI),.50*v*Math.sin(angle)]),[.035,.030,.034],colors[material],9,8,6);
-      }
+      if(v<1)ring(m,add(p,[0,.063,0]),.21+.68*v,colors[material],"xz",.021*(1-v)+.006,1,27);
     }
     if(mode==="ready"){ctx.control("start","Start glide",start);gestureCue(m,position(0),position(1,lane(1)),t,0xe0f7d7);}
     if(mode==="paused")ctx.control("continue","Continue glide",start);
