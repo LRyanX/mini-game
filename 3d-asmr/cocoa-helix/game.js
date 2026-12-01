@@ -109,9 +109,9 @@ function makeGame(ctx){
   }
   function setup(m){
     tower(m);
-    m.box(0,-1.19,0,24,.42,25,0x885b70,0,8);
+    m.box(0,-1.19,0,29,.42,29,0x885b70,0,8);
     for(let i=0;i<8;i++){
-      const a=i*TAU/8,x=Math.sin(a)*5.22,z=Math.cos(a)*5.22;
+      const a=i*TAU/8,x=Math.sin(a)*13.5,z=Math.cos(a)*13.5;
       m.tube([x,-1,z],[x,17.0,z],.085,.084,0x9c6f81,12,9);
       for(let j=0;j<5;j++)m.sphere([x+.11,j*3.1+.83,z+.09],[.061,.081,.064],0xe0a78a,1,9,6);
     }
