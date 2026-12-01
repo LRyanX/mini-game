@@ -15,7 +15,7 @@ function makeGame(ctx){
   ];
   const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
   const platforms=[[-1.00,.67,2.27],[1.03,.94,2.25],[-1.15,.89,1.68],[1.02,.55,2.95]];
-  const ribbonPaths=[[[-1.08,1.67,.16],[1.08,1.67,.16]],[[.04,1.71,-1.03],[.04,1.71,1.10]]];
+  let ribbonPaths;
   const shelf=()=>platforms[cargo.length%platforms.length];
   let cargo, queue, turned, packFlash, dragFrom, preview, viewBlend, carried, settled;
   let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime, seam, threaded, threading;
@@ -28,6 +28,9 @@ function makeGame(ctx){
     first=Math.floor(Math.random()*4);
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
+    const offset=side===2?-.39:.39;
+    const eyelet=[offset,1.73,.25];
+    ribbonPaths=[[[-1.08,1.70,.16],[1.08,1.70,.16]],[[.04,1.73,-1.03],eyelet],[eyelet,[.04,1.73,1.10]]];
     tension=0;holding=false;releaseAt=.69+Math.random()*.26;foldTime=0;finishTime=0;
     seam=0;threaded=0;threading=false;
     ctx.stage(1,3,"Pack the crate");
@@ -120,7 +123,7 @@ function makeGame(ctx){
       if(step!==4||seam===ribbonPaths.length||ribbon)return;
       const [start,end]=ribbonPaths[seam].map(project),x=end[0]-start[0],y=end[1]-start[1];
       const f=clamp(((s[0]-start[0])*x+(s[1]-start[1])*y)/(x*x+y*y),0,1);
-      const close=Math.hypot(s[0]-start[0]-x*f,s[1]-start[1]-y*f)<34;
+      const close=Math.hypot(s[0]-start[0]-x*f,s[1]-start[1]-y*f)<(seam===0?31:22);
       if(phase==="down")threading=close&&f<.25;
       if(phase==="end")threading=false;
       if(phase!=="move"||!threading)return;
@@ -128,7 +131,7 @@ function makeGame(ctx){
       threaded=Math.max(threaded,f);
       if(threaded>.87){
         seam++;threaded=0;threading=false;ctx.cue(422+seam*105,.26,"paper",.60);
-        ctx.ui(seam===2?"Hold the ribbon. Release at the gold mark.":"Draw the ribbon along the crossing seam.",progress());
+        ctx.ui(seam===ribbonPaths.length?"Hold the ribbon. Release at the gold mark.":"Follow the ribbon through the brass eyelet.",progress());
       }
       return;
     }
@@ -159,7 +162,7 @@ function makeGame(ctx){
     const p=add(eye,scale(ray,(height-eye[1])/ray[1]));
     return [clamp(p[0],-2.2,2.2),height,clamp(p[2],-1.5,3.9)];
   }
-  const progress=()=>.45+.32*step/4+.09*seam;
+  const progress=()=>.45+.32*step/4+.18*seam/ribbonPaths.length;
   function fit(x,z){
     const gift=queue[cargo.length];
     if(!gift)return;
@@ -221,6 +224,7 @@ function makeGame(ctx){
     const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
     const pad=shelf(), spare=add(pad,[0,.035*Math.sin(t*5),0]);
     toy(m,g,carried||spare,w,d,turned);
+    if(cargo.length===0&&!carried)gestureCue(m,add(pad,[0,.26,0]),add(point(1,2),[0,.17,0]),t);
     ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active",caption:"↻ "+g.label});
     if(cargo.length)ctx.control("unpack","Lift last toy",()=>{
       cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/8);
@@ -239,14 +243,14 @@ function makeGame(ctx){
   }
   function fold(i){
     if(i!==plan[step]){
-      flash=.38;ctx.ui(step<2?"Start with the lit long flap.":"Tuck the gold-lined end first.",progress());
+      flash=.38;ctx.ui("Fold from the fewest brass stamps to the most.",progress());
       ctx.cue(170,.28,"paper",.65);return;
     }
     folded[i]=.012;foldTime=.42;
     step++;
     if(step===4)ctx.stage(3,3,"Cross and tie the ribbon");
     ctx.cue(260+step*48,.31,"paper",.78);
-    ctx.ui(step===4?"Draw the ribbon from the gold bead.":step===1?"Fold the other long flap.":"Tuck the gold-lined end first.",progress());
+    ctx.ui(step===4?"Draw the ribbon from the gold bead.":"Fold the flaps in stamp order.",progress());
   }
   function giftBody(m){
     const points=[];
@@ -291,13 +295,18 @@ function makeGame(ctx){
       const map=q=>axis==="x"?[q[2],q[1]+.02,q[0]]:q;
       m.quad(...[a1,b1,b2,a2].map(map),color,9);
       m.quad(...[a2,b2,b1,a1].map(q=>map(add(q,[0,.015,0]))),color,9);
-      m.tube(map(b1),map(b2),.016,.016,i===plan[step]?0xffd185:0x752f37,6,i===plan[step]?1:4);
+      const rank=plan.indexOf(i)+1;
+      m.tube(map(b1),map(b2),.016,.016,step===0&&rank===1?0xffd185:0x9e594b,6,step===0&&rank===1?1:4);
       for(let j=1;j<=5;j++)for(let k=1;k<=2;k++){
         const point=lerpPoint(lerpPoint(a1,a2,j/6),lerpPoint(b1,b2,j/6),k/3);
         point[1]+=.019;
         star(m,map(point),.065,0xf5c494,"xz",4);
       }
-      if(!f&&step<4)ctx.mark("fold"+i,name,p,()=>fold(i),{kind:i===plan[step]&&!flash?"active":"label",disabled:foldTime>0});
+      if(!f&&step<4){
+        const stamp=add(p,[0,.09,0]);
+        for(let j=0;j<rank;j++)m.sphere(add(stamp,[(j-(rank-1)/2)*.13,0,0]),[.040,.025,.040],0xffd276,1,10,7);
+        ctx.mark("fold"+i,name+" · "+rank+" stamps",p,()=>fold(i),{kind:step===0&&rank===1&&!flash?"active":"label",caption:"•".repeat(rank),disabled:foldTime>0});
+      }
     });
     function release(){
       holding=false;
@@ -312,6 +321,8 @@ function makeGame(ctx){
       if(i>seam)return;
       if(i<seam){m.tube(a,b,.041,.039,0xe6a938,12,9);return;}
       const tip=lerpPoint(a,b,threaded);
+      if(i>0)ring(m,ribbonPaths[1][1],.103,0xe5ab50,"xz",.018,4,24);
+      if(!threading)gestureCue(m,a,b,t,0xe8c15e);
       m.tube(a,b,.014,.014,0x956132,8,4);
       for(let k=1;k<8;k++)m.sphere(lerpPoint(a,b,k/8),[.023,.018,.023],0xe3b456,1,9,6);
       if(threaded>0)m.tube(a,tip,.033,.030,0xf3b938,11,9);
@@ -319,7 +330,7 @@ function makeGame(ctx){
       ctx.mark("seam-start","Ribbon start",a,()=>{},{kind:"trace"});
       ctx.mark("seam-end","Ribbon end",b,()=>{},{kind:"trace"});
     });
-    if(step===4&&seam===2&&!ribbon){
+    if(step===4&&seam===ribbonPaths.length&&!ribbon){
       ctx.mark("seal","Hold ribbon",[0,1.85,0],()=>{},{
         hold(duration,phase){
           if(phase==="start"){holding=true;tension=0;ctx.cue(178,.22,"paper",.52);}

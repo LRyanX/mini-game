@@ -172,9 +172,10 @@ function makeGame(ctx){
     }else if(contact>=0&&distance>1){
       const site=patches[contact],q=project(surface(site.a,site.e,.025));
       if(Math.hypot(q[0]-p[0],q[1]-p[1])<83){
-        if(site.type===1&&toolFor(site)===2&&state===2){
+        if((site.type===1||site.e<0)&&toolFor(site)===2&&state===2){
           const [endA,endB]=grainEnds(site).map(project),a=endB[0]-endA[0],b=endB[1]-endA[1];
-          if(Math.abs(dx*a+dy*b)/(distance*Math.hypot(a,b))<.60){markFailure(contact,"Buff along the lit mineral vein.");return;}
+          const direction=(dx*a+dy*b)/(distance*Math.hypot(a,b));
+          if((site.e<0?direction:Math.abs(direction))<.58){markFailure(contact,"Buff along the lit mineral vein.");return;}
         }
         rub(contact,Math.min(.21,distance*.013));
       }
@@ -230,11 +231,12 @@ function makeGame(ctx){
         ctx.mark("site"+i,toolLabels[toolFor(patch)]+" seam "+(i+1),p,()=>rub(i,.19),{kind:"trace"});
         const expected=toolFor(patch);
         if(expected===state) m.gem(...surface(a-.15,e+.075,.036),.027,.041+.011*Math.sin(t*5+i),.026,(colors[expected]??0xa6e2ef),5,t*.43,1);
-        if(expected===2&&patch.type===1&&state===2){
+        if(expected===2&&(patch.type===1||patch.e<0)&&state===2){
           const [left,right]=grainEnds(patch);
           for(const u of [0,.23,.46,.69,.92])m.sphere(lerpPoint(left,right,u),[.023,.024,.022],0xbbdfa0,1,10,6);
           ctx.mark("stroke-left"+i,"Grain start "+(i+1),left,()=>{},{kind:"trace"});
           ctx.mark("stroke-right"+i,"Grain end "+(i+1),right,()=>{},{kind:"trace"});
+          if(patch.e<0)gestureCue(m,left,right,t,0xc1f4b0);
         }
       }
     });
@@ -317,6 +319,10 @@ function makeGame(ctx){
   }
   function draw(m,t){
     body(m);crust(m,t);tools(m);contactTool(m);
+    if(ratio()===0&&state===0){
+      const moss=patches.find(p=>p.type===0&&exposed(p));
+      if(moss){const [a,b]=grainEnds(moss);gestureCue(m,a,b,t,0xdcf2a3);}
+    }
     const fall=[-2.61,.21,-3.71];
     for(let i=0;i<10;i++){
       const stage=(t*.9+i*.13)%1, r=.011+stage*.009;

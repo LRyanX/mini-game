@@ -94,7 +94,7 @@ function makeGame(ctx) {
   const lookToward = angle => { desiredYaw = angle + TAU * Math.round((yaw - angle) / TAU); };
 
   function reset() {
-    storm = attempt++ % 2 === 1;
+    storm = attempt++ % 3 !== 2;
     path = ["reel"]; segments = []; preview = null; slack = false; yaw = desiredYaw = view.reel;
     spent = 0; pulse = 0; errorTime = 0; resultTime = 0; slingFrom = null; sway = 0; result = false;
     stage(); ctx.ui("Tap the porch lantern.", 0);
@@ -230,6 +230,7 @@ function makeGame(ctx) {
     }
     for (const line of segments) drawCable(m, line, false, t);
     if (preview) drawCable(m, preview, true, t);
+    if(path.length===1&&!preview)gestureCue(m,chaletAnchors.reel.point,chaletAnchors.porch.point,t,0xffc26d);
     if(storm){
       m.tube([3.90,2.33,2.18],[3.21,2.68,.16],.10,.047,0x78604b,10,5);
       m.sphere([3.16,2.71,.16],[.22,.31,.30],0x12685e,0,19,11);

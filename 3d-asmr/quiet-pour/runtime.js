@@ -234,6 +234,18 @@ const ctx = {
   }
 };
 
+// A short in-world motion cue stays beside the object it describes.
+function gestureCue(m, from, to, time, tint=0xffd48b) {
+  const blink=.45+.55*Math.sin(time*3.6)**2;
+  const phase=reduced?.65:(time*.68)%1;
+  for(const fraction of [.04,.27,.50,.73,.96]){
+    const p=lerpPoint(from,to,fraction);
+    m.sphere(p,[.031,.031,.031],tint,1,8,5);
+  }
+  const tip=lerpPoint(from,to,phase);
+  m.sphere(tip,[.055+blink*.020,.058,.055+blink*.020],tint,1,11,7);
+}
+
 function ring(m, point, radius, color, plane = "xz", width = .019, material = 1, steps = 36) {
   const xy = plane === "xy", sides = 6;
   const sample = (i, j) => {

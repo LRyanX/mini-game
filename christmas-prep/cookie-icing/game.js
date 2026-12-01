@@ -14,15 +14,17 @@ function makeGame(ctx){
   ];
   const colors=[0xffd47e,0x29b46b,0xe54a6a];
   const shapes=["Pearl","Holly","Candy heart"];
-  let order, decor, selected, casing, trimOrder;
+  let order, decor, selected, casing, trimOrder, turn, sockets;
   const base=[0xc48551,0x98603d,0xb77845];
   let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase, tipAt, tipCookie, stroke, icingAge, candyAge;
   function reset(){
     cookie=0;dot=0;dragging=false;
-    selected=-1;decor=[0,0,0];casing=-1;
+    selected=-1;decor=[0,0,0];casing=-1;turn=false;
+    sockets=[0,1,2].map(()=>Math.random()<.5);
     order=[0,1,2];const flip=Math.floor(Math.random()*3);
     [order[0],order[flip]]=[order[flip],order[0]];
     const offset=Math.random()<.5?1:2;trimOrder=order.map((_,i)=>order[(i+offset)%3]);
+    sockets[trimOrder.findIndex(i=>i!==0)]=true;
     slips=0;breaks=0;edge=false;glazed=false;showcase=0;tipAt=null;tipCookie=-1;stroke=0;icingAge=0;candyAge=[0,0,0];dir=Math.random()<.5?-1:1;trace=null;
     all=[...patterns,...trims].map((p,i)=>{
       const q=(dir*(i>=3&&i%2?-1:1))<0?[p[0],...p.slice(1).reverse()]:p;
@@ -137,8 +139,13 @@ function makeGame(ctx){
     if(cookie===6)return;
     if(phase==="down"){
       const a=project(points[Math.max(0,dot-1)]),b=project(points[dot]);
-      dragging=distance(s,a,b)<33;
+      if(cookie>=3&&dot>0){
+        const vx=b[0]-a[0],vy=b[1]-a[1];
+        const along=((s[0]-a[0])*vx+(s[1]-a[1])*vy)/(vx*vx+vy*vy||1);
+        dragging=Math.hypot(s[0]-a[0],s[1]-a[1])<23&&along<.29;
+      }else dragging=distance(s,a,b)<33;
       if(!dragging)return;
+      trace=s;return;
     }
     if(!dragging)return;
     const previous=trace||s,target=project(points[dot]);
@@ -158,27 +165,31 @@ function makeGame(ctx){
       return;
     }
     edge=false;
-    if(distance(target,previous,s)<=tolerance*.64)pipe();
+    if((cookie<3||dot===0||stroke>.86)&&distance(target,previous,s)<=tolerance*.64)pipe();
   }
-  function candy(m,i,p,r,material=9){
-    const [x,y,z]=p;
+  function candy(m,i,p,r,material=9,rotated=false){
+    const offset=(u,h,v)=>add(p,rotated?[-v,h,u]:[u,h,v]);
     if(i===0)m.sphere(p,[r,r*.72,r],colors[i],material,20,12);
     if(i===1){
-      for(const u of [-1,1])m.gem(x+u*r*.40,y,z,r*.77,r*.37,r*.64,colors[i],5,u*.42,material);
+      for(const u of [-1,1])m.gem(...offset(u*r*.40,0,0),rotated?r*.64:r*.77,r*.37,rotated?r*.77:r*.64,colors[i],5,u*.42+(rotated?Math.PI/2:0),material);
       m.sphere(add(p,[0,.031,0]),[r*.29,r*.32,r*.27],0xd3576a,material,9,6);
     }
     if(i===2){
-      for(const u of [-1,1])m.sphere(add(p,[u*r*.39,0,-r*.14]),[r*.53,r*.29,r*.48],colors[i],material,12,8);
-      m.gem(x,y+.012,z+r*.28,r*.57,r*.53,r*.57,colors[i],4,.785,material);
+      for(const u of [-1,1])m.sphere(offset(u*r*.39,0,-r*.14),[r*.53,r*.29,r*.48],colors[i],material,12,8);
+      m.gem(...offset(0,.012,r*.28),r*.57,r*.53,r*.57,colors[i],4,.785,material);
     }
   }
   const topping=(i,slot)=>slot===0?order[i]:trimOrder[i];
+  const rotatedSocket=(i,slot)=>slot===1&&topping(i,slot)!==0&&sockets[i];
   const garnishPoint=(i,slot)=>add(centers[i],[slot===0?-.32:.32,.225,.25]);
   const sweetsProgress=()=>.78+decor.reduce((sum,v)=>sum+v,0)*.035;
   function crystal(i){
     if(decor[i]>=2)return;
     if(selected!==topping(i,decor[i])){
       casing=i;ctx.cue(145,.21,"wood",.58);ctx.ui("Pick the sugar shape that fits this outline.",sweetsProgress());return;
+    }
+    if(selected!==0&&turn!==rotatedSocket(i,decor[i])){
+      casing=i;ctx.cue(186,.21,"wood",.52);ctx.ui("Turn the sugar shape to match the outline.",sweetsProgress());return;
     }
     decor[i]++;candyAge[i]=.52;selected=-1;casing=-1;
     ctx.sparkle(centers[i],shade[i],23);ctx.cue(432+i*117,.43,"bell",.65);
@@ -211,6 +222,10 @@ function makeGame(ctx){
         }
       }
       const target=p[dot];
+      if(!dragging&&(dot===0||cookie>=3)){
+        const start=dot===0?add(target,[-.12,0,.19]):p[dot-1];
+        gestureCue(m,add(start,[0,.035,0]),add(target,[0,.035,0]),t,0xffd893);
+      }
       ring(m,target,.119+.021*Math.sin(t*6),0xffe6ad,"xz",.012,1,16);
       const tracking=dragging&&tipAt&&tipCookie===cookie&&!edge;
       const bead=tracking?tipAt:target;
@@ -223,13 +238,14 @@ function makeGame(ctx){
       m.sphere(bead,[drop,drop*.91,drop],0xffecc2,1,10,7);
       if(icingAge)ctx.light(add(bead,[0,.20,0]),0xffd2a0,icingAge*2.1);
       ctx.mark("ice","Pipe dot "+(dot+1)+" of "+p.length,target,pipe,{kind:"trace"});
+      if(dot>0)ctx.mark("ice-start","Icing stroke start",p[dot-1],()=>{},{kind:"trace"});
     });
     if(cookie!==6)return;
     centers.forEach((p,i)=>{
       for(let slot=0;slot<decor[i];slot++){
         const q=garnishPoint(i,slot),shape=topping(i,slot);
         const age=candyAge[i]/.52,height=age*.61;
-        candy(m,shape,add(q,[0,slot===decor[i]-1?height:0,0]),.152*(1+.21*Math.sin(age*Math.PI)));
+        candy(m,shape,add(q,[0,slot===decor[i]-1?height:0,0]),.152*(1+.21*Math.sin(age*Math.PI)),9,rotatedSocket(i,slot));
         if(age&&slot===decor[i]-1)ctx.light(add(q,[0,.16+height,.05]),colors[shape],.55*age);
       }
       if(decor[i]===2){
@@ -240,19 +256,21 @@ function makeGame(ctx){
       }else{
         const q=garnishPoint(i,decor[i]),shape=topping(i,decor[i]);
         ring(m,q,.170,i===casing?0xf08895:0xf1c995,"xz",.014,4,20);
-        candy(m,shape,add(q,[0,-.03,0]),.112,4);
-        ctx.mark("sugar"+i,"Decorate cookie "+(i+1)+" · "+shapes[shape],q,()=>crystal(i),{kind:"touch"});
+        candy(m,shape,add(q,[0,-.03,0]),.112,4,rotatedSocket(i,decor[i]));
+        ctx.mark("sugar"+i,"Decorate cookie "+(i+1)+" · "+shapes[shape]+(rotatedSocket(i,decor[i])?" · Turned":""),q,()=>crystal(i),{kind:"touch"});
       }
     });
     if(!glazed)colors.forEach((_,i)=>{
       const q=[(i-1)*.77,.43,3.03];
       m.sphere(add(q,[0,-.115,0]),[.335,.048,.275],0xa28981,4,16,6);
-      candy(m,i,q,.155,selected===i?1:9);
+      candy(m,i,q,.155,selected===i?1:9,selected===i&&turn);
       ctx.mark("choice"+i,"Pick "+shapes[i],add(q,[0,-.05,.381]),()=>{
+        if(selected!==i)turn=false;
         selected=i;ctx.cue(419+i*81,.18);
         ctx.ui("Place the "+shapes[i].toLowerCase()+" on its outline.",sweetsProgress());
       },{kind:selected===i?"active":"label"});
     });
+    if(!glazed&&selected>0)ctx.control("turn-candy","Turn sugar shape",()=>{turn=!turn;ctx.cue(282,.16,"wood",.45);},{kind:turn?"active":"label"});
   }
 
   function camera(){

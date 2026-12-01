@@ -78,6 +78,12 @@ function makeGame(ctx){
   }
   const valid=i=>Math.abs(size[i]-gauge[i])<(profile[i]===0?.069:.053);
   const progress=()=>(accepted.filter(Boolean).length+passes+polish)/8;
+  function grainLine(){
+    if(oilSide===1&&finishPhase===1){
+      return passes%2?[[1.90,1.18,.90],[-1.85,1.63,.45]]:[[-1.98,1.53,.52],[2.01,1.18,.86]];
+    }
+    return passes%2?[right,left]:[left,right];
+  }
   function stop(){
     if(!cut)return;
     cut=false;
@@ -113,11 +119,11 @@ function makeGame(ctx){
   }
   function gesture(phase,p,project){
     if(!finishPhase||complete||(finishPhase===2&&oilSide===0&&polish>=.5)||Math.abs(turnAngle-targetAngle)>.4)return;
-    const a=project(passes%2?right:left),b=project(passes%2?left:right);
+    const [a,b]=grainLine().map(project);
     const axis=[b[0]-a[0],b[1]-a[1]],length=axis[0]*axis[0]+axis[1]*axis[1];
     const f=clamp(((p[0]-a[0])*axis[0]+(p[1]-a[1])*axis[1])/length,0,1);
     const point=[a[0]+axis[0]*f,a[1]+axis[1]*f];
-    const close=Math.hypot(p[0]-point[0],p[1]-point[1])<(oilSide===1&&finishPhase===1?29:41);
+    const close=Math.hypot(p[0]-point[0],p[1]-point[1])<(oilSide===1&&finishPhase===1?20:41);
     if(phase==="end"){stroke=null;rubGain=0;return;}
     if(phase==="down"){stroke=close&&f<.26?f:null;return;}
     if(stroke===null||!close)return;
@@ -245,9 +251,12 @@ function makeGame(ctx){
       },{kind:"active"});
     }
     if(finishPhase&&!complete&&!(finishPhase===2&&oilSide===0&&polish>=.5)){
-      const p=passes%2?[right,left]:[left,right],space=lerpPoint(p[0],p[1],stroke||.04);
+      const p=grainLine(),space=lerpPoint(p[0],p[1],stroke||.04);
       m.box(space[0],space[1],space[2]+.139,.40,.14,.25,finishPhase===1?0xae6c64:0xe0ba86,0,10);
       m.tube(p[0],p[1],.013,.013,0xf1d2a0,6,1);
+      if(stroke===null)gestureCue(m,p[0],p[1],t,0xf1ca89);
+      ctx.mark("grain-start","Spindle stroke start",p[0],()=>{},{kind:"trace"});
+      ctx.mark("grain-end","Spindle stroke end",p[1],()=>{},{kind:"trace"});
       for(const side of [-1,1]){
         m.tube(p[1],add(p[1],[(passes%2?1:-1)*.26,0,side*.13]),.016,.010,0xffd5a3,6,1);
       }

@@ -37,8 +37,8 @@ function makeGame(ctx){
   const glassAligned=()=>glassShift===0;
   const alignment=()=>brassAligned()&&glassAligned();
   function turn(step, glassOnly=false){
-    if(!glassOnly)shift=(shift+step+half)%half;
-    glassShift=(glassShift+(glassOnly?-step:step)+half)%half;
+    shift=(shift+step+half)%half;
+    glassShift=(glassShift+(glassOnly?2*step:step)+half)%half;
     const destination=shift*TAU/half;
     ringAngle+=(destination-ringAngle+Math.PI*5)%(TAU)-Math.PI;
     const glassDestination=glassShift*TAU/half;
@@ -211,11 +211,18 @@ function makeGame(ctx){
       }
       if(!bow&&count<countSlots)ctx.mark("hook"+i,(f>=0?"Lift "+shapes[f]+" at ":"Place at ")+wreathSlots[i]+(known===undefined?"":" · "+letters[known]),p,()=>markSlot(i),{kind:"touch"});
     });
+    if(count<2&&selected>=0){
+      const preview=last>=0&&filled[last]===selected?opposite(last):positions.findIndex((_,i)=>filled[i]<0&&clues.get(i)===selected);
+      if(preview>=0)gestureCue(m,add(trays[selected],[0,.19,.05]),add(positions[preview],[0,0,.18]),t,colors[selected]);
+    }
     if(count===countSlots){
       ring(m,innerCenter,.70,brassAligned()?0xffca80:0xb4863d,"xy",.022,brassAligned()?1:4,52);
       ring(m,add(innerCenter,[0,0,.04]),.385,glassAligned()?0xa3efdb:0x398e92,"xy",.022,glassAligned()?1:9,48);
       star(m,add(innerCenter,[0,.45,.065]),.061,0xeaaf58,"xy",4);
       star(m,add(innerCenter,[.305*Math.sin(glassAngle),.305*Math.cos(glassAngle),.086]),.093,glassAligned()?0x8cf1c7:0x3aacb4,"xy",glassAligned()?1:9);
+      const brassIndex=shift,glassIndex=glassShift;
+      ctx.mark("brass-gear-measure","Brass ring offset "+brassIndex,add(innerCenter,[-.30,0,.1]),()=>{},{kind:"trace"});
+      ctx.mark("glass-gear-measure","Glass star offset "+glassIndex,add(innerCenter,[.30,0,.1]),()=>{},{kind:"trace"});
       for(let i=0;i<half;i++){
         const a=Math.PI/2-i*TAU/half-ringAngle;
         const q=add(innerCenter,[.57*Math.cos(a),.57*Math.sin(a),.056]);
@@ -223,8 +230,8 @@ function makeGame(ctx){
         ornament(m,type,q,.53,brassAligned()?1:9);
       }
       if(!alignment()){
-        ctx.control("turn","Turn brass ring",()=>turn(1),{kind:brassAligned()?"label":"active"});
-        ctx.control("glass","Turn glass ring",()=>turn(1,true),{kind:brassAligned()?"active":"label"});
+        ctx.control("turn","Turn brass ring",()=>turn(1),{kind:"label"});
+        ctx.control("glass","Turn glass ring",()=>turn(1,true),{kind:"label"});
         return;
       }
       const y=1.74,z=.91,f=bow?Math.min(1,finale*3+.56):.56;

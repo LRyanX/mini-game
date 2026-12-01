@@ -38,7 +38,12 @@ function makeGame(ctx){
   function gesture(phase,p,project){
     if(!brushing||finished)return;
     if(phase==="end"){trail=null;brushGain=0;return;}
-    if(phase==="down"){trail=p;return;}
+    if(phase==="down"){
+      const row=nap.findIndex(v=>v<1),dir=brushDirection(row);
+      const center=project(stripeCenter(row));
+      trail=row<2||((center[0]-p[0])*dir>27&&Math.abs(p[1]-center[1])<49)?p:null;
+      return;
+    }
     if(!trail)return;
     const dx=p[0]-trail[0],dy=p[1]-trail[1];
     brushPan=(p[0]/canvas.clientWidth-.5)*1.29;
@@ -178,6 +183,10 @@ function makeGame(ctx){
       }
       if(filled||!available(i)||brushing)return;
       const ringColor=i===selected&&shock>0?0xff9187:0xe7acac;
+      if(crest===0&&held<0){
+        const tip=[x,y+.18,z];
+        gestureCue(m,add(tip,[0,.34,0]),tip,t,0xffd28d);
+      }
       if(heads[i]===0)ring(m,[x,y+.041,z],.52,ringColor,"xz",.020,1,22);
       else{
         const v=[[x,y+.061,z-.49],[x+.48,y+.061,z],[x,y+.061,z+.49],[x-.48,y+.061,z]];
@@ -201,6 +210,7 @@ function makeGame(ctx){
       const row=nap.findIndex(v=>v<1),p=stripeCenter(row),dir=brushDirection(row);
       const a=[-dir*1.71,p[1]+.13,p[2]],b=[dir*1.71,p[1]+.13,p[2]];
       const end=lerpPoint(a,b,nap[row]*.92+.08);
+      if(!trail)gestureCue(m,a,b,t,0xfbd2a5);
       m.tube(a,end,.015,.015,0xfdd4a7,6,1);
       for(const q of [-1,1])m.tube(b,add(b,[-dir*.25,0,q*.16]),.018,.012,0xffd5a7,6,1);
       ctx.mark("brush","Brush band "+(row+1),[p[0],p[1]+.05,p[2]],()=>brush(row,.27),{kind:"trace"});

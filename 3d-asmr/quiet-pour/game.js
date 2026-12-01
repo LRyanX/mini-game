@@ -70,7 +70,8 @@ function makeGame(ctx) {
       const g = glasses[i], lip = g.y + g.height;
       if (source[1] < lip + .085) continue;
       const pit = flight(lip, source);
-      if (Math.hypot(pit.x - g.x, pit.z - g.z) < g.radius * .78 && pit.y > candidate.y) candidate = {i, ...pit};
+      const opening=i===1?(gentle?.265:.155):g.radius*.78;
+      if (Math.hypot(pit.x - g.x, pit.z - g.z) < opening && pit.y > candidate.y) candidate = {i, ...pit};
     }
     return candidate;
   }
@@ -228,6 +229,13 @@ function makeGame(ctx) {
     for (let i = 0; i < glasses.length; i++) {
       const g = glasses[i];
       drawVessel(m, g, depths[i], layers[i], lows[i], highs[i], displayGlow[i], target.i === i, t);
+      if(i===1&&activeGlass()===1){
+        const mouth=[g.x,g.y+g.height+.018,g.z];
+        ring(m,mouth,.27,target.i===1?0x9aebc5:0xcd9a55,"xz",.019,4,38);
+        for(const side of [-1,1]){
+          m.tube(add(mouth,[side*.27,0,0]),add(mouth,[side*.51,0,0]),.024,.018,0xc09a65,10,4);
+        }
+      }
       if(i===activeGlass()&&target.i!==i){
         ring(m,[g.x,g.y+g.height+.014,g.z],g.radius+.046,0xb4e8a8,"xz",.009+.003*Math.sin(t*5),1,42);
       }
@@ -271,6 +279,9 @@ function makeGame(ctx) {
     }
 
     const handle = mount();
+    if(layers[0]===0&&Math.abs(nose[0]-initialNose[0])<.06&&!holding&&!navigation){
+      gestureCue(m,add(handle,[0,.25,.07]),add(handle,[-.79,.20,-.37]),t,0xffdf9c);
+    }
     ctx.mark("handle", "Move the brass spout", add(handle, [.15, .23, .11]), () => {}, {kind: "trace"});
     for (let f = 0; f < 2; f++) drawFlask(m, flaskPositions[f], waterColors[f], color === f);
     if(layers[0]===2){
@@ -283,7 +294,7 @@ function makeGame(ctx) {
         gentle=!gentle;messageKind="";
         ctx.foley("glass",{amount:.33,rate:gentle?.86:.73,pan:.49});
         ctx.ui(gentle?"Fine flow. Realign the shorter stream.":"Full flow. Realign the longer stream.",progress());
-      },{kind:"dot",symbol:gentle?"◔":"◕"});
+      },{kind:"label",caption:gentle?"Fine flow ▾":"Full flow ▾"});
     }
     if (!holding && !settling) {
       for (let f = 0; f < 2; f++) {

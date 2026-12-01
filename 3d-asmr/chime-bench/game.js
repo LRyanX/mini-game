@@ -4,7 +4,9 @@ function makeGame(ctx){
   const names=["G","A","B","C","D","E","F"];
   const xs=[-1.49,0,1.49], colors=[0xbc773d,0xc8a640,0xc77d53];
   const players=[1,2,4], depth=[-.22,1.06,.40];
-  let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord;
+  let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord, beat;
+  const timed=()=>phase==="phrase"&&movement===2&&cursor>=3;
+  const beatOpen=()=>beat%1.70<.75;
   function reset(){
     const n=Math.floor(Math.random()*3);
     notes=xs.map((_,i)=>i*2+1+(n+i)%3-1);
@@ -15,7 +17,7 @@ function makeGame(ctx){
     const cells=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
     const chords=Math.random()<.5?[3,6,5,3,7]:[5,3,6,5,7];
     phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),chords];
-    movement=0;phrase=phrases[movement];chord=0;waitForChord=0;
+    movement=0;phrase=phrases[movement];chord=0;waitForChord=0;beat=0;
     ctx.stage(1,3,"Tune the chimes");ctx.ui("Listen. Match the chime to the reference.",0);
   }
   function setup(m){
@@ -97,6 +99,9 @@ function makeGame(ctx){
     if(phase==="done"||playback)return;
     if(phase==="phrase"){
       ringTone(i);
+      if(timed()&&chord===0&&!beatOpen()){
+        ctx.ui("Strike when the gold pulse reaches the ring.",progress());return;
+      }
       const bit=players[i], target=phrase[cursor];
       if(!(target&bit)){
         chord=0;waitForChord=0;
@@ -142,6 +147,7 @@ function makeGame(ctx){
   }
   function tick(dt){
     if(phase==="done"){finale+=dt;return;}
+    beat+=dt;
     if(waitForChord>0){
       waitForChord=Math.max(0,waitForChord-dt);
       if(waitForChord===0){
@@ -197,6 +203,13 @@ function makeGame(ctx){
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
     m.gem(0,.50,1.27,.17,.21,.18,0xe2b378,6,t*.35,brief?1:4);
     if(phase==="tune"){
+      const x=xs[active],z=depth[active]+.71;
+      const y=n=>1.07+n*.145;
+      m.tube([x+.41,1.06,z],[x+.41,1.99,z],.021,.021,0x88714d,10,4);
+      for(let i=0;i<7;i++)m.sphere([x+.41,y(i),z+.012],[.020,.016,.019],0xc7a66a,4,8,6);
+      star(m,[x+.41,y(notes[active]),z+.029],.055,0xffd680,"xy",1);
+      m.sphere([x+.41,y(pegs[active]),z+.065],[.039,.039,.018],0x8ce1c6,1,13,7);
+      if(!verified.some(Boolean)&&!brief)gestureCue(m,[0,.50,1.27],[x,2.03,depth[active]+.36],t,0xe7c879);
       ctx.mark("ref","Play reference "+names[notes[active]],[0,.42,1.84],()=>{
         brief=.6;
         ctx.foley("tap",{amount:.28,pan:0,rate:.76});
@@ -206,6 +219,13 @@ function makeGame(ctx){
       ctx.control("low","− Lower",()=>adjust(-1),{disabled:pegs[active]===0||verified[active]});
       ctx.control("high","+ Raise",()=>adjust(1),{disabled:pegs[active]===6||verified[active]});
     }else{
+      if(timed()&&!playback){
+        const pulse=[0,.60,1.39],isOpen=beatOpen();
+        ring(m,pulse,.29,isOpen?0xffcc72:0x748b80,"xz",.019,isOpen?1:4,34);
+        const radius=.31+(isOpen?0:.30*(1-(beat%1.70-.75)/.95));
+        ring(m,add(pulse,[0,.012,0]),radius,0xf2c873,"xz",.010,1,33);
+        ctx.mark("beat-window",isOpen?"Chime pulse open":"Chime pulse waiting",pulse,()=>{},{kind:"trace"});
+      }
       const start=-(phrase.length-1)*.213;
       for(let i=0;i<phrase.length;i++){
         const x=start+i*.44, h=.26+.055*Math.sin(t*4+i);

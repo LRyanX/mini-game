@@ -244,6 +244,14 @@ function makeGame(ctx){
   }
   function draw(m,t){
     drawSky(m,t);
+    if(!orbiting&&(mode==="ready"||mode==="retry")){
+      const a=add(pos,[-.62,1.86,.59]),b=add(pos,[.62,1.86,.59]);
+      gestureCue(m,a,b,t,0xffd889);
+      for(const side of [-1,1]){
+        const p=side<0?a:b;
+        for(const d of [-1,1])m.tube(p,add(p,[-side*.19,d*.12,0]),.027,.023,0xffdf96,8,1);
+      }
+    }
     const target=active();
     if(target?.kind==="fork"){
       const {low,high}=target;
