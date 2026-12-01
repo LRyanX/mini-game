@@ -15,22 +15,26 @@ function makeGame(ctx){
   const colors=[0xffd47e,0x29b46b,0xe54a6a];
   const shapes=["Pearl","Holly","Candy heart"];
   let order, decor, selected, casing, trimOrder, turn, sockets;
-  let aboveRack,viewLift,viewDrag,correction;
+  let aboveRack,viewLift,viewDrag,correction,rackReject;
+  let sideLayout=true,nextDirection=Math.random()<.5?-1:1;
   const rackGuard={x:0,y:2.21,z:-1.11,width:1.72,height:1.22,depth:.14};
   const lowGuard={...rackGuard,y:1.83,height:1.02};
-  const activeGuard=()=>cookie===2?lowGuard:cookie===5?rackGuard:null;
+  const sideGuard={...rackGuard,x:.06,y:3.12,width:1.56,height:3.02};
+  const sideView=()=>sideLayout&&cookie===5;
+  const activeGuard=()=>cookie===2?lowGuard:cookie===5?(sideView()?sideGuard:rackGuard):null;
   const base=[0xc48551,0x98603d,0xb77845];
   let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase, tipAt, tipCookie, stroke, icingAge, candyAge;
   function reset(){
     cookie=0;dot=0;dragging=false;
-    aboveRack=false;viewLift=0;viewDrag=null;correction=null;
+    aboveRack=false;viewLift=0;viewDrag=null;correction=null;rackReject=0;
+    sideLayout=!sideLayout;
     selected=-1;decor=[0,0,0];casing=-1;turn=false;
     sockets=[0,1,2].map(()=>Math.random()<.5);
     order=[0,1,2];const flip=Math.floor(Math.random()*3);
     [order[0],order[flip]]=[order[flip],order[0]];
     const offset=Math.random()<.5?1:2;trimOrder=order.map((_,i)=>order[(i+offset)%3]);
     sockets[trimOrder.findIndex(i=>i!==0)]=true;
-    slips=0;breaks=0;edge=false;glazed=false;showcase=0;tipAt=null;tipCookie=-1;stroke=0;icingAge=0;candyAge=[0,0,0];dir=Math.random()<.5?-1:1;trace=null;
+    slips=0;breaks=0;edge=false;glazed=false;showcase=0;tipAt=null;tipCookie=-1;stroke=0;icingAge=0;candyAge=[0,0,0];dir=nextDirection;nextDirection=-dir;trace=null;
     all=[...patterns,...trims].map((p,i)=>{
       const joined=p[0][0]===p.at(-1)[0]&&p[0][1]===p.at(-1)[1];
       const closed=i<3||joined, path=joined?p.slice(0,-1):p;
@@ -52,6 +56,7 @@ function makeGame(ctx){
   }
   function setRackView(above){
     aboveRack=above;
+    rackReject=0;
     ctx.cue(above?375:283,.22,"wood",.50);
   }
   function setup(m){
@@ -145,7 +150,7 @@ function makeGame(ctx){
       if(cookie===3)aboveRack=false;
       points=all[cookie];trace=null;dragging=false;
       if(cookie===3)ctx.stage(2,3,"Pipe the fine accents");
-      if(cookie===5)ctx.ui("The rack guard is in the way. Look above it.",.65);
+      if(cookie===5)ctx.ui(sideView()?"The tall guard blocks the top. Look around its left edge.":"The rack guard is in the way. Look above it.",.65);
       if(cookie===6){
         aboveRack=false;
         ctx.stage(3,3,"Fill both sugar sockets");ctx.ui("Match the shapes to the two sockets on each cookie.",.78);
@@ -179,8 +184,12 @@ function makeGame(ctx){
       trace=s;return;
     }
     if(viewDrag){
+      const dx=s[0]-viewDrag[0];
       const dy=s[1]-viewDrag[1];
-      if(Math.abs(dy)>30){setRackView(dy<0);viewDrag=null;}
+      if(sideView()){
+        if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy)*1.3){setRackView(dx<0);viewDrag=null;}
+        else if(Math.abs(dy)>36){rackReject=1.25;ctx.cue(145,.18,"wood",.42);viewDrag=null;}
+      }else if(Math.abs(dy)>30){setRackView(dy<0);viewDrag=null;}
       return;
     }
     if(hiddenByRack(points[dot])){dragging=false;return;}
@@ -238,6 +247,7 @@ function makeGame(ctx){
     }else ctx.ui("Match the next copper outline.",sweetsProgress());
   }
   function draw(m,t,dt){
+    rackReject=Math.max(0,rackReject-dt);
     viewLift=lerp(viewLift,aboveRack?1:0,reduced?1:Math.min(1,dt*7.4));
     if(glazed)showcase=Math.min(1,showcase+dt*.62);
     icingAge=Math.max(0,icingAge-dt);
@@ -258,17 +268,27 @@ function makeGame(ctx){
     if(g){
       m.box(g.x,g.y,g.z,g.width,g.height,g.depth,0x905950,0,5);
       m.box(g.x,g.y+g.height/2,g.z,g.width+.10,.067,g.depth+.047,0xdaaa69,0,4);
-      for(const side of [-1,1])m.tube([side*.89,1.06,g.z],[side*.89,g.y+g.height/2,g.z],.034,.034,0xa57b5a,10,4);
-      const at=[1.00,g.y+g.height*.30,g.z+.15], cap=add(at,[0,.45,0]);
-      m.tube(add(at,[0,-.32,0]),cap,.034,.034,0xbf8b56,10,4);
-      const knob=add(at,[0,aboveRack?.32:-.10,.045]);
+      for(const side of [-1,1]){
+        const x=g.x+side*(g.width*.5+.029);
+        m.tube([x,1.06,g.z],[x,g.y+g.height/2,g.z],.034,.034,0xa57b5a,10,4);
+      }
+      const lateral=sideView();
+      const at=lateral?[g.x-g.width*.5,2.20,g.z+.18]:[1.00,g.y+g.height*.30,g.z+.15];
+      const axis=lateral?[-1,0,0]:[0,1,0],cap=add(at,scale(axis,.45));
+      m.tube(add(at,scale(axis,-.32)),cap,.034,.034,0xbf8b56,10,4);
+      const knob=add(add(at,scale(axis,aboveRack?.32:-.10)),[0,0,.045]);
       m.sphere(knob,[.096,.10,.075],0xf5c781,4,16,10);
       const blocked=hiddenByRack(points[dot])||hiddenByRack(points[Math.max(0,dot-1)]);
       if(!aboveRack&&blocked){
-        gestureCue(m,add(at,[0,-.13,.09]),add(cap,[0,.19,.09]),t,0xffd28b);
+        gestureCue(m,add(add(at,scale(axis,-.13)),[0,0,.09]),add(add(cap,scale(axis,.19)),[0,0,.09]),t,0xffd28b);
         ctx.light(knob,0xffd590,.54+.35*Math.sin(t*4)**2);
       }
-      ctx.mark("rack-view",aboveRack?"Lower view":"Look above rack",knob,()=>setRackView(!aboveRack),{kind:"dot",symbol:aboveRack?"↓":"↑"});
+      if(rackReject>0){
+        const corner=[g.x,g.y+.42,g.z+.092];
+        ring(m,corner,.16+.09*(1-rackReject/1.25),0xfe927a,"xy",.021,1,22);
+        m.tube(add(corner,[0,-.21,0]),add(corner,[0,.21,0]),.020,.014,0xffab87,8,1);
+      }
+      ctx.mark("rack-view",lateral?(aboveRack?"Return from side":"Look around rack"):(aboveRack?"Lower view":"Look above rack"),knob,()=>setRackView(!aboveRack),{kind:"dot",symbol:lateral?(aboveRack?"›":"‹"):(aboveRack?"↓":"↑")});
     }
     for(let i=0;i<9;i++){
       const q=(t*.79+i*.128)%1;
@@ -344,7 +364,7 @@ function makeGame(ctx){
     const still=GAME.camera;
     const blend=showcase*showcase*(3-2*showcase);
     return {
-      eye:lerpPoint(lerpPoint(still.eye,[1.15,cookie===2?11.85:13.2,cookie===2?4.30:3.80],viewLift),[4.3,6.8,9.6],blend),
+      eye:lerpPoint(lerpPoint(still.eye,sideView()?[-6.55,9.85,4.45]:[1.15,cookie===2?11.85:13.2,cookie===2?4.30:3.80],viewLift),[4.3,6.8,9.6],blend),
       at:lerpPoint(lerpPoint(still.at,[0,.81,-.82],viewLift),[0,.80,-.40],blend),
       fov:lerp(still.fov,.72,viewLift*(1-blend))
     };

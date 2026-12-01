@@ -12,9 +12,9 @@ function makeGame(ctx){
   const innerCenter=[0,3.26,1.03];
   const opposite=i=>(i+half)%countSlots;
   const neighbors=i=>[(i+countSlots-1)%countSlots,(i+1)%countSlots];
-  const eyelet=[0,3.27,1.90];
+  let eyelet,lensStar,practiceStar,viewX,viewGoal,lensLit,firstSight,sightAge;
+  let nextSide=1;
   let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle, glassShift, glassAngle, flight;
-  let lensStar,viewX,viewGoal,lensLit,firstSight,sightAge;
   function reset(){
     const hues=[0,1,2,3];
     for(let i=hues.length-1;i>0;i--){
@@ -22,7 +22,11 @@ function makeGame(ctx){
     }
     const pattern=[0,1,2,0,1,3].map(i=>hues[i]);
     const rotation=Math.floor(Math.random()*half);
-    lensStar=[.56,3.12,.62];
+    const side=nextSide;
+    nextSide=-side;
+    eyelet=[side===1?0:-.11,3.27,1.90];
+    lensStar=[side===1?.56:-.70,3.12,side===1?.62:.46];
+    practiceStar=[side===1?-.60:.43,3.12,.62];
     viewX=viewGoal=GAME.camera.eye[0];lensLit=false;firstSight=false;sightAge=0;
     const recipe=Array.from({length:half},(_,i)=>pattern[(i+rotation)%half]);
     stock=shapes.map((_,i)=>recipe.filter(v=>v===i).length*2);
@@ -68,12 +72,12 @@ function makeGame(ctx){
   }
   function sightError(){
     const {eye}=camera();
-    const star=learningSight()?[-.60,3.12,.62]:lensStar;
+    const star=learningSight()?practiceStar:lensStar;
     const intersection=lerpPoint(eye,star,(eyelet[2]-eye[2])/(star[2]-eye[2]));
     return sub(intersection,eyelet);
   }
   function drawSight(m,t,dt){
-    const practice=learningSight(),rear=practice?[-.60,3.12,.62]:lensStar;
+    const practice=learningSight(),rear=practice?practiceStar:lensStar;
     const [errorX,errorY]=sightError(),remaining=Math.hypot(errorX,errorY);
     sightAge+=dt;
     if(remaining<(practice?.142:.101)&&!lensLit){

@@ -8,12 +8,15 @@ const GAME={
 function makeGame(ctx){
   const diameters=[1.79,.97,1.225], center=[0,1.22,-.17];
   const landmarks=[[0,.49],[-.96,.40],[1.16,.38],[2.79,.26],[-.38,-.92],[2.73,-.88],[.28,.88],[2.62,.74]];
+  const alternateLandmarks=[[.29,.48],[-.88,.44],[.87,.42],[-1.54,.23],[.89,-.92],[-2.14,-.88],[-.19,.89],[-1.74,.69]];
   const colors=[0xa9d690,0x9edaff,0xa0f7d9], names=["Brush","Salt pick","Buff pad"];
   const seamFaces=[[0,1,2],[3,6,7],[4,5]];
   let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale, touch, orbiting;
+  let shifted=true;
   function reset(){
+    shifted=!shifted;
     const salt=Math.random()<.5?[1,3,5]:[2,3,4];
-    patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
+    patches=(shifted?alternateLandmarks:landmarks).map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
     state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;touch=null;orbiting=false;
     ctx.stage(1,3,"Clean the crown seams");
     ctx.ui("Brush moss. Pick blue crystals.",0);
@@ -371,7 +374,7 @@ function makeGame(ctx){
       if(needsView||state===3){
         let last;
         for(let k=0;k<=12;k++){
-          const a=-.62+k*.12;
+          const a=(-.62+k*.12)*(stage===1&&!shifted?-1:1);
           const p=stage<2?[Math.sin(a)*1.78,1.05,center[2]+Math.cos(a)*1.34]:[.16,1.22+Math.sin(a)*1.06,center[2]+Math.cos(a)*1.29];
           if(last)m.tube(last,p,.014,.012,0xbcf2ce,5,1);
           if(k%3===0){

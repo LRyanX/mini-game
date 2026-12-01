@@ -4,7 +4,9 @@ function makeGame(ctx){
   const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
   let gauge,size,selected,cut,cueAt,tool,profile,blade,accepted,complete,finale,dust;
   let finishPhase, passes, stroke, polish, oilSide, turnAngle, targetAngle, shavings, rubGain, rubPan, frontReady,fault;
+  let staggered=true;
   function reset(){
+    staggered=!staggered;
     const options=[[.38,.61,.43],[.62,.41,.56],[.43,.53,.33]];
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
     finishPhase=0;passes=0;stroke=null;polish=0;oilSide=0;turnAngle=0;targetAngle=0;shavings=[];rubGain=0;rubPan=0;
@@ -79,8 +81,9 @@ function makeGame(ctx){
   }
   const valid=i=>Math.abs(size[i]-gauge[i])<(profile[i]===0?.069:.053);
   const progress=()=>(accepted.filter(Boolean).length+passes+polish)/8;
-  const secondTurn=Math.PI*1.65;
-  const needsTurn=()=>oilSide===1&&finishPhase===1&&passes===3&&targetAngle<secondTurn-.1;
+  const backTurn=()=>Math.PI*(staggered?.82:1);
+  const secondTurn=()=>Math.PI*(staggered?1.47:1.65);
+  const needsTurn=()=>oilSide===1&&finishPhase===1&&passes===3&&targetAngle<secondTurn()-.1;
   const needsFirstTurn=()=>finishPhase===1&&passes===0&&!frontReady;
   const needsBackTurn=()=>finishPhase===2&&oilSide===0&&polish>=.5;
   const crank=[-1.52,.66,1.37];
@@ -88,28 +91,28 @@ function makeGame(ctx){
     if(needsFirstTurn()){
       frontReady=true;targetAngle=Math.PI*.42;
     }else if(needsBackTurn()){
-      oilSide=1;targetAngle=Math.PI;finishPhase=1;
+      oilSide=1;targetAngle=backTurn();finishPhase=1;
       ctx.stage(3,3,"Finish the back grain");
-    }else if(needsTurn())targetAngle=secondTurn;
+    }else if(needsTurn())targetAngle=secondTurn();
     else return;
     stroke=null;ctx.foley("grit",{amount:.35,pan:-.40,rate:.74});
     ctx.ui("Follow the newly exposed grain.",progress());
   }
   function grainFace(index){
-    const a=turnAngle-[Math.PI,secondTurn][index]+.53;
+    const a=turnAngle-[backTurn(),secondTurn()][index]+(staggered?.73:.53);
     const track=x=>{
       const i=clamp(Math.round(x/1.49)+1,0,2),local=Math.abs(x-sections[i]);
       const r=size[i]+(profile[i]?(Math.min(1,local/.41))*(.025+(1-size[i]/.83)*.14):0)+.029;
-      const angle=a+x*(index===0?.077:-.093);
+      const angle=a+x*(index===0?.077:-.093)*(staggered?-1:1);
       return [x,1.33+Math.sin(angle)*r,Math.cos(angle)*r];
     };
-    return index===0?[track(-2.00),track(2.01)]:[track(2.01),track(-2.00)];
+    return index===Number(staggered)?[track(-2.00),track(2.01)]:[track(2.01),track(-2.00)];
   }
   function grainLine(){
     if(oilSide===1&&finishPhase===1){
       return grainFace(passes-2);
     }
-    return passes%2?[right,left]:[left,right];
+    return passes%2===Number(staggered)?[left,right]:[right,left];
   }
   function stop(){
     if(!cut)return;
@@ -317,8 +320,9 @@ function makeGame(ctx){
       }
       ctx.mark("grain-start","Spindle stroke start",p[0],()=>{},{kind:"trace"});
       ctx.mark("grain-end","Spindle stroke end",p[1],()=>{},{kind:"trace"});
+      const arrow=Math.sign(p[0][0]-p[1][0]);
       for(const side of [-1,1]){
-        m.tube(p[1],add(p[1],[(passes%2?1:-1)*.26,0,side*.13]),.016,.010,0xffd5a3,6,1);
+        m.tube(p[1],add(p[1],[arrow*.26,0,side*.13]),.016,.010,0xffd5a3,6,1);
       }
       if(finishPhase===2)ctx.mark("oil","Rub oil into the cedar",add(space,[0,.32,.09]),oil,{kind:"trace"});
       else ctx.mark("sand","Sand along the grain",add(space,[0,.32,.09]),pass,{kind:"trace"});

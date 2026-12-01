@@ -8,18 +8,20 @@ function makeGame(ctx){
   const stopNames=["Left listening mat","Middle listening mat","Right listening mat","Ensemble mat"];
   const notesInPlace=()=>phase==="phrase"&&movement===0;
   let station,listener,rejection;
+  let firstStation=2, tuningSet=Math.floor(Math.random()*3);
   let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord, beat;
   const timed=()=>phase==="phrase"&&movement===2&&cursor>=3;
   const beatOpen=()=>beat%1.70<.75;
   function reset(){
-    const n=Math.floor(Math.random()*3);
+    const n=tuningSet;
+    tuningSet=(tuningSet+1+Math.floor(Math.random()*2))%3;
     notes=xs.map((_,i)=>i*2+1+(n+i)%3-1);
     pegs=notes.map((v,i)=>v>=5?v-2:i%2===0?v+2:Math.max(0,v-2));
     verified=[false,false,false];ringing=[0,0,0];active=0;brief=0;
     phase="tune";cursor=0;playback=false;interval=0;next=0;finale=0;
-    const first=Math.random()<.5?0:2,other=first===0?2:0;
+    const first=firstStation=2-firstStation,other=2-first;
     const cells=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
-    const chords=Math.random()<.5?[3,6,5,3,7]:[5,3,6,5,7];
+    const chords=first===0?[3,6,5,3,7]:[6,5,3,6,7];
     phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),chords];
     movement=0;phrase=phrases[movement];chord=0;waitForChord=0;beat=0;
     station=1;listener=[...floorStops[station]];rejection=null;

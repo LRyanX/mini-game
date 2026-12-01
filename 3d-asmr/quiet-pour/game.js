@@ -21,11 +21,14 @@ const gravity = 3.68;
 const initialNose = [-.04, 2.62, 1.37];
 
 function makeGame(ctx) {
+  let benchSide=-1,vessels;
   let nose, targetNose, lifted, height, yaw, cameraGoal, grip, navigation, color, cup, holding, flow, settling,
     depths, layers, lows, highs, displayGlow, splash, resultTime, messageKind, lastDrop, gentle, retry;
 
   function reset() {
-    nose = [...initialNose]; targetNose = [...nose]; lifted = false; height = nose[1];
+    benchSide=-benchSide;
+    vessels=glasses.map((g,i)=>({...g,x:benchSide*g.x+(benchSide<0&&i===1?.29:0),z:g.z+(benchSide<0&&i===1?.16:0)}));
+    nose = [benchSide*initialNose[0],initialNose[1],initialNose[2]]; targetNose = [...nose]; lifted = false; height = nose[1];
     yaw = cameraGoal = .27; grip = null; navigation = false; color = 0; cup = -1; holding = false; flow = 0;
     settling = 0; depths = [0, 0, 0]; layers = [0, 0, 0]; displayGlow = [0, 0, 0]; splash = null;
     lows = [.35, .38, .33].map(value => value + (Math.random() - .5) * .035);
@@ -39,8 +42,8 @@ function makeGame(ctx) {
   const activeGlass = () => glassSequence.find(i=>layers[i]<2);
   const progress = () => layers.reduce((sum, n) => sum + n, 0) / 6;
   const mount = () => [nose[0] + .45, height + .32, nose[2] + .02];
-  const emitter = () => [nose[0] - .09, height - .12, nose[2] - .01];
-  const jetX = () => gentle ? -.37 : -.67, jetZ = () => gentle ? -.09 : -.17;
+  const emitter = () => [nose[0] - benchSide*.09, height - .12, nose[2] - .01];
+  const jetX = () => benchSide*(gentle ? -.37 : -.67), jetZ = () => gentle ? -.09 : -.17;
   const liftGrip = () => [-1.20,height+.39,-.76];
 
   function camera() {
@@ -67,8 +70,8 @@ function makeGame(ctx) {
   function findTarget() {
     const source = emitter();
     let candidate = {i: -1, ...flight(.15, source)};
-    for (let i = 0; i < glasses.length; i++) {
-      const g = glasses[i], lip = g.y + g.height;
+    for (let i = 0; i < vessels.length; i++) {
+      const g = vessels[i], lip = g.y + g.height;
       if (source[1] < lip + .085) continue;
       const pit = flight(lip, source);
       const opening=i===1?(gentle?.265:.155):g.radius*.78;
@@ -116,7 +119,7 @@ function makeGame(ctx) {
       }
       const at = rayToPlane(p, height);
       if (!at) return;
-      targetNose[0] = clamp(grip.home[0] + at[0] - grip.start[0], -1.98, 2.38);
+      targetNose[0] = clamp(grip.home[0] + at[0] - grip.start[0], benchSide>0?-1.98:-2.38, benchSide>0?2.38:1.98);
       targetNose[2] = clamp(grip.home[2] + at[2] - grip.start[2], -2.12, 1.81);
     }
   }
@@ -151,7 +154,7 @@ function makeGame(ctx) {
     }
     if (cup >= 0 && layers[cup] !== color) {
       retry={kind:"color",age:1.45};
-      ctx.foley("glass", {amount: .34, rate: .71, pan: glasses[cup].x * .37});
+      ctx.foley("glass", {amount: .34, rate: .71, pan: vessels[cup].x * .37});
       ctx.ui("That glass needs " + (layers[cup] === 0 ? "blue." : "rose."), progress());
       return;
     }
@@ -174,7 +177,7 @@ function makeGame(ctx) {
       ctx.ui("Slide the spout towards a rim.", progress());
       return;
     }
-    const i = cup, g = glasses[i], depth = depths[i], correct = layers[i] === 0 ? lows[i] : highs[i];
+    const i = cup, g = vessels[i], depth = depths[i], correct = layers[i] === 0 ? lows[i] : highs[i];
     const margin = i === 1 ? .033 : i===2?.043:.059;
     if (depth < correct - margin) {
       ctx.ui("A little more.", progress());
@@ -197,7 +200,7 @@ function makeGame(ctx) {
     } else if(layers[i]===2){
       const upper=activeGlass()===1;
       ctx.stage(upper?3:2,3,upper?"Raise and fill the fine glass":"Fill the broad glass");
-      ctx.ui(upper?"Raise the spout to the high glass. Use the fine valve for control.":"Slide to the right glass. The brass valve changes the flow.",progress());
+      ctx.ui(upper?"Raise the spout to the high glass. Use the fine valve for control.":"Slide to the next lit glass. The brass valve changes the flow.",progress());
     } else ctx.ui("Blue set. Pick the rose flask.", progress());
   }
 
@@ -223,7 +226,7 @@ function makeGame(ctx) {
       const depth = cup < 0 ? 0 : depths[cup];
       ctx.texture("flow", {amount: flow * (gentle?.46:.64), pan, rate: .84 + depth * .30, offset: .12 + depth * .27});
       if (cup >= 0) {
-        const g = glasses[cup], filling = (layers[cup] === 0 ? .34 : .29) + (.54 - g.radius) * .82;
+        const g = vessels[cup], filling = (layers[cup] === 0 ? .34 : .29) + (.54 - g.radius) * .82;
         depths[cup] = clamp(depths[cup] + filling * flow * dt * (holding ? 1 : .6) * (gentle?.59:1), 0, 1);
         displayGlow[cup] = Math.max(displayGlow[cup], flow * .56);
       }
@@ -241,8 +244,9 @@ function makeGame(ctx) {
 
   function draw(m, t) {
     const target = findTarget(), source = emitter();
-    for (let i = 0; i < glasses.length; i++) {
-      const g = glasses[i];
+    for (let i = 0; i < vessels.length; i++) {
+      const g = vessels[i];
+      ctx.mark("vessel"+i,["Low rim","High rim","Broad rim"][i],[g.x,g.y+g.height+.035,g.z],()=>{},{kind:"trace"});
       drawVessel(m, g, depths[i], layers[i], lows[i], highs[i], displayGlow[i], target.i === i, t);
       if(i===1&&activeGlass()===1){
         const mouth=[g.x,g.y+g.height+.018,g.z];
@@ -263,7 +267,7 @@ function makeGame(ctx) {
 
     const mark = [target.x, target.y + .02, target.z];
     if(retry&&!holding&&!settling){
-      const i=activeGlass(),g=glasses[i],mouth=[g.x,g.y+g.height+.051,g.z];
+      const i=activeGlass(),g=vessels[i],mouth=[g.x,g.y+g.height+.051,g.z];
       if(retry.kind==="miss"){
         const p=add(retry.point,[0,.063,0]);
         ring(m,p,.18+.10*(1-retry.age/1.65),0xffa18d,"xz",.020,1,26);
@@ -279,7 +283,7 @@ function makeGame(ctx) {
       }
     }
     if (flow > .055) {
-      const hitGlass = target.i >= 0 ? glasses[target.i] : null;
+      const hitGlass = target.i >= 0 ? vessels[target.i] : null;
       const surface = hitGlass ? hitGlass.y + Math.max(.025, depths[target.i] * hitGlass.height) : .129;
       const end = flight(surface, source);
       const trail = u => {
@@ -310,8 +314,8 @@ function makeGame(ctx) {
     }
 
     const handle = mount();
-    if(layers[0]===0&&Math.abs(nose[0]-initialNose[0])<.06&&!holding&&!navigation){
-      gestureCue(m,add(handle,[0,.25,.07]),add(handle,[-.79,.20,-.37]),t,0xffdf9c);
+    if(layers[0]===0&&Math.abs(nose[0]-benchSide*initialNose[0])<.06&&!holding&&!navigation){
+      gestureCue(m,add(handle,[0,.25,.07]),add(handle,[-benchSide*.79,.20,-.37]),t,0xffdf9c);
     }
     ctx.mark("handle", "Move the brass spout", add(handle, [.15, .23, .11]), () => {}, {kind: "trace"});
     if(!finished()&&!holding&&!settling){
@@ -326,7 +330,7 @@ function makeGame(ctx) {
       m.sphere(grip,[.074,.077,.064],needsHigh?0xffd781:0xc49a63,needsHigh?1:4,14,8);
       ctx.mark("lift",lifted?"Lower spout":"Raise spout",add(grip,[.30,.02,.04]),changeLift,{kind:"dot",symbol:lifted?"↓":"↑"});
       if(activeGlass()===2&&findTarget().i!==2){
-        const g=glasses[2],lip=[g.x,g.y+g.height+.045,g.z];
+        const g=vessels[2],lip=[g.x,g.y+g.height+.045,g.z];
         ring(m,lip,g.radius*.78+.023*Math.sin(t*4),0xffdda4,"xz",.011,1,28);
         for(let i=0;i<4;i++){
           const a=i*TAU/4;

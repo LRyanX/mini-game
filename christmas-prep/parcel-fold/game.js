@@ -14,7 +14,12 @@ function makeGame(ctx){
     {label:"Storybook",w:3,d:1,height:.251,tint:0x647baf}
   ];
   const liner=[.16,.215],lidY=.929;
-  const raised=(x,z)=>z===3||z===2&&x<2;
+  let layout=1;
+  const orient=(x,z)=>layout?[cols-1-x,rows-1-z]:[x,z];
+  const raised=(x,z)=>{
+    const [column,row]=orient(x,z);
+    return row===3||row===2&&column<2;
+  };
   const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
   const floorPoint=(x,z)=>add(point(x,z),[0,raised(x,z)?liner[1]:0,0]);
   function footprint(gift,x,z){
@@ -32,6 +37,7 @@ function makeGame(ctx){
   let cargo, queue, turned, packFlash, dragFrom, preview, viewBlend, carried, settled;
   let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime, seam, threaded, threading;
   function reset(){
+    layout=1-layout;
     cargo=[];turned=false;packFlash=null;dragFrom=null;preview=null;viewBlend=0;carried=null;settled=false;
     const shortFirst=Math.random()<.5;
     queue=[items[shortFirst?2:3],items[0],items[1],items[shortFirst?3:2]];
@@ -236,6 +242,8 @@ function makeGame(ctx){
       m.sphere(add(p,[0,.014,0]),[.030,.010,.030],0xddb789,4,8,5);
       ctx.mark("crate"+x+" "+z,"Box cell "+(String.fromCharCode(65+x))+(z+1),add(p,[0,.081,0]),()=>fit(x,z),{kind:"touch"});
     }
+    const [deepX,deepZ]=orient(2,1);
+    ctx.mark("deep-pocket","Long recessed pocket",floorPoint(deepX,deepZ),()=>{},{kind:"trace"});
     drawCargo(m,dt);
     if(packFlash){packFlash.left-=dt;if(packFlash.left<=0)packFlash=null;}
     const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
@@ -243,7 +251,7 @@ function makeGame(ctx){
     toy(m,g,carried||spare,w,d,turned);
     if(cargo.length===0&&!carried){
       const landing=g.d===1&&g.w===3?[1,3]:[.5,2];
-      const dst=add(point(...landing),[0,liner[1]+.16,0]);
+      const dst=add(point(...orient(...landing)),[0,liner[1]+.16,0]);
       gestureCue(m,add(pad,[0,.26,0]),dst,t);
       ring(m,dst,.16+.04*Math.sin(t*6),0xf8d78d,"xz",.016,1,22);
     }

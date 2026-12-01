@@ -6,8 +6,10 @@ function makeGame(ctx){
   const stripeCenter=i=>samples[i*3+1];
   let heads, die, nap, trail, brushing, impression, brushGain, brushPan;
   let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed,dieTilt,tiltDrag,miss;
+  let alternate=true;
   const levels=[.34,.68,1.04], shades=[0xcf4e8f,0xe65fa3,0xed87ba];
   function reset(){
+    alternate=!alternate;
     const formations=[[0,1,0,1,2,1,0,1,0],[1,0,1,0,2,0,1,0,1],[2,1,2,1,0,1,2,1,2]];
     patterns=formations[Math.floor(Math.random()*formations.length)];
     values=patterns.map(()=>-1);held=-1;elapsed=0;selected=-1;shock=0;reached=0;
@@ -21,7 +23,8 @@ function makeGame(ctx){
   const all=()=>patterns.length;
   const band=i=>i===4?0:i%2===1?1:2;
   const available=i=>band(i)===crest;
-  const padTilt=i=>i===1?-.59:band(i)===2?(i%3===0?-1:1):0;
+  const practicePad=()=>alternate?7:1;
+  const padTilt=i=>i===practicePad()?(alternate?.59:-.59):band(i)===2?(i%3===0?-1:1)*(alternate?-1:1):0;
   const tiltNormal=i=>unit([-i*.39,1,0]);
   const tiltPoint=[0,.42,2.65];
   function tilt(next){
@@ -256,11 +259,13 @@ function makeGame(ctx){
         m.tube(add(tiltPoint,[0,-.12,0]),tiltPoint,.27,.24,0x8f536e,16,4);
         m.tube(tiltPoint,tip,.31,.27,0xdeaf84,20,4);
         m.sphere(tip,[.094,.064,.091],0xefd5a0,4,16,9);
-        if(crest===1&&values[1]<0&&dieTilt===0){
-          const [x,y,z]=samples[1];
-          const a=[x-.32,y+.16,z+.06],b=[x+.32,y-.13,z+.06];
+        const practice=practicePad(),angle=padTilt(practice);
+        if(crest===1&&values[practice]<0&&dieTilt===0){
+          const [x,y,z]=samples[practice];
+          const a=[x-.32,y+.03-angle*.21,z+.06],b=[x+.32,y+.03+angle*.21,z+.06];
           m.tube(a,b,.019,.019,0xffd890,8,1);
-          gestureCue(m,add(tip,[.26,.09,0]),add(tip,[-.32,.09,0]),t,0xffd891);
+          const side=Math.sign(angle);
+          gestureCue(m,add(tip,[-side*.26,.09,0]),add(tip,[side*.32,.09,0]),t,0xffd891);
         }
         ctx.mark("die-tilt","Tilt die · "+tiltName,add(tip,[.32,.085,.06]),()=>tilt(dieTilt===0?-1:dieTilt===-1?1:0),
           {kind:"dot",symbol:dieTilt===0?"↔":dieTilt<0?"↘":"↗"});

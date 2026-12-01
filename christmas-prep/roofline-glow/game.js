@@ -49,16 +49,17 @@ const requiredLanterns = ["porch", "farcrest", "wide"];
 const shortSag = .09, longSag = .56;
 const fullCable = 21.25;
 
-function obstacle(point, storm = false) {
+function obstacle(point, bough) {
   const [x, y, z] = point;
-  if (storm && x > 2.98 && x < 3.36 && y > 2.36 && y < 3.06 && z > -.08 && z < .40) return "snowy bough";
+  const [cx,cy,cz]=bough;
+  if(Math.abs(x-cx)<.22&&Math.abs(y-cy)<.44&&Math.abs(z-cz)<.28)return "snowy bough";
   if (x > -.10 && x < .79 && z > -.72 && z < .24 && y > 3.68 && y < 5.25) return "chimney";
   if (x > -.62 && x < -.28 && z > -2.44 && z < -2.01 && y > 2.77 && y < 3.22) return "snow guard";
   if (Math.abs(x) < 2.75 && Math.abs(z) < 2.68 && y > -.39 && y < roofHeight(z) + .045) return "roof";
   return "";
 }
 
-function measureCable(from, to, slack, storm = false) {
+function measureCable(from, to, slack, bough) {
   const a = chaletAnchors[from].point, b = chaletAnchors[to].point;
   const fall = slack ? longSag : shortSag, points = [];
   let hits = "", hitPoint = null, meters = 0;
@@ -67,7 +68,7 @@ function measureCable(from, to, slack, storm = false) {
     p[1] -= 4 * fall * t * (1 - t);
     if (points.length) meters += Math.hypot(...sub(p, points.at(-1)));
     if (i > 0 && i < 40 && !hits) {
-      hits = obstacle(p, storm);
+      hits = obstacle(p, bough);
       if (hits) hitPoint = p;
     }
     points.push(p);
@@ -79,13 +80,14 @@ function makeGame(ctx) {
   const view = {reel: -.29, porch: -.38, rafter: -.39, wrap: -1.45, crest: -.66, farcrest: -2.70, cold: -2.89,
     mid: -3.10, wide: -3.76, crown: -4.53, south: -5.41, branch: -5.31, fir: -5.31, star: -5.27};
   let path, segments, preview, slack, yaw, desiredYaw, spent, pulse, errorTime, resultTime, slingFrom, sway, result, turnAge;
-  let attempt = 0, storm;
-  const remaining = () => fullCable + (storm ? 1.70 : 0) - spent;
+  const boughPositions=[[3.17,2.71,.16],[2.21,3.67,-1.34]];
+  let attempt = 0, bough;
+  const remaining = () => fullCable + (bough===boughPositions[0] ? 1.70 : 0) - spent;
   const current = () => path.at(-1);
   const lights = () => requiredLanterns.filter(id => path.includes(id)).length;
   const progress = () => Math.min(.97, (lights() * 2 + segments.length * .26) / 9);
   const allowed = id => chaletLinks[current()].includes(id) && !path.includes(id);
-  const measure = (from,to,loose) => measureCable(from,to,loose,storm);
+  const measure = (from,to,loose) => measureCable(from,to,loose,bough);
   function stage() {
     if (path.includes("wide")) ctx.stage(3,3,"Light the fir");
     else if (path.includes("crest")) ctx.stage(2,3,"Cross the ridge");
@@ -94,7 +96,7 @@ function makeGame(ctx) {
   const lookToward = angle => { desiredYaw = angle + TAU * Math.round((yaw - angle) / TAU); };
 
   function reset() {
-    storm = attempt++ % 3 !== 2;
+    bough = boughPositions[attempt++%boughPositions.length];
     path = ["reel"]; segments = []; preview = null; slack = false; yaw = desiredYaw = view.reel;
     spent = 0; pulse = 0; errorTime = 0; resultTime = 0; slingFrom = null; sway = 0; result = false; turnAge = 0;
     stage(); ctx.ui("Tap the porch lantern.", 0);
@@ -177,7 +179,7 @@ function makeGame(ctx) {
     if (Math.abs(dot(right, offset)) * h / lens > w - 38 ||
         dot(up, offset) * h / lens > h - 224 || dot(up, offset) * h / lens < -h + 68) return false;
     for (let i = 1; i < 29; i++) {
-      if (obstacle(lerpPoint(eye, point, i / 30),storm)) return false;
+      if (obstacle(lerpPoint(eye, point, i / 30),bough)) return false;
     }
     return true;
   }
@@ -233,11 +235,10 @@ function makeGame(ctx) {
     for (const line of segments) drawCable(m, line, false, t);
     if (preview) drawCable(m, preview, true, t);
     if(path.length===1&&!preview)gestureCue(m,chaletAnchors.reel.point,chaletAnchors.porch.point,t,0xffc26d);
-    if(storm){
-      m.tube([3.90,2.33,2.18],[3.21,2.68,.16],.10,.047,0x78604b,10,5);
-      m.sphere([3.16,2.71,.16],[.22,.31,.30],0x12685e,0,19,11);
-      m.sphere([3.17,2.92,.15],[.19,.13,.26],0xa8d2f3,6,17,10);
-    }
+    const branchRoot=bough===boughPositions[0]?[3.90,2.33,2.18]:[3.68,3.28,-.32];
+    m.tube(branchRoot,bough,.10,.047,0x78604b,10,5);
+    m.sphere(bough,[.23,.36,.30],0x12685e,0,19,11);
+    m.sphere(add(bough,[0,.23,0]),[.20,.16,.26],0xa8d2f3,6,17,10);
     chaletAtmosphere(m, t, resultTime);
 
     if (result) return;
