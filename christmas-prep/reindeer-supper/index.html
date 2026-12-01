@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Feed the sleigh team along three moving stall lanes.">
+<title>Reindeer Supper</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+<script defer src="engine.js"></script>
+<script defer src="runtime.js"></script>
+</head>
+<body>
+<main id="game" aria-label="Reindeer Supper">
+  <canvas id="world" aria-hidden="true"></canvas>
+  <header id="hud">
+    <h1>Reindeer Supper</h1>
+    <p id="hint" aria-live="polite"></p>
+    <button id="help" type="button" aria-label="Show current hint" aria-controls="hint" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.15 8.25a2.88 2.88 0 1 1 4.96 2c-1.25 1-2.12 1.42-2.12 3.05m.01 3.7h.01"/></svg></button>
+    <div id="meter" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="fill"></span></div>
+    <button id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="waves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="slash" d="m15 10 5 5m0-5-5 5"/></svg></button>
+  </header>
+  <section id="targets" aria-label="Scene controls"></section>
+  <footer id="controls"></footer>
+  <section id="outcome" aria-labelledby="ending" hidden>
+    <p class="eyebrow">COMPLETE</p><h2 id="ending" tabindex="-1"></h2><p id="result"></p><button type="button" id="replay">Play again</button>
+  </section>
+  <p id="failure" role="alert" hidden>This game needs a browser with WebGL.</p>
+</main>
+</body>
+</html>

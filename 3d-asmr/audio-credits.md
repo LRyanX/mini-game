@@ -2,6 +2,8 @@
 
 Each game packages edited mono samples locally. The browser places the contact at the corresponding left or right position and uses a separate low-level reflection bus. Recorded action layers remain independent of tuned oscillator tones. All recordings below are released under CC0 on their linked source pages.
 
+Soap Slice Studio and Paper Peel Gallery use the fabric recording as a soft contact layer. Porcelain Orbit uses the glass tap, Rain Observatory uses the water drops, and Sand Tide Garden uses the sanding recording. Each combines that texture with original synthesized audio for the objects and actions in its scene.
+
 - Water stream and drops — [Pouring water in a glass by DenysFontanarosa](https://freesound.org/people/DenysFontanarosa/sounds/579752/)
 - Glass touches — [Glass Tap by zembacraftworks](https://freesound.org/people/zembacraftworks/sounds/427389/)
 - Fabric, brushing and oil application — [Fabric petting – slow by conk0018](https://freesound.org/people/conk0018/sounds/713009/)

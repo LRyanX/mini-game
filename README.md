@@ -1,6 +1,6 @@
 # Mini Games
 
-Standalone portrait 3D H5 games organized by brief. Each game includes its own WebGL scene, English controls, sound and replay. Open any game’s `index.html` in a modern browser, or run `python3 -m http.server 8000` from the repository root.
+Standalone portrait 3D H5 games organized by brief. Each game includes its own WebGL scene, English controls, sound and replay. Run `python3 -m http.server 8000` from the repository root, then open a game directory at `http://localhost:8000`.
 
 ## Codex Skill
 
@@ -17,6 +17,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Parcel Fold](christmas-prep/parcel-fold/) | Pack four Christmas toys into the crate, fold the foil paper and tie it at the right tension |
 | [Cookie Icing](christmas-prep/cookie-icing/) | Pipe two icing layers, then match pearl, holly and heart decorations to the copper outlines |
 | [Santa's Sleigh Run](christmas-prep/mantel-express/) | Choose routes across two 3D valleys and time gift drops into five chimneys |
+| [Evergreen Hoist](christmas-prep/evergreen-hoist/) | Swing a crane hook over gantry bars and steady four loads over increasingly high collars |
+| [Snowplow Eve](christmas-prep/snowplow-eve/) | Plan a route up a mountain village and use turnouts to unload the plow between drifts |
+| [Reindeer Supper](christmas-prep/reindeer-supper/) | Time nine servings across chutes with different flight times and moving bowls |
+| [Star Window](christmas-prep/star-window/) | Turn stained-glass prisms and lift a shutter to land three beams on their matching outlines |
+| [Nutcracker Workshop](christmas-prep/nutcracker-workshop/) | Rotate the figure to find hidden sockets and match eight wooden parts to their peg profiles |
 
 ## 3D ASMR
 
@@ -29,6 +34,11 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Chime Bench](3d-asmr/chime-bench/) | Tune three bronze chimes, replay two melodies and strike the closing chords |
 | [Quiet Pour](3d-asmr/quiet-pour/) | Pour blue and rose layers and let the meniscus settle at the etched marks |
 | [Cedar Turn](3d-asmr/cedar-turn/) | Shape the cedar with flat and V blades, sand along the grain and work in the oil |
+| [Soap Slice Studio](3d-asmr/soap-slice-studio/) | Cut nine satin slices along scored lines on three bars at different heights and angles |
+| [Paper Peel Gallery](3d-asmr/paper-peel-gallery/) | Pull six curling paper strips and turn the frame to expose the next working face |
+| [Porcelain Orbit](3d-asmr/porcelain-orbit/) | Roll a marble around ceramic posts and settle it in six glowing recesses |
+| [Rain Observatory](3d-asmr/rain-observatory/) | Move between listening seats and adjust shutters to blend roof, leaf and pool rain |
+| [Sand Tide Garden](3d-asmr/sand-tide-garden/) | Follow grain markers to rake six furrows across three sloped terraces |
 
 ## Black Friday
 
