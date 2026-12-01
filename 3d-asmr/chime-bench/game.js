@@ -4,8 +4,9 @@ function makeGame(ctx){
   const names=["G","A","B","C","D","E","F"];
   const xs=[-1.49,0,1.49], colors=[0xbc773d,0xc8a640,0xc77d53];
   const players=[1,2,4], depth=[-.22,1.06,.40];
-  const floorStops=[[-1.53,.27,1.49],[0,.15,2.85],[1.53,.27,1.49],[0,.15,2.24]];
+  const floorStops=[[-1.53,.27,1.49],[0,.15,2.50],[1.53,.27,1.49],[0,.15,2.24]];
   const stopNames=["Left listening mat","Middle listening mat","Right listening mat","Ensemble mat"];
+  const notesInPlace=()=>phase==="phrase"&&movement===0;
   let station,listener;
   let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord, beat;
   const timed=()=>phase==="phrase"&&movement===2&&cursor>=3;
@@ -31,7 +32,8 @@ function makeGame(ctx){
     else ctx.ui("Reach all three chimes from the large mat.",progress());
   }
   function canReach(i){
-    return Math.hypot(xs[i]-listener[0],depth[i]-listener[2])<(phase==="tune"?1.92:2.94);
+    const reach=notesInPlace()?(i===1?1.52:1.88):phase==="tune"?1.92:2.94;
+    return Math.hypot(xs[i]-listener[0],depth[i]-listener[2])<reach;
   }
   function camera(){
     const side=listener[0]*.39,forward=(2.85-listener[2])*.38;
@@ -39,7 +41,7 @@ function makeGame(ctx){
   }
   function outOfReach(i){
     const at=xs[i]<-.1?"left":xs[i]>.1?"right":"middle";
-    ctx.ui(phase==="tune"?"Step onto the "+at+" mat to reach this chime.":"Use the large ensemble mat to reach all the chimes.",phase==="tune"?verified.filter(Boolean).length*.4/3:progress());
+    ctx.ui(phase==="tune"||notesInPlace()?"Step onto the "+at+" mat to reach this chime.":"Use the large ensemble mat to reach all the chimes.",phase==="tune"?verified.filter(Boolean).length*.4/3:progress());
     ctx.foley("grit",{amount:.24,pan:xs[i]*.26,rate:.66});
   }
   function setup(m){
@@ -119,7 +121,7 @@ function makeGame(ctx){
   }
   function play(i,verify){
     if(phase==="done"||playback)return;
-    if(!canReach(i)||(phase==="phrase"&&station!==3)){outOfReach(i);return;}
+    if(!canReach(i)||(phase==="phrase"&&!notesInPlace()&&station!==3)){outOfReach(i);return;}
     if(phase==="phrase"){
       ringTone(i);
       if(timed()&&chord===0&&!beatOpen()){
@@ -201,18 +203,17 @@ function makeGame(ctx){
   function draw(m,t,dt){
     brief=Math.max(0,brief-dt);
     if(phase!=="done"){
-      const stops=phase==="tune"?[0,1,2]:[3];
+      const walk=notesInPlace(),stops=phase==="tune"||walk?[0,1,2]:[3];
+      const destination=walk?players.indexOf(phrase[cursor]):phase==="tune"?active:3;
+      const ahead=destination>=0&&(destination===3?station!==3:!canReach(destination));
       stops.forEach(i=>{
         const p=floorStops[i],radius=i===3?.39:.28;
-        const at=station===i;
+        const at=station===i,glow=ahead&&i===destination&&!playback;
         m.tube(add(p,[0,-.07,0]),p,radius,radius,at?0x6ea98d:0x436a60,24,8);
-        ring(m,add(p,[0,.025,0]),radius*.90,at?0xbfe7a5:0xdab578,"xz",.019,at?1:4,29);
-        if(!at)ctx.mark("stop"+i,stopNames[i],add(p,[0,.081,.08]),()=>stepTo(i),{kind:"dot",symbol:"⇥"});
+        ring(m,add(p,[0,.025,0]),radius*.90+(glow?.025*Math.sin(t*5):0),at?0xbfe7a5:glow?0xffdc91:0xdab578,"xz",glow?.027:.019,at||glow?1:4,29);
+        if(!at)ctx.mark("stop"+i,stopNames[i],add(p,[0,.081,.08]),()=>stepTo(i),{kind:"dot",symbol:glow?"✦":"⇥"});
       });
-      if((phase==="tune"&&!canReach(active))||(phase==="phrase"&&station!==3)){
-        const i=phase==="phrase"?3:active;
-        gestureCue(m,add(listener,[0,.14,0]),add(floorStops[i],[0,.14,0]),t,0xf4cc82);
-      }
+      if(ahead&&!playback&&(phase==="tune"||walk&&cursor===0))gestureCue(m,add(listener,[0,.10,0]),add(floorStops[destination],[0,.10,0]),t,0xf4cc82);
     }
     xs.forEach((x,i)=>{
       const r=Math.max(0,ringing[i]-dt);ringing[i]=r;
@@ -238,6 +239,10 @@ function makeGame(ctx){
       }
       if(r>.28)ctx.light(at(y-.39,.31),[0xffce89,0xf6d99e,0xffb980][i],r*.85);
       const activeTone=(phase==="tune"&&i===active&&canReach(i))||r>.76;
+      if(notesInPlace()&&players[i]===phrase[cursor]&&!playback){
+        const ready=canReach(i),p=at(y-.62,.07);
+        ring(m,p,.30,ready?0xa8e1bc:0xe8b978,"xy",.009,1,24);
+      }
       ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,z+.32],()=>play(i,true),{kind:activeTone?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
     });
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
@@ -245,17 +250,20 @@ function makeGame(ctx){
     if(phase==="tune"){
       const x=xs[active],z=depth[active]+.71;
       const y=n=>1.07+n*.145;
+      const targetPeg=[x+.41,y(notes[active]),z+.055],actualPeg=[x+.41,y(pegs[active]),z+.055];
       m.tube([x+.41,1.06,z],[x+.41,1.99,z],.021,.021,0x88714d,10,4);
       for(let i=0;i<7;i++)m.sphere([x+.41,y(i),z+.012],[.020,.016,.019],0xc7a66a,4,8,6);
       star(m,[x+.41,y(notes[active]),z+.029],.055,0xffd680,"xy",1);
       m.sphere([x+.41,y(pegs[active]),z+.065],[.039,.039,.018],0x8ce1c6,1,13,7);
+      ctx.mark("pitch-reference","Gold pitch on the gauge",targetPeg,()=>{},{kind:"trace"});
+      ctx.mark("pitch-current","Teal pitch on the gauge",actualPeg,()=>{},{kind:"trace"});
       if(!verified.some(Boolean)&&!brief)gestureCue(m,[0,.50,1.27],[x,2.03,depth[active]+.36],t,0xe7c879);
       ctx.mark("ref","Play reference "+names[notes[active]],[0,.42,1.84],()=>{
         brief=.6;
         ctx.foley("tap",{amount:.28,pan:0,rate:.76});
         ctx.cue(pitches[notes[active]],1.25,"bell",.61,.020);
         ctx.cue(pitches[notes[active]]*2,.59,"bell",.20,.043);update();
-      });
+      },{kind:"dot",symbol:"♪"});
       ctx.control("low","− Lower",()=>adjust(-1),{disabled:pegs[active]===0||verified[active]});
       ctx.control("high","+ Raise",()=>adjust(1),{disabled:pegs[active]===6||verified[active]});
     }else{

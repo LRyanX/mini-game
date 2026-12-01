@@ -33,10 +33,8 @@ function makeGame(ctx){
   let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime, seam, threaded, threading;
   function reset(){
     cargo=[];turned=false;packFlash=null;dragFrom=null;preview=null;viewBlend=0;carried=null;settled=false;
-    queue=[...items].sort((a,b)=>a.label.localeCompare(b.label));
-    for(let j=queue.length-1;j>0;j--){
-      const k=Math.floor(Math.random()*(j+1));[queue[j],queue[k]]=[queue[k],queue[j]];
-    }
+    const shortFirst=Math.random()<.5;
+    queue=[items[shortFirst?2:3],items[0],items[1],items[shortFirst?3:2]];
     first=Math.floor(Math.random()*4);
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
@@ -183,7 +181,7 @@ function makeGame(ctx){
       packFlash={x,z,left:.54};ctx.cue(135,.25,"wood",.62);ctx.ui("That won't fit. Rotate or lift the last toy.",cargo.length/8);return;
     }
     if(!flat||!clears){
-      packFlash={x,z,left:.65,height:true};
+      packFlash={x,z,w,d,left:.94,height:true,tooTall:flat,top:point(x,z)[1]+y+gift.height};
       ctx.cue(158,.29,"wood",.62);ctx.ui(flat?"Too tall for the lid here. Find the deep pocket.":"The toy rocks across the step. Find a level pocket.",cargo.length/10);return;
     }
     const p=add(point(x+(w-1)*.5,z+(d-1)*.5),[0,y,0]);
@@ -243,7 +241,27 @@ function makeGame(ctx){
     const g=queue[cargo.length],w=turned?g.d:g.w,d=turned?g.w:g.d;
     const pad=shelf(), spare=add(pad,[0,.035*Math.sin(t*5),0]);
     toy(m,g,carried||spare,w,d,turned);
-    if(cargo.length===0&&!carried)gestureCue(m,add(pad,[0,.26,0]),add(point(1,2),[0,.17,0]),t);
+    if(cargo.length===0&&!carried){
+      const landing=g.d===1&&g.w===3?[1,3]:[.5,2];
+      const dst=add(point(...landing),[0,liner[1]+.16,0]);
+      gestureCue(m,add(pad,[0,.26,0]),dst,t);
+      ring(m,dst,.16+.04*Math.sin(t*6),0xf8d78d,"xz",.016,1,22);
+    }
+    if(packFlash?.height){
+      const f=packFlash,foot=point(f.x+(f.w-1)/2,f.z+(f.d-1)/2);
+      if(f.tooTall){
+        const edge=add(foot,[0,lidY-foot[1],0]);
+        ring(m,edge,.24+.06*Math.sin(t*8),0xff967c,"xz",.023,1,24);
+        m.tube(edge,add(edge,[0,f.top-lidY+.08,0]),.023,.012,0xffbd8c,7,1);
+        ctx.light(edge,0xff746f,.63*f.left);
+      }else{
+        for(let z=f.z;z<f.z+f.d;z++)for(let x=f.x;x<f.x+f.w;x++){
+          const p=floorPoint(x,z);
+          if(raised(x,z))ring(m,add(p,[0,.051,0]),.16,0xff9b83,"xz",.015,1,18);
+          else gestureCue(m,add(p,[0,.24,0]),add(p,[0,.02,0]),t,0xffd091);
+        }
+      }
+    }
     ctx.mark("current","Rotate "+g.label,add(pad,[0,.31,.31]),()=>{turned=!turned;ctx.cue(241,.23,"paper",.61);},{kind:"active",caption:"↻ "+g.label});
     if(cargo.length)ctx.control("unpack","Lift last toy",()=>{
       cargo.pop();turned=false;packFlash=null;ctx.cue(214,.21,"paper",.61);ctx.ui("Try the fit in a different space.",cargo.length/8);

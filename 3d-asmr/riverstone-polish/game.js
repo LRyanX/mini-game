@@ -10,11 +10,11 @@ function makeGame(ctx){
   const landmarks=[[0,.49],[-.96,.40],[1.16,.38],[2.79,.26],[-.38,-.92],[2.73,-.88],[.28,.88],[2.62,.74]];
   const colors=[0xa9d690,0x9edaff,0xa0f7d9], names=["Brush","Salt pick","Buff pad"];
   const seamFaces=[[0,1,2],[3,6,7],[4,5]];
-  let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale, touch;
+  let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale, touch, orbiting;
   function reset(){
     const salt=Math.random()<.5?[1,3,5]:[2,3,4];
     patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
-    state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;touch=null;
+    state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;touch=null;orbiting=false;
     ctx.stage(1,3,"Clean the crown seams");
     ctx.ui("Brush moss. Pick blue crystals.",0);
   }
@@ -99,7 +99,7 @@ function makeGame(ctx){
     }
   }
   function choose(i){
-    state=i;contact=-1;previous=null;touch=null;
+    state=i;contact=-1;previous=null;touch=null;orbiting=false;
     for(const name of ["brush","rinse","polish"])ctx.stopTexture(name);
     const sounds=["brush","grit","polish","grit","glass"];
     ctx.foley(sounds[i],{amount:.30,pan:i===0?-.46:i===2?.45:0,rate:.82+i*.07});
@@ -148,7 +148,7 @@ function makeGame(ctx){
     }else ctx.ui(need===2?"Buff the jade seam.":need===4?"Rinsing away grit…":need===1?"Lifting the salt…":"Brushing the moss…",ratio());
   }
   function gesture(phase,p,project){
-    if(phase==="end"){previous=null;contact=-1;return;}
+    if(phase==="end"){previous=null;contact=-1;orbiting=false;return;}
     if(phase==="down"){
       previous=p;
       if(state===3)return;
@@ -159,13 +159,18 @@ function makeGame(ctx){
         const q=project(surface(site.a,site.e,.025)),d=Math.hypot(q[0]-p[0],q[1]-p[1]);
         if(d<closest){contact=i;closest=d;}
       }
-      if(contact<0)ctx.ui(orientationHint(),ratio());
+      if(contact<0){
+        const pivot=project(center);
+        const radius=Math.hypot((p[0]-pivot[0])*.69,p[1]-pivot[1]);
+        orbiting=radius>62&&radius<131;
+        ctx.ui(orientationHint(),ratio());
+      }
       return;
     }
     if(!previous)return;
     const dx=p[0]-previous[0],dy=p[1]-previous[1],distance=Math.hypot(dx,dy);
     previous=p;
-    if(state===3){
+    if(state===3||orbiting){
       yawGoal+=dx*.014;
       pitchGoal=clamp(pitchGoal-dy*.014,-1.37,1.37);
       if(time>=cueAt&&distance>2){ctx.foley("grit",{amount:Math.min(.41,.16+distance*.006),rate:.63,pan:Math.max(-.46,Math.min(.46,dx*.02))});cueAt=time+.21;}
@@ -342,7 +347,23 @@ function makeGame(ctx){
     }
     if(!done){
       if(patches.some(p=>p.clear===1))ctx.control("rinse","Rinse",()=>choose(4),{kind:state===4?"active":"label"});
-      ctx.control("turn",state===3?"Turning · drag stone":"Turn stone",()=>choose(3),{kind:state===3?"active":"label"});
+      const handle=[-1.53,.43,.91],stage=nextFace();
+      const needsView=stage>=1&&!seamFaces[stage].some(i=>patches[i].shine<1&&exposed(patches[i]));
+      ring(m,handle,needsView?.22:.15,needsView?0xc4f8d0:0x536f78,"xz",.017,needsView?1:4,24);
+      ctx.mark("turn",state===3?"Turning · drag stone":"Turn stone",handle,()=>choose(3),{kind:"dot",symbol:"↻"});
+      if(needsView||state===3){
+        let last;
+        for(let k=0;k<=12;k++){
+          const a=-.62+k*.12;
+          const p=stage<2?[Math.sin(a)*1.78,1.05,center[2]+Math.cos(a)*1.34]:[.16,1.22+Math.sin(a)*1.06,center[2]+Math.cos(a)*1.29];
+          if(last)m.tube(last,p,.014,.012,0xbcf2ce,5,1);
+          if(k%3===0){
+            const strength=.018+.035*Math.sin(t*3-k*.29)**6;
+            m.sphere(p,[strength,strength,strength],0xd3f6c9,1,9,6);
+          }
+          last=p;
+        }
+      }
     }
     for(let i=0;i<11;i++){
       const a=i/11*TAU+t*.13,r=2.35+.19*Math.sin(t*.56+i*2.31),h=.24+((t*.21+i*.44)%1.23);

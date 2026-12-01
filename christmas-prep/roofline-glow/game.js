@@ -78,7 +78,7 @@ function measureCable(from, to, slack, storm = false) {
 function makeGame(ctx) {
   const view = {reel: -.29, porch: -.38, rafter: -.39, wrap: -1.45, crest: -.66, farcrest: -2.70, cold: -2.89,
     mid: -3.10, wide: -3.76, crown: -4.53, south: -5.41, branch: -5.31, fir: -5.31, star: -5.27};
-  let path, segments, preview, slack, yaw, desiredYaw, spent, pulse, errorTime, resultTime, slingFrom, sway, result;
+  let path, segments, preview, slack, yaw, desiredYaw, spent, pulse, errorTime, resultTime, slingFrom, sway, result, turnAge;
   let attempt = 0, storm;
   const remaining = () => fullCable + (storm ? 1.70 : 0) - spent;
   const current = () => path.at(-1);
@@ -96,7 +96,7 @@ function makeGame(ctx) {
   function reset() {
     storm = attempt++ % 3 !== 2;
     path = ["reel"]; segments = []; preview = null; slack = false; yaw = desiredYaw = view.reel;
-    spent = 0; pulse = 0; errorTime = 0; resultTime = 0; slingFrom = null; sway = 0; result = false;
+    spent = 0; pulse = 0; errorTime = 0; resultTime = 0; slingFrom = null; sway = 0; result = false; turnAge = 0;
     stage(); ctx.ui("Tap the porch lantern.", 0);
   }
 
@@ -118,7 +118,8 @@ function makeGame(ctx) {
     path.push(id); segments.push(segment); spent += segment.meters; preview = null;
     stage();
     slack = false; pulse = 1; sway = .26;
-    lookToward(view[id] ?? yaw);
+    turnAge=0;
+    lookToward(id === "farcrest" ? view.crest-.42 : view[id] ?? yaw);
     ctx.cue(338 + lights() * 52, .35, "wood", .59);
     if (chaletAnchors[id].color) {
       ctx.cue(476 + lights() * 85, .6, "bell", .59, .09);
@@ -217,6 +218,7 @@ function makeGame(ctx) {
 
   function draw(m, t, dt) {
     yaw = lerp(yaw, desiredYaw, reduced ? 1 : Math.min(1, dt * 7.0));
+    turnAge += dt;
     pulse = Math.max(0, pulse - dt * 1.85);
     errorTime = Math.max(0, errorTime - dt * 2);
     sway = Math.max(0, sway - dt);
@@ -250,12 +252,29 @@ function makeGame(ctx) {
       ctx.mark("anchor-" + id, (selected ? "Clip " : "Preview ") + chaletAnchors[id].name,
         add(p, [0, .12, 0]), () => choose(id), {kind: "dot", symbol});
     }
-    if (preview) ctx.control("tension", slack ? "Pull taut" : "Give slack", changeTension);
+    if (preview) {
+      const p=preview.points[20];
+      const grip=add(p,[0,.15,.02]);
+      ring(m,grip,.101+.020*Math.sin(t*5),0xf1c58a,"xy",.015,1,22);
+      if(preview.hits&&current()!=="wide"){
+        const next=measure(current(),preview.id,!slack).points[20];
+        gestureCue(m,grip,add(next,[0,.15,.02]),t,0xffd38d);
+      }
+      ctx.mark("tension",slack?"Pull taut":"Give slack",grip,changeTension,{kind:"dot",symbol:slack?"↑":"↓"});
+    }
     if (segments.length || preview) ctx.control("undo", preview ? "Cancel" : "Undo", undo);
-    if (!visible) ctx.control("look", "Show next hooks", () => {
-      const next = chaletLinks[current()].find(allowed);
-      if (next) lookToward(view[next] ?? yaw + .95);
-    });
+    const rearHidden=current()==="farcrest"&&!inView(add(chaletAnchors.mid.point,[0,.09,0]));
+    if ((!visible||rearHidden)&&!preview) {
+      const next=rearHidden?"mid":chaletLinks[current()].find(allowed);
+      if(next){
+        const goal=(view[next]??yaw+.95)+TAU*Math.round((yaw-(view[next]??yaw+.95))/TAU);
+        const sign=Math.sign(yaw-goal)||1;
+        const p=[Math.sin(yaw+.16*sign)*4.45,1.24,Math.cos(yaw+.16*sign)*4.45];
+        const q=[Math.sin(yaw+.40*sign)*4.45,1.38,Math.cos(yaw+.40*sign)*4.45];
+        if(current()!=="wide"||turnAge>4)gestureCue(m,p,q,t,0xffd396);
+        ctx.mark("look","Show next hooks",q,()=>lookToward(goal),{kind:"dot",symbol:sign<0?"‹":"›"});
+      }
+    }
   }
 
   return {reset, setup: buildChalet, draw, camera, gesture};

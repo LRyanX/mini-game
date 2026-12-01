@@ -41,6 +41,7 @@ function makeGame(ctx) {
   const mount = () => [nose[0] + .45, height + .32, nose[2] + .02];
   const emitter = () => [nose[0] - .09, height - .12, nose[2] - .01];
   const jetX = () => gentle ? -.37 : -.67, jetZ = () => gentle ? -.09 : -.17;
+  const liftGrip = () => [-1.20,height+.39,-.76];
 
   function camera() {
     const end = Math.min(1, resultTime * .36), radius = 11.65 + end * .52;
@@ -94,6 +95,8 @@ function makeGame(ctx) {
     if (holding || settling || finished()) return;
     if (phase === "down") {
       if (navigation) { grip = {screen: p}; return; }
+      const step=project(liftGrip());
+      if(Math.hypot(step[0]-p[0],step[1]-p[1])<25){grip={lift:p};return;}
       const h = project(mount());
       if (Math.hypot(h[0] - p[0], h[1] - p[1]) > 74) return;
       const start = rayToPlane(p, height);
@@ -101,6 +104,11 @@ function makeGame(ctx) {
     } else if (phase === "end") {
       grip = null;
     } else if (grip) {
+      if(grip.lift){
+        const delta=p[1]-grip.lift[1];
+        if(Math.abs(delta)>28&&lifted===(delta>0))changeLift();
+        return;
+      }
       if (navigation) {
         cameraGoal = clamp(cameraGoal - (p[0] - grip.screen[0]) * .009, -.48, .61);
         grip.screen = p;
@@ -283,6 +291,26 @@ function makeGame(ctx) {
       gestureCue(m,add(handle,[0,.25,.07]),add(handle,[-.79,.20,-.37]),t,0xffdf9c);
     }
     ctx.mark("handle", "Move the brass spout", add(handle, [.15, .23, .11]), () => {}, {kind: "trace"});
+    if(!finished()&&!holding&&!settling){
+      const grip=liftGrip(),other=add(grip,[0,lifted?-.81:.81,0]);
+      const needsHigh=activeGlass()===1&&!lifted;
+      if(needsHigh){
+        gestureCue(m,grip,other,t,0xffe3a2);
+        ring(m,other,.10+.02*Math.sin(t*5),0xffe2a2,"xy",.012,1,21);
+      }
+      m.tube(grip,other,.020,.019,0xc29263,8,4);
+      m.tube(grip,add(grip,[.24,0,.15]),.038,.034,0xdcb177,9,4);
+      m.sphere(grip,[.074,.077,.064],needsHigh?0xffd781:0xc49a63,needsHigh?1:4,14,8);
+      ctx.mark("lift",lifted?"Lower spout":"Raise spout",add(grip,[.30,.02,.04]),changeLift,{kind:"dot",symbol:lifted?"↓":"↑"});
+      if(activeGlass()===2&&findTarget().i!==2){
+        const g=glasses[2],lip=[g.x,g.y+g.height+.045,g.z];
+        ring(m,lip,g.radius*.78+.023*Math.sin(t*4),0xffdda4,"xz",.011,1,28);
+        for(let i=0;i<4;i++){
+          const a=i*TAU/4;
+          m.gem(lip[0]+Math.cos(a)*g.radius*.75,lip[1]+.014,lip[2]+Math.sin(a)*g.radius*.75,.025,.037,.025,0xf9d298,4,a,1);
+        }
+      }
+    }
     for (let f = 0; f < 2; f++) drawFlask(m, flaskPositions[f], waterColors[f], color === f);
     if(layers[0]===2){
       const valve=[1.85,.32,2.30];
@@ -290,11 +318,12 @@ function makeGame(ctx) {
       m.sphere(valve,[.11,.08,.11],gentle?0x56c8ac:0xe2a849,9,24,12);
       const spoke=gentle?[0,.028,.17]:[.17,.028,0];
       m.tube(sub(valve,spoke),add(valve,spoke),.029,.029,0xe9b877,13,4);
+      if(activeGlass()===1&&lifted&&!gentle)ring(m,add(valve,[0,.065,0]),.20+.039*Math.sin(t*6),0xffdf8e,"xz",.012,1,24);
       if(!holding&&!settling)ctx.mark("valve",gentle?"Full flow":"Fine flow",add(valve,[0,.03,.22]),()=>{
         gentle=!gentle;messageKind="";
         ctx.foley("glass",{amount:.33,rate:gentle?.86:.73,pan:.49});
         ctx.ui(gentle?"Fine flow. Realign the shorter stream.":"Full flow. Realign the longer stream.",progress());
-      },{kind:"label",caption:gentle?"Fine flow ▾":"Full flow ▾"});
+      },{kind:"dot",symbol:gentle?"·":"≋"});
     }
     if (!holding && !settling) {
       for (let f = 0; f < 2; f++) {
@@ -302,7 +331,6 @@ function makeGame(ctx) {
         ctx.mark("flask"+f, f === 0 ? "Blue flask" : "Rose flask", add(p, [0, -.068, .28]),
           () => touchFluid(f), {kind: "dot", symbol: f === 0 ? "●" : "◆"});
       }
-      ctx.control("lift", lifted ? "Lower spout" : "Raise spout", changeLift);
       ctx.control("side", navigation ? "Return to pouring" : "Orbit", () => {
         navigation = !navigation; grip = null;
         if (!navigation) cameraGoal = .27;

@@ -17,6 +17,8 @@ function makeGame(ctx){
   let order, decor, selected, casing, trimOrder, turn, sockets;
   let aboveRack,viewLift,viewDrag;
   const rackGuard={x:0,y:2.21,z:-1.11,width:1.72,height:1.22,depth:.14};
+  const lowGuard={...rackGuard,y:1.83,height:1.02};
+  const activeGuard=()=>cookie===2?lowGuard:cookie===5?rackGuard:null;
   const base=[0xc48551,0x98603d,0xb77845];
   let cookie, dot, points, all, dragging, dir, trace, slips, breaks, edge, glazed, showcase, tipAt, tipCookie, stroke, icingAge, candyAge;
   function reset(){
@@ -40,12 +42,13 @@ function makeGame(ctx){
     points=all[0];ctx.stage(1,3,"Pipe the cookie outlines");ctx.ui("Drag along the icing guide.",0);
   }
   function hiddenByRack(p){
-    if(cookie!==5)return false;
+    const guard=activeGuard();
+    if(!guard)return false;
     const {eye}=camera();
-    const z=rackGuard.z+rackGuard.depth/2;
+    const z=guard.z+guard.depth/2;
     if(p[2]>=z)return false;
     const q=lerpPoint(eye,p,(z-eye[2])/(p[2]-eye[2]));
-    return Math.abs(q[0]-rackGuard.x)<rackGuard.width/2&&Math.abs(q[1]-rackGuard.y)<rackGuard.height/2;
+    return Math.abs(q[0]-guard.x)<guard.width/2&&Math.abs(q[1]-guard.y)<guard.height/2;
   }
   function setRackView(above){
     aboveRack=above;
@@ -138,6 +141,7 @@ function makeGame(ctx){
     if(dot===points.length){
       ctx.sparkle(p,shade[cookie%3],11);
       dot=0;cookie++;slips=0;edge=false;
+      if(cookie===3)aboveRack=false;
       points=all[cookie];trace=null;dragging=false;
       if(cookie===3)ctx.stage(2,3,"Pipe the fine accents");
       if(cookie===5)ctx.ui("The rack guard is in the way. Look above it.",.65);
@@ -159,7 +163,7 @@ function makeGame(ctx){
     if(cookie===6)return;
     if(phase==="down"){
       const a=project(points[Math.max(0,dot-1)]),b=project(points[dot]);
-      if(cookie===5&&(hiddenByRack(points[dot])||hiddenByRack(points[Math.max(0,dot-1)])||distance(s,a,b)>35)){
+      if(activeGuard()&&(hiddenByRack(points[dot])||hiddenByRack(points[Math.max(0,dot-1)])||distance(s,a,b)>35)){
         viewDrag=s;return;
       }
       if(cookie>=3&&dot>0){
@@ -234,13 +238,21 @@ function makeGame(ctx){
     candyAge=candyAge.map(v=>Math.max(0,v-dt));
     const oven=[-2.16,1.02,-4.68];
     ctx.light(oven,0xffa267,.72+.13*Math.sin(t*5.2));
-    if(cookie===5){
-      const g=rackGuard;
+    const g=activeGuard();
+    if(g){
       m.box(g.x,g.y,g.z,g.width,g.height,g.depth,0x905950,0,5);
       m.box(g.x,g.y+g.height/2,g.z,g.width+.10,.067,g.depth+.047,0xdaaa69,0,4);
       for(const side of [-1,1])m.tube([side*.89,1.06,g.z],[side*.89,g.y+g.height/2,g.z],.034,.034,0xa57b5a,10,4);
-      if(!aboveRack)gestureCue(m,[.04,2.32,-.98],[.04,3.22,-.98],t,0xffd28b);
-      ctx.control("rack-view",aboveRack?"Lower view":"Look above rack",()=>setRackView(!aboveRack));
+      const at=[1.00,g.y+g.height*.30,g.z+.15], cap=add(at,[0,.45,0]);
+      m.tube(add(at,[0,-.32,0]),cap,.034,.034,0xbf8b56,10,4);
+      const knob=add(at,[0,aboveRack?.32:-.10,.045]);
+      m.sphere(knob,[.096,.10,.075],0xf5c781,4,16,10);
+      const blocked=hiddenByRack(points[dot])||hiddenByRack(points[Math.max(0,dot-1)]);
+      if(!aboveRack&&blocked){
+        gestureCue(m,add(at,[0,-.13,.09]),add(cap,[0,.19,.09]),t,0xffd28b);
+        ctx.light(knob,0xffd590,.54+.35*Math.sin(t*4)**2);
+      }
+      ctx.mark("rack-view",aboveRack?"Lower view":"Look above rack",knob,()=>setRackView(!aboveRack),{kind:"dot",symbol:aboveRack?"↓":"↑"});
     }
     for(let i=0;i<9;i++){
       const q=(t*.79+i*.128)%1;
@@ -316,7 +328,7 @@ function makeGame(ctx){
     const still=GAME.camera;
     const blend=showcase*showcase*(3-2*showcase);
     return {
-      eye:lerpPoint(lerpPoint(still.eye,[1.15,13.2,3.80],viewLift),[4.3,6.8,9.6],blend),
+      eye:lerpPoint(lerpPoint(still.eye,[1.15,cookie===2?11.85:13.2,cookie===2?4.30:3.80],viewLift),[4.3,6.8,9.6],blend),
       at:lerpPoint(lerpPoint(still.at,[0,.81,-.82],viewLift),[0,.80,-.40],blend),
       fov:lerp(still.fov,.72,viewLift*(1-blend))
     };

@@ -5,7 +5,7 @@ function makeGame(ctx){
   const stampNames=["Round die","Diamond die"];
   const stripeCenter=i=>samples[i*3+1];
   let heads, die, nap, trail, brushing, impression, brushGain, brushPan;
-  let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed,dieTilt;
+  let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed,dieTilt,tiltDrag;
   const levels=[.34,.68,1.04], shades=[0xcf4e8f,0xe65fa3,0xed87ba];
   function reset(){
     const formations=[[0,1,0,1,2,1,0,1,0],[1,0,1,0,2,0,1,0,1],[2,1,2,1,0,1,2,1,2]];
@@ -14,15 +14,20 @@ function makeGame(ctx){
     crest=0;wave=0;finished=false;failed=0;
     const seed=Math.floor(Math.random()*2);
     heads=patterns.map((v,i)=>i===4?0:(v+i+seed)%2);
-    die=0;dieTilt=0;nap=[0,0,0];trail=null;brushing=false;impression=Array(9).fill(0);brushGain=0;brushPan=0;
+    die=0;dieTilt=0;tiltDrag=null;nap=[0,0,0];trail=null;brushing=false;impression=Array(9).fill(0);brushGain=0;brushPan=0;
     ctx.stage(1,3,"Stamp the center");
     ctx.ui("Hold the lit stamp. Release at gold.",0);
   }
   const all=()=>patterns.length;
   const band=i=>i===4?0:i%2===1?1:2;
   const available=i=>band(i)===crest;
-  const padTilt=i=>band(i)===2?(i%3===0?-1:1):0;
-  const tiltNormal=i=>unit([-i*.32,1,0]);
+  const padTilt=i=>i===1?-.59:band(i)===2?(i%3===0?-1:1):0;
+  const tiltNormal=i=>unit([-i*.39,1,0]);
+  const tiltPoint=[0,.42,2.65];
+  function tilt(next){
+    dieTilt=next;
+    ctx.foley("glass",{amount:.23,pan:dieTilt*.31,rate:.82});
+  }
   const progress=()=>(reached+nap.reduce((a,b)=>a+b,0))/12;
   const brushed=()=>nap.every(v=>v===1);
   const brushDirection=row=>row===1||row===2&&nap[row]>=.5?-1:1;
@@ -38,6 +43,16 @@ function makeGame(ctx){
     ctx.ui(turning&&nap[row]===.5?"Reverse the last band to lift the nap.":"Brush with the grain along the lit bands.",progress());
   }
   function gesture(phase,p,project){
+    if(!brushing&&crest>=1&&held<0){
+      if(phase==="end")tiltDrag=null;
+      if(phase==="down"){
+        const at=project(tiltPoint);
+        if(Math.hypot(p[0]-at[0],p[1]-at[1])<48)tiltDrag=p;
+      }
+      if(phase==="move"&&tiltDrag&&Math.abs(p[0]-tiltDrag[0])>19){
+        tilt(Math.sign(p[0]-tiltDrag[0]));tiltDrag=null;
+      }
+    }
     if(!brushing||finished)return;
     if(phase==="end"){trail=null;brushGain=0;return;}
     if(phase==="down"){
@@ -65,7 +80,7 @@ function makeGame(ctx){
       shock=.66;selected=i;failed++;
       ctx.foley("press",{amount:.33,pan:samples[i][0]*.32,rate:.66});ctx.ui("The impression needs a "+stampNames[heads[i]].toLowerCase()+".",progress());return;
     }
-    if(crest===2&&dot(tiltNormal(dieTilt),tiltNormal(padTilt(i)))<.975){
+    if(dot(tiltNormal(dieTilt),tiltNormal(padTilt(i)))<.978){
       selected=i;shock=.61;failed++;ctx.foley("press",{amount:.29,pan:samples[i][0]*.34,rate:.67});
       ctx.ui("The die touched just one edge. Match the slope.",progress());return;
     }
@@ -218,21 +233,32 @@ function makeGame(ctx){
       for(let i=0;i<2;i++)ctx.control("die"+i,stampNames[i],()=>{
         die=i;ctx.foley("glass",{amount:.32,pan:i===0?-.38:.38,rate:.78+i*.12});
       },{kind:i===die?"active":"label"});
-      if(crest===2){
+      if(crest<=2){
         const tiltName=dieTilt===0?"flat":dieTilt<0?"left":"right";
-        ctx.control("die-tilt","Tilt die · "+tiltName,()=>{
-          dieTilt=dieTilt===0?-1:dieTilt===-1?1:0;ctx.foley("glass",{amount:.23,pan:dieTilt*.31,rate:.82});
-        },{caption:dieTilt===0?"↔ Flat":dieTilt<0?"↘ Left":"↗ Right"});
+        const n=tiltNormal(dieTilt),tip=add(tiltPoint,scale(n,.17));
+        m.tube(add(tiltPoint,[0,-.12,0]),tiltPoint,.27,.24,0x8f536e,16,4);
+        m.tube(tiltPoint,tip,.31,.27,0xdeaf84,20,4);
+        m.sphere(tip,[.094,.064,.091],0xefd5a0,4,16,9);
+        if(crest===1&&values[1]<0&&dieTilt===0){
+          const [x,y,z]=samples[1];
+          const a=[x-.32,y+.16,z+.06],b=[x+.32,y-.13,z+.06];
+          m.tube(a,b,.019,.019,0xffd890,8,1);
+          gestureCue(m,add(tip,[.26,.09,0]),add(tip,[-.32,.09,0]),t,0xffd891);
+        }
+        ctx.mark("die-tilt","Tilt die · "+tiltName,add(tip,[.32,.085,.06]),()=>tilt(dieTilt===0?-1:dieTilt===-1?1:0),
+          {kind:"dot",symbol:dieTilt===0?"↔":dieTilt<0?"↘":"↗"});
       }
     }
     if(brushing&&!finished){
       const row=nap.findIndex(v=>v<1),p=stripeCenter(row),dir=brushDirection(row);
-      const a=[-dir*1.71,p[1]+.13,p[2]],b=[dir*1.71,p[1]+.13,p[2]];
+      const a=[-dir*1.37,p[1]+.13,p[2]],b=[dir*1.37,p[1]+.13,p[2]];
       const end=lerpPoint(a,b,nap[row]*.92+.08);
       if(!trail)gestureCue(m,a,b,t,0xfbd2a5);
       m.tube(a,end,.015,.015,0xfdd4a7,6,1);
       for(const q of [-1,1])m.tube(b,add(b,[-dir*.25,0,q*.16]),.018,.012,0xffd5a7,6,1);
       ctx.mark("brush","Brush band "+(row+1),[p[0],p[1]+.05,p[2]],()=>brush(row,.27),{kind:"trace"});
+      ctx.mark("nap-start","Nap arrow tail",a,()=>{},{kind:"trace"});
+      ctx.mark("nap-end","Nap arrow head",b,()=>{},{kind:"trace"});
     }
     if(finished&&!reduced){
       for(let i=0;i<11;i++){

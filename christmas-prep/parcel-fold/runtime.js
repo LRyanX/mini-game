@@ -7,14 +7,11 @@ const sound = $("#sound"), help = $("#help");
 const marks = new Map(), buttons = new Map();
 const confetti = [];
 let audio, noise, game, done = false, muted = false, vp, renderer, revealTimer;
-let markSeen, controlSeen, hintTimer;
-function showHint(duration) {
-  clearTimeout(hintTimer);
+let markSeen, controlSeen;
+function showHint() {
   root.dataset.hint = "visible";
-  if (duration) hintTimer = setTimeout(hideHint, duration);
 }
 function hideHint() {
-  clearTimeout(hintTimer);
   delete root.dataset.hint;
   help.setAttribute("aria-expanded", "false");
 }
@@ -140,7 +137,6 @@ const ctx = {
   ui(message, progress) {
     if (hint.textContent !== message) {
       hint.textContent = message;
-      if (help.getAttribute("aria-expanded") !== "true") showHint(4200);
     }
     const amount = clamp(progress, 0, 1);
     $("#fill").style.transform = "scaleX(" + amount + ")";

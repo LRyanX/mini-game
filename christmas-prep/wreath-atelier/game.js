@@ -14,7 +14,7 @@ function makeGame(ctx){
   const neighbors=i=>[(i+countSlots-1)%countSlots,(i+1)%countSlots];
   const eyelet=[0,3.27,1.90];
   let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle, glassShift, glassAngle, flight;
-  let lensStar,viewX,viewGoal,lensLit;
+  let lensStar,viewX,viewGoal,lensLit,firstSight,sightAge;
   function reset(){
     const hues=[0,1,2,3];
     for(let i=hues.length-1;i>0;i--){
@@ -22,8 +22,8 @@ function makeGame(ctx){
     }
     const pattern=[0,1,2,0,1,3].map(i=>hues[i]);
     const rotation=Math.floor(Math.random()*half);
-    lensStar=[rotation%2===0?.49:-.49,3.12,.62];
-    viewX=viewGoal=GAME.camera.eye[0];lensLit=false;
+    lensStar=[.56,3.12,.62];
+    viewX=viewGoal=GAME.camera.eye[0];lensLit=false;firstSight=false;sightAge=0;
     const recipe=Array.from({length:half},(_,i)=>pattern[(i+rotation)%half]);
     stock=shapes.map((_,i)=>recipe.filter(v=>v===i).length*2);
     clues=new Map([[0,recipe[0]],[2,recipe[2]],[7,recipe[1]],[10,recipe[4]]]);
@@ -40,6 +40,7 @@ function makeGame(ctx){
   }
   const glassAligned=()=>glassShift===0;
   const alignment=()=>brassAligned()&&glassAligned();
+  const learningSight=()=>count===4&&!firstSight;
   function turn(step, glassOnly=false){
     shift=(shift+step+half)%half;
     glassShift=(glassShift+(glassOnly?2*step:step)+half)%half;
@@ -52,11 +53,11 @@ function makeGame(ctx){
     ctx.ui(alignment()?"Slide sideways to line up the star and eyelet.":brassAligned()?"Align the glass stars. Brass is set.":"Match the brass lanterns to the outer ornaments.",(count+Number(brassAligned())+Number(glassAligned()))/(countSlots+3));
   }
   function gesture(phase,point){
-    if(count!==countSlots||bow)return;
+    if(count!==countSlots&&!learningSight()||bow)return;
     if(phase==="down")turnFrom=point;
     else if(phase==="end")turnFrom=null;
     else if(turnFrom&&Math.abs(point[0]-turnFrom[0])>32){
-      if(alignment())slideView((point[0]-turnFrom[0])*.035);
+      if(learningSight()||alignment())slideView((point[0]-turnFrom[0])*.035);
       else turn(Math.sign(point[0]-turnFrom[0]));
       turnFrom=point;
     }
@@ -67,8 +68,34 @@ function makeGame(ctx){
   }
   function sightError(){
     const {eye}=camera();
-    const intersection=lerpPoint(eye,lensStar,(eyelet[2]-eye[2])/(lensStar[2]-eye[2]));
+    const star=learningSight()?[-.60,3.12,.62]:lensStar;
+    const intersection=lerpPoint(eye,star,(eyelet[2]-eye[2])/(star[2]-eye[2]));
     return sub(intersection,eyelet);
+  }
+  function drawSight(m,t,dt){
+    const practice=learningSight(),rear=practice?[-.60,3.12,.62]:lensStar;
+    const [errorX,errorY]=sightError(),remaining=Math.hypot(errorX,errorY);
+    sightAge+=dt;
+    if(remaining<(practice?.142:.101)&&!lensLit){
+      viewGoal=viewX;ctx.sparkle(eyelet,0xb4efc4,19);ctx.cue(643,.65,"bell",.62);
+      if(practice){firstSight=true;sightAge=0;ctx.ui("The first sight is aligned. Finish the wreath.",score());}
+      else{lensLit=true;ctx.ui("The sight is aligned. Tie the bow.",.965);}
+    }
+    const tint=remaining<.20?0xa7eabe:0xe9c88a;
+    ring(m,eyelet,practice?.22:.185,tint,"xy",.024,1,36);
+    for(const side of [-1,1])m.tube(add(innerCenter,[side*.34,0,0]),add(eyelet,[side*.19,0,-.025]),.019,.019,0x987452,10,4);
+    star(m,rear,.12,lensLit?0xffeeb9:0x80e8ba,"xy",1);
+    if(lensLit||practice&&firstSight)return;
+    const side=-Math.sign(errorX),track=add(eyelet,[0,-.62,.06]);
+    if(practice||sightAge>5)gestureCue(m,track,add(track,[side*.72,0,0]),t,0xffd794);
+    for(const d of [-1,1]){
+      const p=add(track,[d*.62,.07,0]);
+      m.tube(add(p,[-d*.14,.065,0]),p,.017,.016,tint,6,1);
+      m.tube(add(p,[-d*.14,-.065,0]),p,.017,.016,tint,6,1);
+      ctx.mark("view"+d,d<0?"Slide left":"Slide right",p,()=>slideView(d*1.10),{kind:"dot",symbol:d<0?"‹":"›"});
+    }
+    ctx.mark("eyelet","Front eyelet",eyelet,()=>{},{kind:"trace"});
+    ctx.mark("lens-star","Rear star",rear,()=>{},{kind:"trace"});
   }
   function ornament(m,type,p,amount=1,material=9){
     const [x,y,z]=p,r=.205*amount;
@@ -193,7 +220,7 @@ function makeGame(ctx){
       const n=inventory(i);
       if(n>0)ornament(m,i,add(p,[0,selected===i?.16+.027*Math.sin(t*5):.05,.02]),1.05);
       if(n>1)ornament(m,i,add(p,[-.20,-.075,-.15]),.68);
-      if(!bow&&count<countSlots&&n)ctx.mark("tray"+i,shapes[i]+" · "+n,[p[0],p[1]-.16,p[2]+.28],()=>{
+      if(!bow&&count<countSlots&&!learningSight()&&n)ctx.mark("tray"+i,shapes[i]+" · "+n,[p[0],p[1]-.16,p[2]+.28],()=>{
         selected=i;ctx.ui("Pick a hook for the "+shapes[i].toLowerCase()+".",score());ctx.cue(488+i*93,.31);
       },{kind:i===selected?"active":"label",caption:letters[i]+" ×"+n});
     });
@@ -224,8 +251,13 @@ function makeGame(ctx){
           m.gem(...add(p,[0,0,.02]),.035+.02*Math.sin(t*6),.075,.03,colors[filled[mate]],4,.3,1);
         }
       }
-      if(!bow&&count<countSlots)ctx.mark("hook"+i,(f>=0?"Lift "+shapes[f]+" at ":"Place at ")+wreathSlots[i]+(known===undefined?"":" · "+letters[known]),p,()=>markSlot(i),{kind:"touch"});
+      if(!bow&&count<countSlots&&!learningSight())ctx.mark("hook"+i,(f>=0?"Lift "+shapes[f]+" at ":"Place at ")+wreathSlots[i]+(known===undefined?"":" · "+letters[known]),p,()=>markSlot(i),{kind:"touch"});
     });
+    if(learningSight()){drawSight(m,t,dt);return;}
+    if(count===0&&selected<0){
+      const p=trays[clues.get(0)];
+      ring(m,add(p,[0,-.005,.06]),.27+.034*Math.sin(t*5),0xffd78f,"xz",.016,1,24);
+    }
     if(count<2&&selected>=0){
       const preview=last>=0&&filled[last]===selected?opposite(last):positions.findIndex((_,i)=>filled[i]<0&&clues.get(i)===selected);
       if(preview>=0)gestureCue(m,add(trays[selected],[0,.19,.05]),add(positions[preview],[0,0,.18]),t,colors[selected]);
@@ -245,29 +277,15 @@ function makeGame(ctx){
         ornament(m,type,q,.53,brassAligned()?1:9);
       }
       if(!alignment()){
-        ctx.control("turn","Turn brass ring",()=>turn(1),{kind:"label"});
-        ctx.control("glass","Turn glass ring",()=>turn(1,true),{kind:"label"});
+        const gold=add(innerCenter,[-.64,-.61,.18]),green=add(innerCenter,[.60,-.61,.18]);
+        m.sphere(gold,[.105,.093,.066],0xe0b363,4,16,9);
+        m.sphere(green,[.105,.093,.066],0x83d2b9,9,16,9);
+        ctx.mark("turn","Turn brass ring",gold,()=>turn(1),{kind:"dot",symbol:"↻"});
+        ctx.mark("glass","Turn glass ring",green,()=>turn(1,true),{kind:"dot",symbol:"↻"});
         return;
       }
-      const error=sightError(),aligned=Math.hypot(error[0],error[1])<.116;
-      if(aligned&&!lensLit){
-        lensLit=true;viewGoal=viewX;ctx.sparkle(eyelet,0xb4efc4,19);ctx.cue(643,.65,"bell",.62);
-        ctx.ui("The sight is aligned. Tie the bow.",.965);
-      }
-      ring(m,eyelet,.185,lensLit?0xa5f5c7:0xe1b362,"xy",.024,lensLit?1:4,44);
-      for(const side of [-1,1]){
-        m.tube(add(innerCenter,[side*.34,0,0]),add(eyelet,[side*.19,0,-.025]),.019,.019,0x987452,10,4);
-      }
-      star(m,lensStar,.112,lensLit?0xffeeb9:0x80e8ba,"xy",1);
-      if(!lensLit){
-        const side=Math.sign(error[0]);
-        gestureCue(m,add(eyelet,[0,-.38,0]),add(eyelet,[-side*.63,-.38,0]),t,0xeac07a);
-        ctx.control("view-left","Slide left",()=>slideView(-1.10));
-        ctx.control("view-right","Slide right",()=>slideView(1.10));
-        ctx.mark("eyelet","Front eyelet",eyelet,()=>{},{kind:"trace"});
-        ctx.mark("lens-star","Rear star",lensStar,()=>{},{kind:"trace"});
-        return;
-      }
+      drawSight(m,t,dt);
+      if(!lensLit)return;
       const y=1.74,z=.91,f=bow?Math.min(1,finale*3+.56):.56;
       for(const s of [-1,1]){
         m.oval(s*.32*f,y,z,.35*f,.105,.21,0xb31b4d,s*.37,9,22);
