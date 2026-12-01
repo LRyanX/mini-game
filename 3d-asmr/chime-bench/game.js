@@ -1,8 +1,8 @@
-const GAME={finishStyle:"quiet",foley:{tap:{gain:0.47,lowpass:5600},chime:{gain:0.5,lowpass:5850},grit:{gain:0.27,lowpass:3760}},title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x77b59c,palette:{sky:0x142636,haze:0x455c54},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
+const GAME={finishStyle:"quiet",foley:{tap:{gain:0.47,lowpass:5600},chime:{gain:0.5,lowpass:5850},grit:{gain:0.27,lowpass:3760}},title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade: 0x7cc69b,palette: {sky: 0x1c414d, haze: 0x5d8068}, saturation: 1.29, exposure: 1.12,lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
 function makeGame(ctx){
   const pitches=[392,440,493.88,523.25,587.33,659.25,698.46];
   const names=["G","A","B","C","D","E","F"];
-  const xs=[-1.49,0,1.49], colors=[0xb98a4c,0xc5ac63,0xc99062];
+  const xs=[-1.49,0,1.49], colors=[0xbc773d,0xc8a640,0xc77d53];
   const players=[1,2,4], depth=[-.22,1.06,.40];
   let pegs, notes, verified, ringing, active, brief, phase, phrases, phrase, movement, cursor, playback, interval, next, finale, chord, waitForChord;
   function reset(){
@@ -13,9 +13,10 @@ function makeGame(ctx){
     phase="tune";cursor=0;playback=false;interval=0;next=0;finale=0;
     const first=Math.random()<.5?0:2,other=first===0?2:0;
     const cells=Math.random()<.5?[first,1,other,first,1]:[first,other,1,other,first];
-    phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),[3,6,5,7]];
+    const chords=Math.random()<.5?[3,6,5,3,7]:[5,3,6,5,7];
+    phrases=[cells.map(i=>players[i]),[other,1,first,other,first,1,other].map(i=>players[i]),chords];
     movement=0;phrase=phrases[movement];chord=0;waitForChord=0;
-    ctx.ui("Listen. Match the chime to the reference.",0);
+    ctx.stage(1,3,"Tune the chimes");ctx.ui("Listen. Match the chime to the reference.",0);
   }
   function setup(m){
     // Side bays, brass suspension wires and wooden beams frame the resonant space.
@@ -101,9 +102,9 @@ function makeGame(ctx){
         chord=0;waitForChord=0;
         ctx.foley("grit",{amount:.31,pan:xs[i]*.31,rate:.70});ctx.ui("That note is outside the phrase. Try it again.",progress());return;
       }
-      if((chord&bit)===0)chord|=bit;
+      if(chord===0)waitForChord=cursor===phrase.length-1?1.6:1.4;
+      chord|=bit;
       if(chord!==target){
-        waitForChord=1.5;
         ctx.ui("Match the other lit chimes before the tone fades.",progress());return;
       }
       chord=0;waitForChord=0;cursor++;
@@ -112,9 +113,10 @@ function makeGame(ctx){
         if(movement===phrases.length-1){
           phase="done";
           for(let i=0;i<3;i++)ringTone(i);
-          ctx.finish("Chimes in tune!","Two phrases and four chords ring in the finished set.",[0,2.4,.06]);return;
+          ctx.finish("Chimes in tune!","Two phrases and five timed chords ring in the finished set.",[0,2.4,.06]);return;
         }
         movement++;phrase=phrases[movement];cursor=0;
+        if(movement===2)ctx.stage(3,3,"Layer the closing chords");
         ctx.ui(movement===2?"Now play the notes of each chord together.":"A longer phrase. Listen, then play it back.",progress());return;
       }
       ctx.ui(cursor+"/"+phrase.length+(movement===2?" chords":" notes")+" · keep going",progress());
@@ -126,7 +128,7 @@ function makeGame(ctx){
       verified[i]=true;
       ctx.sparkle([xs[i],2,0],0xe9cf95,17);
       if(verified.every(Boolean)){
-        phase="phrase";ctx.ui("Listen to the phrase, then play it back.",progress());return;
+        phase="phrase";ctx.stage(2,3,"Play both phrases");ctx.ui("Listen to the phrase, then play it back.",progress());return;
       }
       active=verified.findIndex(v=>!v);
     }
@@ -174,8 +176,12 @@ function makeGame(ctx){
       const anchor=4.82, tilt=p=>[p[0]+sway*(anchor-p[1])/2.3,p[1],p[2]+sway*(anchor-p[1])*.24];
       const at=(h,offset=0)=>tilt([x,h,z+offset]);
       m.tube([x,anchor,z],at(y+.45),.012,.014,0xd6bf81,6,4);
-      m.tube(at(y+.48),at(y-len),.253,.216,colors[i],25,4);
-      m.tube(at(y-len-.017),at(y-len+.009),.220,.220,0x694c46,26,4);
+      m.tube(at(y+.48),at(y-len),.253,.216,colors[i],36,4);
+      m.tube(at(y+.48),at(y+.539),.253,.167,colors[i],36,4);
+      m.tube(at(y-len-.017),at(y-len+.009),.221,.223,0x996133,36,4);
+      const lip=at(y-len-.021);
+      ring(m,lip,.205,0x995a31,"xz",.013,4,36);
+      for(const level of [y+.38,y+.43,y-len+.14])ring(m,at(level),.226+(level-y+len)*.024,0xd2a45c,"xz",.007,4,38);
       m.tube(at(y-len-.033),at(y-len-.25),.026,.019,0xdba86e,8,4);
       m.gem(...at(y-len-.28),.115,.132,.11,verified[i]?0xa3e7bd:0xd8af74,7,t*.5,verified[i]?1:4);
       if(r){

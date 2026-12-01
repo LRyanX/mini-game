@@ -3,19 +3,19 @@
 const GAME={
   title:"Santa's Sleigh Run",
   description:"Stock and light five village rooftops before Christmas Eve by steering through snowy valleys and timing supply drops.",
-  presentation:"rail",finishDelay:1200,accent:"#ffd394",form:"ice",grade:0xa9c0eb,
-  palette:{sky:0x121937,haze:0x546c91},light:[-.48,.68,.64],
+  presentation:"rail",finishDelay:1200,accent:"#ffd394",form:"ice",grade: 0x8eafff,
+  palette: {sky: 0x252861, haze: 0x7a7ec4}, saturation: 1.26, exposure: 1.04,light:[-.48,.68,.64],
   ambient:[.43,.45,.57],key:[1.10,.91,.97],
   lampColor:[1.58,.75,.42],lamps:[[-3.4,4.2,2.2],[4,5.2,-2.5]]
 };
 
 function makeGame(ctx){
   const gifts=[
-    {kind:"gift",color:0xcb728c,level:0,chimney:[.40,0,-5.72],tolerance:.65},
-    {kind:"gift",color:0x88589d,level:1,chimney:[.94,0,-21.82],tolerance:.48},
-    {kind:"gift",color:0x5f618e,level:2,chimney:[-.96,0,-36.52],tolerance:.39},
-    {kind:"gift",color:0x628b83,level:3,chimney:[1.16,0,-51.74],tolerance:.41},
-    {kind:"gift",color:0xb75e78,level:4,chimney:[-1.25,0,-62.34],tolerance:.37}
+    {kind:"gift",color:0xe74d65,level:0,chimney:[.40,0,-5.72],tolerance:.65},
+    {kind:"gift",color:0xa069cb,level:1,chimney:[.94,0,-21.82],tolerance:.48},
+    {kind:"gift",color:0x4c70c2,level:2,chimney:[-.96,0,-36.52],tolerance:.39},
+    {kind:"gift",color:0x39a783,level:3,chimney:[1.16,0,-51.74],tolerance:.41},
+    {kind:"gift",color:0xe94665,level:4,chimney:[-1.25,0,-62.34],tolerance:.37}
   ];
   const low={x:-.66,y:1.22,z:-12.50,rx:.86,ry:.45};
   const high={x:.92,y:2.84,z:-12.50,rx:.83,ry:.58};
@@ -24,11 +24,13 @@ function makeGame(ctx){
   const crest={x:.87,y:3.19,z:-43.95,rx:.91,ry:.64};
   const farFork={kind:"fork",z:hollow.z,low:hollow,high:crest};
   const ridge={kind:"ridge",x:-.43,y:3.08,z:-28.65,rx:.87,ry:.62};
-  const course=[gifts[0],fork,gifts[1],ridge,gifts[2],farFork,gifts[3],gifts[4]];
+  const window={kind:"gust",x:.17,y:2.53,z:-57.13,rx:.74,ry:.64};
+  const course=[gifts[0],fork,gifts[1],ridge,gifts[2],farFork,gifts[3],window,gifts[4]];
   const labels={
     gift:"Line up over the chimney. Tap to drop.",
     fork:"Choose the low arch or the windy high pass.",
-    ridge:"Climb over the snowy ridge."
+    ridge:"Climb over the snowy ridge.",
+    gust:"Read the swinging beacon. Fly through its opening."
   };
   let pos,goal,stage,delivered,misses,mode,route,previous,orbiting,viewAngle,orbitAngle,orbitHeight,viewHeight;
   let routeLedger;
@@ -46,6 +48,7 @@ function makeGame(ctx){
     pos=[0,1.12,startZ];goal=[0,1.12];stage=0;delivered=0;misses=0;mode="ready";route="";routeLedger=[];previous=null;orbiting=false;
     viewAngle=.22;orbitAngle=.22;viewHeight=2.58;orbitHeight=2.58;
     elapsed=0;speed=0;bank=0;lateral=0;failAt=0;finale=0;parcel=null;deliveredAt=new Map();gustPhase=Math.random()*TAU;lastHint="";routeCueUntil=0;
+    ctx.stage(1,3,"Stock the first village");
     tell("Drag to fly. Stock five snowy roofs.");
   }
   function setup(m){
@@ -115,6 +118,8 @@ function makeGame(ctx){
     const point=g.kind==="gift"?g.chimney:[pos[0],pos[1]+.7,pos[2]];
     if(g.kind==="gift"){
       delivered++;deliveredAt.set(g,elapsed);
+      if(delivered===2)ctx.stage(2,3,"Cross the snowy ridge");
+      if(delivered===3)ctx.stage(3,3,"Fly the windy valley");
       ctx.cue(151+delivered*18,.26,"paper",.77);
       ctx.cue(490+delivered*55,.61,"bell",.68,.072);
       ctx.cue(735+delivered*82,.45,"bell",.38,.20);
@@ -156,12 +161,16 @@ function makeGame(ctx){
   function gateFit(g){
     return ((pos[0]-g.x)/g.rx)**2+((pos[1]+.66-g.y)/g.ry)**2<=1;
   }
+  function opening(g){
+    return g.kind==="gust"?{...g,x:g.x+.43*Math.sin(elapsed*.95+gustPhase),y:g.y+.25*Math.cos(elapsed*1.19+gustPhase)}:g;
+  }
   function routeGate(g){
     if(g.kind==="fork"){
       if(gateFit(g.low)){route="low";routeLedger.push(route);advance(g);}
       else if(gateFit(g.high)){route="high";routeLedger.push(route);advance(g);}
       else fail("Missed the fork. Fly under the arch or climb to the side beacon.");
-    }else if(gateFit(g))advance(g);
+    }else if(gateFit(opening(g)))advance(g);
+    else if(g.kind==="gust")fail("Missed the swinging opening. Steer through the gold ring.");
     else fail(pos[1]+.66<g.y?"The ridge is high. Drag up to clear it.":"Aim through the ridge beacon.");
   }
   function tick(dt){
@@ -243,6 +252,15 @@ function makeGame(ctx){
       star(m,[high.x,high.y+high.ry+.23,high.z],.115,0xf7c58b,"xy",1);
     }
     if(target?.kind==="ridge")halo(m,target,t,failAt?0xf28c9b:0x9ad9e3,true);
+    if(target?.kind==="gust"){
+      const gap=opening(target);
+      halo(m,gap,t,failAt?0xf17f90:0xf9bf61,true);
+      for(const side of [-1,1]){
+        const end=[gap.x+side*gap.rx,gap.y,gap.z];
+        m.tube([side*2.57,gap.y+.66,gap.z],end,.036,.033,0x546b95,10,4);
+      }
+      ctx.mark("flight-window","Swinging opening",[gap.x,gap.y,gap.z],()=>{},{kind:"trace"});
+    }
     if(target?.kind==="gift"){
       const p=target.chimney;
       ring(m,add(p,[0,.025,0]),target.tolerance*.66,0xffcb88,"xz",.015,1,20);

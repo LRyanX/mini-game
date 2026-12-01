@@ -144,6 +144,10 @@ const ctx = {
   stopTexture(name, tail) {
     mix?.stop(name, tail);
   },
+  stage(index,total,label) {
+    meter.style.setProperty("--segment",100/total+"%");
+    meter.setAttribute("aria-label","Stage "+index+" of "+total+" · "+label);
+  },
   ui(message, progress) {
     if (hint.textContent !== message) {
       hint.textContent = message;

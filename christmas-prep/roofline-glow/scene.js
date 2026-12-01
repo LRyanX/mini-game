@@ -103,6 +103,32 @@ function snowLandscape(m) {
   }
 }
 
+function roofShingle(m, left, width, z, side, color) {
+  const tilePoint = (u, bottom) => {
+    const round = Math.max(0, (Math.abs(u * 2 - 1) - .61) / .39);
+    const distance = bottom ? z + .324 - round * round * .075 : z - .014;
+    return [left + width * u, roofHeight(distance) + .020 + .026 * Math.sin(u * Math.PI) + (bottom ? .019 : 0), side * distance];
+  };
+  const normal = p => {
+    const slope = Math.cos((p[0] - left) / width * Math.PI) * .026 * Math.PI / width;
+    return unit([-slope, 1, side * .895]);
+  };
+  for (let i = 0; i < 8; i++) {
+    const u = i / 8, v = (i + 1) / 8;
+    const [a, b, c, d] = [tilePoint(u, false), tilePoint(v, false), tilePoint(v, true), tilePoint(u, true)];
+    if (side > 0) {
+      m.smooth(a, d, c, normal, color, 14);
+      m.smooth(a, c, b, normal, color, 14);
+    } else {
+      m.smooth(a, b, c, normal, color, 14);
+      m.smooth(a, c, d, normal, color, 14);
+    }
+    const underside = p => add(p, [0, -.026, 0]);
+    const lip = [d, c, underside(c), underside(d)];
+    m.quad(...(side > 0 ? lip.reverse() : lip), 0x55748b, 8);
+  }
+}
+
 function buildChalet(m) {
   snowLandscape(m);
   m.box(0, -.40, 0, 5.76, .48, 5.40, 0x69637a, 0, 8);
@@ -110,8 +136,8 @@ function buildChalet(m) {
   for (let row = 0; row < 12; row++) {
     const y = -.09 + row * .155;
     for (const sign of [-1, 1]) {
-      m.tube([-2.66, y, sign * 2.57], [2.66, y, sign * 2.57], .077, .077, row % 3 ? 0x9a6652 : 0x86544d, 8, 5);
-      m.tube([sign * 2.66, y, -2.63], [sign * 2.66, y, 2.63], .078, .079, row % 3 ? 0x85574d : 0x9b6853, 8, 5);
+      m.tube([-2.66, y, sign * 2.57], [2.66, y, sign * 2.57], .081, .081, row % 3 ? 0xa46b4a : 0x89563f, 12, 5);
+      m.tube([sign * 2.66, y, -2.63], [sign * 2.66, y, 2.63], .081, .082, row % 3 ? 0x965c46 : 0xa36f50, 12, 5);
     }
   }
   for (const side of [-1, 1]) {
@@ -137,15 +163,15 @@ function buildChalet(m) {
     }
     m.box(0, -.17, z + side * .43, 2.58, .30, 1.00, woodMid, 0, 5);
     for (let i = 0; i < 4; i++) m.box(0, -.55 + .078 * i, z + side * (1.36 - .22 * i), 1.24, .12, .59, i % 2 ? 0x9caec2 : snowBlue, 0, 6);
-    for (let n = 0; n < 9; n++) {
-      const za = .002 + n * .309, zb = za + .322;
-      for (let i = 0; i < 10; i++) {
-        const a = -2.94 + i * .589, b = a + .593;
-        const p = (x, z) => [x, roofHeight(z) + .012 * Math.cos(i + n), signZ(z)];
-        const signZ = z => side * z;
-        const mesh = [p(a, za), p(b, za), p(b, zb), p(a, zb)];
-        m.quad(...(side > 0 ? mesh.reverse() : mesh), [0x728caf, 0x8e9db7, 0x788eb0][(i + n) % 3], 14);
-        if (n % 2 === 0) m.tube(p(a, zb), p(b, zb), .027, .031, snowBlue, 6, 6);
+    const shell = [[-2.95, 4.14, 0], [2.95, 4.14, 0], [2.95, roofHeight(2.83), side * 2.83], [-2.95, roofHeight(2.83), side * 2.83]];
+    m.quad(...(side > 0 ? shell.reverse() : shell), 0x415d70, 14);
+    const glaze = [0x527f9e, 0x5a8aa4, 0x6086a1, 0x4e7296, 0x6486ab];
+    for (let row = 0; row < 10; row++) {
+      for (let column = -1; column < 12; column++) {
+        const start = -2.94 + (column + (row % 2) * .5) * .49;
+        const left = Math.max(-2.94, start), right = Math.min(2.94, start + .493);
+        if (right - left < .06) continue;
+        roofShingle(m, left, right - left, row * .277, side, glaze[(column + row * 3 + 6) % glaze.length]);
       }
     }
     for (const x of [-2.96, 2.96]) {

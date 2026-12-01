@@ -1,7 +1,7 @@
 const GAME={
   finishStyle:"quiet",foley:{brush:{gain:0.6,lowpass:4450},grit:{gain:0.49,lowpass:4200},rinse:{gain:0.53,lowpass:5940},polish:{gain:0.48,lowpass:3170},glass:{gain:0.26,lowpass:4650}},title:"Riverstone Polish",description:"Turn a jade stone to uncover mineral seams. Brush, pick, rinse and buff each face.",
-  presentation:"stone",backdrop:"river-grotto.jpg",accent:"#9ef4d9",form:"dive",grade:0x6fced4,
-  palette:{sky:0x101e35,haze:0x235064},light:[-.50,.70,.49],ambient:[.39,.52,.55],key:[.83,1.05,.99],
+  presentation:"stone",backdrop:"river-grotto.jpg",accent:"#9ef4d9",form:"dive",grade: 0x52c99d,
+  palette: {sky: 0x112841, haze: 0x257079}, saturation: 1.25, exposure: 1.10,light:[-.50,.70,.49],ambient:[.39,.52,.55],key:[.83,1.05,.99],
   lampColor:[1.21,.75,.44],lamps:[[-2.0,3.52,1.47],[2.5,3.7,-1.84]],
   camera:{eye:[.45,7.68,10.1],at:[0,1.03,0],fov:.66}
 };
@@ -9,17 +9,24 @@ function makeGame(ctx){
   const diameters=[1.79,.97,1.225], center=[0,1.22,-.17];
   const landmarks=[[0,.49],[-.96,.40],[1.16,.38],[2.79,.26],[-.38,-.92],[2.73,-.88],[.28,.88],[2.62,.74]];
   const colors=[0xa9d690,0x9edaff,0xa0f7d9], names=["Brush","Salt pick","Buff pad"];
+  const seamFaces=[[0,1,2],[3,6,7],[4,5]];
   let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale, touch;
   function reset(){
     const salt=Math.random()<.5?[1,3,5]:[2,3,4];
     patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
     state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;touch=null;
+    ctx.stage(1,3,"Clean the crown seams");
     ctx.ui("Brush moss. Pick blue crystals.",0);
   }
   const ratio=()=>patches.reduce((r,p)=>r+p.clear+p.wash+p.shine,0)/(patches.length*3);
   const orientationHint=()=>patches.filter(p=>p.e>=0).every(p=>p.shine===1)?"Tilt down to clean the underside.":"Turn the stone to see the hidden faces.";
   const toolFor=p=>p.clear<1?p.type:p.wash<1?4:2;
   const toolLabels=["Moss","Salt","Buff","","Rinse"];
+  const nextFace=()=>seamFaces.findIndex(face=>face.some(i=>patches[i].shine<1));
+  function grainEnds(patch){
+    const {a,e}=patch;
+    return [surface(a-.23,e-.044,.044),surface(a+.23,e+.043,.044)];
+  }
   function rotate(v){
     const [x,y,z]=v,c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
     const q=z*c-x*s;
@@ -109,6 +116,9 @@ function makeGame(ctx){
     if(done||state===3)return;
     const patch=patches[i];
     if(!exposed(patch)||patch.shine===1)return;
+    if(patch.e<0&&nextFace()<2){
+      markFailure(i,"Restore the upper seams before the underside.");return;
+    }
     const need=toolFor(patch);
     if(state!==need){
       markFailure(i,["Moss needs the brush.","Blue salt needs the pick.","Use the pad on rinsed jade.","","Rinse the grit before buffing."][need]);return;
@@ -126,7 +136,11 @@ function makeGame(ctx){
       ctx.sparkle(surface(patch.a,patch.e,.04),(colors[need]??0xabe8f1),need===2?13:8);
       const pan=surface(patch.a,patch.e)[0]*.32;
       ctx.foley(need===1?"grit":"glass",{amount:need===2?.30:.24,pan,rate:.81+need*.055});
-      if(need===2)proof++;
+      if(need===2){
+        proof++;
+        const face=nextFace();
+        if(face>=0)ctx.stage(face+1,3,["Clean the crown seams","Turn and polish the shoulder","Turn over to finish the underside"][face]);
+      }
       if(proof===patches.length){
         done=true;ctx.finish("Stone polished!","Eight jade seams restored, including both hidden beneath the stone.",center);return;
       }
@@ -157,16 +171,22 @@ function makeGame(ctx){
       if(time>=cueAt&&distance>2){ctx.foley("grit",{amount:Math.min(.41,.16+distance*.006),rate:.63,pan:Math.max(-.46,Math.min(.46,dx*.02))});cueAt=time+.21;}
     }else if(contact>=0&&distance>1){
       const site=patches[contact],q=project(surface(site.a,site.e,.025));
-      if(Math.hypot(q[0]-p[0],q[1]-p[1])<83)rub(contact,Math.min(.21,distance*.013));
+      if(Math.hypot(q[0]-p[0],q[1]-p[1])<83){
+        if(site.type===1&&toolFor(site)===2&&state===2){
+          const [endA,endB]=grainEnds(site).map(project),a=endB[0]-endA[0],b=endB[1]-endA[1];
+          if(Math.abs(dx*a+dy*b)/(distance*Math.hypot(a,b))<.60){markFailure(contact,"Buff along the lit mineral vein.");return;}
+        }
+        rub(contact,Math.min(.21,distance*.013));
+      }
     }
   }
   function body(m){
-    const rings=19, sides=38;
+    const rings=23, sides=50;
     for(let j=0;j<rings;j++)for(let i=0;i<sides;i++){
       const a=i/sides*TAU,b=(i+1)/sides*TAU,lo=(j/rings-.5)*Math.PI,hi=((j+1)/rings-.5)*Math.PI;
       const x=surface(a,lo),y=surface(a,hi),z=surface(b,hi),w=surface(b,lo);
       const nx=direction(a,lo),ny=direction(a,hi),nz=direction(b,hi),nw=direction(b,lo);
-      const tint=Math.sin(i*.24+j*.46)>.25?0x2e8276:0x2c7d72;
+      const tint=Math.sin(i*.18+j*.37)>.25?0x138b69:0x19795c;
       m.smooth(x,y,z,p=>p===x?nx:p===y?ny:nz,tint,9);
       m.smooth(x,z,w,p=>p===x?nx:p===z?nz:nw,tint,9);
     }
@@ -210,6 +230,12 @@ function makeGame(ctx){
         ctx.mark("site"+i,toolLabels[toolFor(patch)]+" seam "+(i+1),p,()=>rub(i,.19),{kind:"trace"});
         const expected=toolFor(patch);
         if(expected===state) m.gem(...surface(a-.15,e+.075,.036),.027,.041+.011*Math.sin(t*5+i),.026,(colors[expected]??0xa6e2ef),5,t*.43,1);
+        if(expected===2&&patch.type===1&&state===2){
+          const [left,right]=grainEnds(patch);
+          for(const u of [0,.23,.46,.69,.92])m.sphere(lerpPoint(left,right,u),[.023,.024,.022],0xbbdfa0,1,10,6);
+          ctx.mark("stroke-left"+i,"Grain start "+(i+1),left,()=>{},{kind:"trace"});
+          ctx.mark("stroke-right"+i,"Grain end "+(i+1),right,()=>{},{kind:"trace"});
+        }
       }
     });
   }

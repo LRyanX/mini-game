@@ -133,6 +133,10 @@ function interact(element, hold) {
 
 const ctx = {
   cue,
+  stage(index,total,label) {
+    meter.style.setProperty("--segment",100/total+"%");
+    meter.setAttribute("aria-label","Stage "+index+" of "+total+" · "+label);
+  },
   ui(message, progress) {
     if (hint.textContent !== message) {
       hint.textContent = message;

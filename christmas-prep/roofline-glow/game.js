@@ -3,10 +3,10 @@
 const GAME = {
   title: "Roofline Glow",
   description: "Hang Christmas lights around an alpine lodge. Thread the cable above snow and below the roof guard.",
-  accent: "#ffd28b", form: "ice", grade: 0x8eace6, materialMap: "slate-shingles.jpg",
-  palette: {sky: 0x111833, haze: 0x726484},
-  lampColor: [1.38, .68, .36], lamps: [[-2.2, 2.6, 3.6], [3.2, 5.8, -1.8]],
-  light: [-.57, .72, .37], ambient: [.46, .51, .67], key: [.93, .96, 1.05],
+  accent: "#ffd28b", form: "ice", grade: 0x789be3, materialMap: "slate-shingles.jpg",
+  palette: {sky: 0x243567, haze: 0xc18ca9}, saturation: 1.25, exposure: 1.00,
+  lampColor: [1.55, .92, .60], lamps: [[-1.5, 1.8, 4.0], [3.6, 5.7, -1.4]],
+  light: [-.57, .72, .37], ambient: [.57, .61, .72], key: [1.03, 1.00, 1.05],
   finishDelay: 1400
 };
 
@@ -22,6 +22,7 @@ const chaletAnchors = {
   wide: {point: [2.59, 2.98, -1.94], name: "Garden lantern", color: 0xecb3f3},
   crown: {point: [1.87, 4.86, -.79], name: "High bracket"},
   south: {point: [2.39, 3.53, 1.06], name: "Front gable"},
+  branch: {point: [3.62, 3.25, 1.21], name: "Branch clasp"},
   fir: {point: [3.69, 2.79, 2.13], name: "Tree clasp"},
   star: {point: [3.87, 3.54, 2.12], name: "Fir star", color: 0xffd890}
 };
@@ -35,9 +36,10 @@ const chaletLinks = {
   farcrest: ["cold", "mid", "crown"],
   cold: ["mid", "farcrest"],
   mid: ["wide", "south"],
-  wide: ["crown", "south", "fir"],
+  wide: ["crown", "south", "branch", "fir"],
   crown: ["south", "fir"],
-  south: ["fir"],
+  south: ["branch", "fir"],
+  branch: ["fir"],
   fir: ["star"],
   star: []
 };
@@ -47,15 +49,16 @@ const requiredLanterns = ["porch", "farcrest", "wide"];
 const shortSag = .09, longSag = .56;
 const fullCable = 21.25;
 
-function obstacle(point) {
+function obstacle(point, storm = false) {
   const [x, y, z] = point;
+  if (storm && x > 2.98 && x < 3.36 && y > 2.36 && y < 3.06 && z > -.08 && z < .40) return "snowy bough";
   if (x > -.10 && x < .79 && z > -.72 && z < .24 && y > 3.68 && y < 5.25) return "chimney";
   if (x > -.62 && x < -.28 && z > -2.44 && z < -2.01 && y > 2.77 && y < 3.22) return "snow guard";
   if (Math.abs(x) < 2.75 && Math.abs(z) < 2.68 && y > -.39 && y < roofHeight(z) + .045) return "roof";
   return "";
 }
 
-function measureCable(from, to, slack) {
+function measureCable(from, to, slack, storm = false) {
   const a = chaletAnchors[from].point, b = chaletAnchors[to].point;
   const fall = slack ? longSag : shortSag, points = [];
   let hits = "", hitPoint = null, meters = 0;
@@ -64,7 +67,7 @@ function measureCable(from, to, slack) {
     p[1] -= 4 * fall * t * (1 - t);
     if (points.length) meters += Math.hypot(...sub(p, points.at(-1)));
     if (i > 0 && i < 40 && !hits) {
-      hits = obstacle(p);
+      hits = obstacle(p, storm);
       if (hits) hitPoint = p;
     }
     points.push(p);
@@ -74,25 +77,33 @@ function measureCable(from, to, slack) {
 
 function makeGame(ctx) {
   const view = {reel: -.29, porch: -.38, rafter: -.39, wrap: -1.45, crest: -.66, farcrest: -2.70, cold: -2.89,
-    mid: -3.10, wide: -3.76, crown: -4.53, south: -5.41, fir: -5.31, star: -5.27};
+    mid: -3.10, wide: -3.76, crown: -4.53, south: -5.41, branch: -5.31, fir: -5.31, star: -5.27};
   let path, segments, preview, slack, yaw, desiredYaw, spent, pulse, errorTime, resultTime, slingFrom, sway, result;
-  const remaining = () => fullCable - spent;
+  let attempt = 0, storm;
+  const remaining = () => fullCable + (storm ? 1.70 : 0) - spent;
   const current = () => path.at(-1);
   const lights = () => requiredLanterns.filter(id => path.includes(id)).length;
   const progress = () => Math.min(.97, (lights() * 2 + segments.length * .26) / 9);
   const allowed = id => chaletLinks[current()].includes(id) && !path.includes(id);
+  const measure = (from,to,loose) => measureCable(from,to,loose,storm);
+  function stage() {
+    if (path.includes("wide")) ctx.stage(3,3,"Light the fir");
+    else if (path.includes("crest")) ctx.stage(2,3,"Cross the ridge");
+    else ctx.stage(1,3,"Wire the porch");
+  }
   const lookToward = angle => { desiredYaw = angle + TAU * Math.round((yaw - angle) / TAU); };
 
   function reset() {
+    storm = attempt++ % 2 === 1;
     path = ["reel"]; segments = []; preview = null; slack = false; yaw = desiredYaw = view.reel;
     spent = 0; pulse = 0; errorTime = 0; resultTime = 0; slingFrom = null; sway = 0; result = false;
-    ctx.ui("Tap the porch lantern.", 0);
+    stage(); ctx.ui("Tap the porch lantern.", 0);
   }
 
   function choose(id) {
     if (!allowed(id) || result) return;
     if (preview?.id !== id) {
-      preview = {id, ...measureCable(current(), id, slack)};
+      preview = {id, ...measure(current(), id, slack)};
       explain();
       ctx.cue(252, .18, "wood", .46);
       return;
@@ -105,6 +116,7 @@ function makeGame(ctx) {
     }
     const segment = preview;
     path.push(id); segments.push(segment); spent += segment.meters; preview = null;
+    stage();
     slack = false; pulse = 1; sway = .26;
     lookToward(view[id] ?? yaw);
     ctx.cue(338 + lights() * 52, .35, "wood", .59);
@@ -118,7 +130,7 @@ function makeGame(ctx) {
       return;
     }
     const possible = chaletLinks[id].filter(allowed).filter(next => [false, true].some(mode => {
-      const candidate = measureCable(id, next, mode);
+      const candidate = measure(id, next, mode);
       return !candidate.hits && candidate.meters <= remaining();
     }));
     ctx.ui(possible.length ? ("Choose the next hook · " + remaining().toFixed(1) + " m") : "No clear route. Undo a clip.", progress());
@@ -135,7 +147,7 @@ function makeGame(ctx) {
 
   function changeTension() {
     slack = !slack;
-    preview = {id: preview.id, ...measureCable(current(), preview.id, slack)};
+    preview = {id: preview.id, ...measure(current(), preview.id, slack)};
     explain();
     ctx.cue(slack ? 210 : 275, .20, "wood", .45);
   }
@@ -144,7 +156,7 @@ function makeGame(ctx) {
     if (preview) {
       preview = null; slack = false;
     } else if (segments.length) {
-      spent -= segments.pop().meters; path.pop(); lookToward(view[current()]);
+      spent -= segments.pop().meters; path.pop(); lookToward(view[current()]); stage();
     }
     ctx.ui("Choose the next hook · " + remaining().toFixed(1) + " m", progress());
   }
@@ -164,7 +176,7 @@ function makeGame(ctx) {
     if (Math.abs(dot(right, offset)) * h / lens > w - 38 ||
         dot(up, offset) * h / lens > h - 224 || dot(up, offset) * h / lens < -h + 68) return false;
     for (let i = 1; i < 29; i++) {
-      if (obstacle(lerpPoint(eye, point, i / 30))) return false;
+      if (obstacle(lerpPoint(eye, point, i / 30),storm)) return false;
     }
     return true;
   }
@@ -218,6 +230,11 @@ function makeGame(ctx) {
     }
     for (const line of segments) drawCable(m, line, false, t);
     if (preview) drawCable(m, preview, true, t);
+    if(storm){
+      m.tube([3.90,2.33,2.18],[3.21,2.68,.16],.10,.047,0x78604b,10,5);
+      m.sphere([3.16,2.71,.16],[.22,.31,.30],0x12685e,0,19,11);
+      m.sphere([3.17,2.92,.15],[.19,.13,.26],0xa8d2f3,6,17,10);
+    }
     chaletAtmosphere(m, t, resultTime);
 
     if (result) return;

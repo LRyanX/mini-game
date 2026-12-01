@@ -74,11 +74,16 @@ class Mesh {
     const u = unit(cross(axis, Math.abs(axis[1]) > .9 ? [0,0,1] : [0,1,0]));
     const v = cross(u, axis);
     const point = (p, radius, angle) => add(p, add(scale(u, radius*Math.cos(angle)), scale(v, radius*Math.sin(angle))));
+    const taper = (radiusA - radiusB) / (Math.hypot(...sub(b, a)) || 1);
+    const normal = angle => unit(add(add(scale(u,Math.cos(angle)),scale(v,Math.sin(angle))),scale(axis,taper)));
     for (let i = 0; i < sides; i++) {
       const first = (i+.5)/sides*TAU, second = (i+1.5)/sides*TAU;
       const a1 = point(a,radiusA,first), a2 = point(a,radiusA,second);
       const b1 = point(b,radiusB,first), b2 = point(b,radiusB,second);
-      this.quad(a1,b1,b2,a2,color,material);
+      const n1=normal(first),n2=normal(second);
+      const shading=p=>p===a1||p===b1?n1:n2;
+      this.smooth(a1,b1,b2,shading,color,material);
+      this.smooth(a1,b2,a2,shading,color,material);
       if (radiusA) this.tri(a,a1,a2,color,material);
       if (radiusB) this.tri(b,b2,b1,color,material);
     }
@@ -96,14 +101,22 @@ class Mesh {
   }
 
   oval(x, y, z, w, h, d, color, rotation = 0, material = 0, sides = 8) {
-    const point = (lat, lon) => {
-      const a = Math.cos(lat)*Math.cos(lon)*w, c = Math.cos(lat)*Math.sin(lon)*d;
-      return [x+a*Math.cos(rotation)+c*Math.sin(rotation), y+h*Math.sin(lat), z-a*Math.sin(rotation)+c*Math.cos(rotation)];
+    const ca=Math.cos(rotation),sa=Math.sin(rotation);
+    const point=(lon,lat)=>{
+      const a=Math.cos(lat)*Math.cos(lon)*w,b=Math.cos(lat)*Math.sin(lon)*d;
+      return [x+a*ca+b*sa,y+h*Math.sin(lat),z-a*sa+b*ca];
     };
-    for (let j=0;j<4;j++) for(let i=0;i<sides;i++) {
-      const a = (j/4-.5)*Math.PI, b=((j+1)/4-.5)*Math.PI;
-      const u=i/sides*TAU, v=(i+1)/sides*TAU;
-      this.quad(point(a,u),point(b,u),point(b,v),point(a,v),color,material);
+    const normal=p=>{
+      const dx=p[0]-x,dz=p[2]-z;
+      const a=(dx*ca-dz*sa)/(w*w),b=(dx*sa+dz*ca)/(d*d);
+      return unit([a*ca+b*sa,(p[1]-y)/(h*h),-a*sa+b*ca]);
+    };
+    const rows=6;
+    for(let j=0;j<rows;j++) for(let i=0;i<sides;i++){
+      const a=(j/rows-.5)*Math.PI,b=((j+1)/rows-.5)*Math.PI;
+      const u=i/sides*TAU,v=(i+1)/sides*TAU;
+      const p=point(u,a),q=point(u,b),r=point(v,b),s=point(v,a);
+      this.smooth(p,q,r,normal,color,material);this.smooth(p,r,s,normal,color,material);
     }
   }
 }
@@ -191,7 +204,9 @@ function createRenderer(scene,assets){
   const lamps=GAME.lamps || [[-3,3,2],[3,2,-2]];
   const grade=rgbText(GAME.grade || (cold?0xa4c3ff:0xffc2a2));
   const softSky=cold?.18:tunnel?.24:.40;
-  const mapSize=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)||512,1024);
+  const maxTexture=gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048;
+  const mapSize=Math.min(maxTexture,1024);
+  const renderQuality=Math.min(2.18,Math.max(1.60,devicePixelRatio||1));
   const sky=program(
     `attribute vec2 point; varying vec2 uv;
       void main(){uv=point*.5+.5;gl_Position=vec4(point,0.,1.);}`,
@@ -202,7 +217,7 @@ function createRenderer(scene,assets){
       void main(){
         vec3 low=vec3(${bottom}),high=vec3(${top});
         vec3 c=mix(low,high,smoothstep(.02,1.1,uv.y));
-        c*=1.-.22*length((uv-.52)*vec2(1.1,.73));
+        c*=1.-.08*length((uv-.52)*vec2(1.1,.73));
         float sun=exp(-6.2*length((uv-vec2(.18,.80))*vec2(1.13,.78)));
         c=mix(c,vec3(1.,.92,.80),sun*${softSky.toFixed(2)});
         if(matteReady>.5){
@@ -323,6 +338,15 @@ function createRenderer(scene,assets){
         }
         vec3 viewDir=normalize(eye-pos);
         vec3 halfDir=normalize(sun+viewDir);
+        vec3 reflected=reflect(-viewDir,norm);
+        float edge=pow(1.-clamp(abs(dot(norm,viewDir)),0.,1.),3.);
+        // Broad, directional reflections from the sky and the two lit sides of the scene.
+        vec2 panel=(reflected.xz+vec2(.47,-.22))*vec2(3.5,1.55);
+        float softbox=exp(-dot(panel,panel))*smoothstep(.10,.70,reflected.y);
+        float ribbonOffset=(reflected.x-.46)*7.5;
+        float strip=exp(-ribbonOffset*ribbonOffset)*smoothstep(-.24,.38,reflected.y)*smoothstep(-.92,-.23,reflected.z);
+        vec3 studio=vec3(1.0,.90,.76)*softbox+vec3(.53,.76,1.)*strip;
+
         float specBase=max(0.,dot(norm,halfDir));
         float metal=step(3.5,mat)*(1.-step(4.5,mat));
         float wood=step(4.5,mat)*(1.-step(5.5,mat));
@@ -380,8 +404,8 @@ function createRenderer(scene,assets){
           }
         }
         float grazing=pow(1.-abs(dot(norm,viewDir)),3.);
-        float ribbon=pow(1.-abs(reflect(-viewDir,norm).y-.38),12.);
-        if(mat>8.5&&mat<9.5)c+=vec3(.14,.17,.20)*(ribbon*.72+grazing*.23)+key*pow(specBase,38.)*.35;
+        float ribbon=pow(max(0.,1.-abs(reflected.y-.38)),12.);
+        if(mat>8.5&&mat<9.5)c+=studio*.25+vec3(.14,.17,.20)*(ribbon*.60+grazing*.35)+key*pow(specBase,51.)*.41;
         if(mat>9.5&&mat<10.5){
           float nap=noise(vec2(at.x*46.+noise(at*1.2)*9.,at.y*8.));
           float strand=noise(vec2(at.x*62.,at.y*18.));
@@ -392,7 +416,7 @@ function createRenderer(scene,assets){
         if(metal>.5){
           float brush=noise(vec2(at.x*92.,at.y*1.0));
           float hairline=noise(vec2(at.x*137.,at.y*.77));
-          c*=.91+.115*brush+.05*hairline*appearance;
+          c*=.93+.09*brush+.021*hairline*appearance;
           c+=mix(base,sideLight,.32)*(ribbon*.24+grazing*.31);
         }
         if(wood>.5){
@@ -417,8 +441,9 @@ function createRenderer(scene,assets){
         }
         float fog=(1.-exp(-max(0.,length(eye-pos)-19.)*${(cold?.040:tunnel?.025:.023).toFixed(3)}));
         c=mix(c,vec3(${bottom}),fog*${underwater?".84":tunnel?".65":".72"});
-        c=max(c,0.)/(vec3(.85)+.37*max(c,0.));
-        c=pow(c,vec3(1.08));
+        c=max(c,0.);
+        c=c/(vec3(.82)+.43*c);
+        c=pow(c,vec3(.99));
         gl_FragColor=vec4(c,mat>10.5&&mat<11.5?.29+grazing*.47:1.);
       }`
   );
@@ -426,24 +451,24 @@ function createRenderer(scene,assets){
   const composite=program(
     `attribute vec2 point; varying vec2 uv;
       void main(){uv=point*.5+.5;gl_Position=vec4(point,0.,1.);}`,
-    `precision mediump float;
+    `precision highp float;
       uniform sampler2D image;
       uniform vec2 pixel;
       varying vec2 uv;
-      vec3 highlight(vec2 p){vec3 c=texture2D(image,p).rgb;return c*smoothstep(.72,.96,max(c.r,max(c.g,c.b)));}
+      vec3 highlight(vec2 p){
+        vec3 c=texture2D(image,p).rgb;
+        return c*smoothstep(.91,1.,max(c.r,max(c.g,c.b)));
+      }
       void main(){
         vec3 c=texture2D(image,uv).rgb;
-        vec3 b=highlight(uv)*.16;
-        for(int i=0;i<4;i++){
-          float a=float(i)*1.570796;
-          vec2 d=vec2(cos(a),sin(a))*pixel;
-          b+=highlight(uv+d*7.)*.095+highlight(uv+d*19.)*.075;
-        }
-        float falloff=smoothstep(.23,.69,length((uv-vec2(.5,.49))*vec2(.89,.96)));
-        float luminance=dot(c,vec3(.2126,.7152,.0722));
-        c=mix(vec3(luminance),c,1.08);
-        c=max(c,0.)*(.95+.11*smoothstep(.08,.72,luminance));
-        c=(c+b*.22)*(1.-falloff*.17);
+        vec2 x=vec2(pixel.x,0.),y=vec2(0.,pixel.y);
+        vec3 spread=highlight(uv+5.*x)+highlight(uv-5.*x)+highlight(uv+5.*y)+highlight(uv-5.*y);
+        float luma=dot(c,vec3(.2126,.7152,.0722));
+        c=mix(vec3(luma),c,${(GAME.saturation||1.26).toFixed(2)});
+        c=max(c,0.);
+        c*= ${(GAME.exposure||1.0).toFixed(2)};
+        c+=spread*.012;
+        c=mix(c,smoothstep(vec3(0.),vec3(1.),c),.14);
         gl_FragColor=vec4(c,1.);
       }`
   );
@@ -613,7 +638,8 @@ function createRenderer(scene,assets){
   }
 
   return (eye,vp,drone,time,moving,focus,lights)=>{
-    const ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2200000/Math.max(1,canvas.clientWidth*canvas.clientHeight)));
+    const cssWidth=Math.max(1,canvas.clientWidth),cssHeight=Math.max(1,canvas.clientHeight);
+    const ratio=Math.min(renderQuality,Math.sqrt(1500000/(cssWidth*cssHeight)),maxTexture/Math.max(cssWidth,cssHeight));
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     prepareOverlay(w,h);

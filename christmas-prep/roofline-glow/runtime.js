@@ -134,6 +134,10 @@ function interact(element, hold) {
 
 const ctx = {
   cue,
+  stage(index,total,label) {
+    meter.style.setProperty("--segment",100/total+"%");
+    meter.setAttribute("aria-label","Stage "+index+" of "+total+" · "+label);
+  },
   ui(message, progress) {
     if (hint.textContent !== message) {
       hint.textContent = message;
@@ -215,13 +219,25 @@ const ctx = {
 };
 
 function ring(m, point, radius, color, plane = "xz", width = .019, material = 1, steps = 36) {
-  let last;
-  for (let i = 0; i <= steps; i++) {
-    const a = i / steps * TAU;
-    const [x, y] = [Math.cos(a) * radius, Math.sin(a) * radius];
-    const next = add(point, plane === "xy" ? [x,y,0] : [x,0,y]);
-    if (last) m.tube(last, next, width, width, color, 5, material);
-    last = next;
+  const xy = plane === "xy", sides = 6;
+  const sample = (i, j) => {
+    const a=i*TAU/steps,b=j*TAU/sides;
+    const across=Math.cos(b),out=Math.sin(b),distance=radius+width*across;
+    const offset=xy?[Math.cos(a)*distance,Math.sin(a)*distance,out*width]:[Math.cos(a)*distance,out*width,Math.sin(a)*distance];
+    const normal=xy?[Math.cos(a)*across,Math.sin(a)*across,out]:[Math.cos(a)*across,out,Math.sin(a)*across];
+    return {position:add(point,offset),normal};
+  };
+  const section=i=>Array.from({length:sides+1},(_,j)=>sample(i,j));
+  const triangle=(a,b,c)=>m.smooth(a.position,b.position,c.position,p=>p===a.position?a.normal:p===b.position?b.normal:c.normal,color,material);
+  let previous=section(0);
+  for(let i=1;i<=steps;i++){
+    const next=section(i);
+    for(let j=0;j<sides;j++){
+      const [a,b,c,d]=[previous[j],previous[j+1],next[j+1],next[j]];
+      if(xy){ triangle(a,c,b); triangle(a,d,c); }
+      else{ triangle(a,b,c); triangle(a,c,d); }
+    }
+    previous=next;
   }
 }
 

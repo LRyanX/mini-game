@@ -1,4 +1,4 @@
-const GAME={finishStyle:"quiet",foley:{blade:{gain:0.58,lowpass:5030},sand:{gain:0.57,lowpass:4330},oil:{gain:0.55,lowpass:3590},grit:{gain:0.24,lowpass:4100}},title:"Cedar Turn",description:"Shape cedar against brass guides, sand with the grain and finish it with oil.",accent:"#f7c38a",form:"vault",grade:0x659b9b,palette:{sky:0x202f35,haze:0x59473d},lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.52,.51,.50],key:[1.08,.83,.63],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
+const GAME={finishStyle:"quiet",foley:{blade:{gain:0.58,lowpass:5030},sand:{gain:0.57,lowpass:4330},oil:{gain:0.55,lowpass:3590},grit:{gain:0.24,lowpass:4100}},title:"Cedar Turn",description:"Shape cedar against brass guides, sand with the grain and finish it with oil.",accent:"#f7c38a",form:"vault",grade: 0x71ae9e,palette: {sky: 0x2b4646, haze: 0x9a634b}, saturation: 1.27, exposure: 1.10,lampColor:[1.38,.59,.29],lamps:[[-2.3,4.0,.3],[2.8,3.4,-2.2]],light:[-.52,.66,.51],ambient:[.52,.51,.50],key:[1.08,.83,.63],camera:{eye:[-3.8,8.0,11.2],at:[0,1.0,0],fov:.81}};
 function makeGame(ctx){
   const sections=[-1.49,0,1.49];
   const left=[-2.05,1.34,.62],right=[2.05,1.34,.62];
@@ -9,6 +9,7 @@ function makeGame(ctx){
     gauge=options[Math.floor(Math.random()*options.length)];size=[.83,.83,.83];selected=1;cut=false;cueAt=0;tool=0;complete=false;
     finishPhase=0;passes=0;stroke=null;polish=0;oilSide=0;turnAngle=0;targetAngle=0;shavings=[];rubGain=0;rubPan=0;
     profile=Math.random()<.5?[0,1,1]:[1,0,0];blade=0;accepted=[false,false,false];finale=0;dust=0;
+    ctx.stage(1,3,"Shape the spindle");
     ctx.ui("Match blade and guide.",0);
   }
   function setup(m){
@@ -76,7 +77,7 @@ function makeGame(ctx){
     }
   }
   const valid=i=>Math.abs(size[i]-gauge[i])<(profile[i]===0?.069:.053);
-  const progress=()=>(accepted.filter(Boolean).length+passes+polish)/6;
+  const progress=()=>(accepted.filter(Boolean).length+passes+polish)/8;
   function stop(){
     if(!cut)return;
     cut=false;
@@ -89,7 +90,7 @@ function makeGame(ctx){
       accepted[i]=true;ctx.foley("grit",{amount:.40,pan:sections[i]*.29,rate:.98});
       ctx.sparkle([sections[i],1.75,.39],0xf0bc89,19);
       if(accepted.every(Boolean)){
-        finishPhase=1;ctx.ui("Sand with the grain. Follow the arrow along the spindle.",progress());return;
+        finishPhase=1;ctx.stage(2,3,"Sand and oil the front");ctx.ui("Sand with the grain. Follow the arrow along the spindle.",progress());return;
       }
       ctx.ui("Good fit. Pick another section.",progress());
     }else ctx.ui("Keep shaving to the brass guide.",progress());
@@ -97,7 +98,7 @@ function makeGame(ctx){
   function pass(){
     stroke=null;passes++;
     ctx.foley("sand",{amount:.29,pan:rubPan,rate:.84+passes*.05});
-    if(passes===2){
+    if(passes===(oilSide===0?2:4)){
       finishPhase=2;ctx.ui("Rub on the finishing oil to reveal the wood grain.",progress());
     }else ctx.ui("Reverse direction for a finishing pass.",progress());
   }
@@ -107,7 +108,7 @@ function makeGame(ctx){
     ctx.foley("oil",{amount:.35,pan:rubPan,rate:.72+polish*.19});
     if(oilSide===0&&polish===.5){ctx.ui("Turn the spindle for the far side.",progress());return;}
     if(polish===1){
-      complete=true;ctx.finish("Spindle finished!","Flat lands, V-grooves and an oiled cedar finish.",[0,1.4,0]);
+      complete=true;ctx.finish("Spindle finished!","Three cuts, four sanding passes and both faces oiled.",[0,1.4,0]);
     }else ctx.ui("Spread the oil until the grain shines.",progress());
   }
   function gesture(phase,p,project){
@@ -116,7 +117,7 @@ function makeGame(ctx){
     const axis=[b[0]-a[0],b[1]-a[1]],length=axis[0]*axis[0]+axis[1]*axis[1];
     const f=clamp(((p[0]-a[0])*axis[0]+(p[1]-a[1])*axis[1])/length,0,1);
     const point=[a[0]+axis[0]*f,a[1]+axis[1]*f];
-    const close=Math.hypot(p[0]-point[0],p[1]-point[1])<41;
+    const close=Math.hypot(p[0]-point[0],p[1]-point[1])<(oilSide===1&&finishPhase===1?29:41);
     if(phase==="end"){stroke=null;rubGain=0;return;}
     if(phase==="down"){stroke=close&&f<.26?f:null;return;}
     if(stroke===null||!close)return;
@@ -165,7 +166,7 @@ function makeGame(ctx){
   function draw(m,t){
     sections.forEach((x,i)=>{
       const r=size[i],target=gauge[i],good=accepted[i];
-      const color=polish>.73?[0xc89562,0xba7948,0xc48a54][i]:[0xbd8454,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
+      const color=polish>.73?[0xc98040,0xb35b29,0xca733a][i]:[0xc08653,0xad6c41,0xc68c55][i],shoulder=.025+(1-r/.83)*.14;
       if(profile[i]===1&&r<.80){
         m.tube([x-.74,1.33,0],[x-.41,1.33,0],r+shoulder,r+shoulder,color,26,5);
         m.tube([x-.41,1.33,0],[x,1.33,0],r+shoulder,r,color,26,5);
@@ -238,8 +239,9 @@ function makeGame(ctx){
     }
     if(finishPhase===2&&!complete&&oilSide===0&&polish>=.5){
       ctx.control("crank","Turn spindle",()=>{
-        oilSide=1;targetAngle+=Math.PI;stroke=null;
-        ctx.foley("grit",{amount:.32,pan:.47,rate:.74});ctx.ui("Oil the exposed side.",progress());
+        oilSide=1;targetAngle+=Math.PI;stroke=null;finishPhase=1;
+        ctx.stage(3,3,"Finish the back grain");
+        ctx.foley("grit",{amount:.32,pan:.47,rate:.74});ctx.ui("Sand the exposed grain before oiling.",progress());
       },{kind:"active"});
     }
     if(finishPhase&&!complete&&!(finishPhase===2&&oilSide===0&&polish>=.5)){

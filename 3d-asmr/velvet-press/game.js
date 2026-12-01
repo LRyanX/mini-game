@@ -1,4 +1,4 @@
-const GAME={finishStyle:"quiet",foley:{nap:{gain:0.67,lowpass:4220},press:{gain:0.53,lowpass:3440},glass:{gain:0.24,lowpass:4350}},title:"Velvet Press",description:"Match brass dies to the velvet pattern, press to depth and brush the nap.",accent:"#ffcaee",form:"vault",grade:0xe4a89a,palette:{sky:0x331d34,haze:0x77565c},lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.88,8.35,7.25],at:[0,.42,0],fov:.77}};
+const GAME={finishStyle:"quiet",foley:{nap:{gain:0.67,lowpass:4220},press:{gain:0.53,lowpass:3440},glass:{gain:0.24,lowpass:4350}},title:"Velvet Press",description:"Match brass dies to the velvet pattern, press to depth and brush the nap.",accent:"#ffcaee",form:"vault",grade: 0xda8dbc,palette: {sky: 0x4e2152, haze: 0xa36079}, saturation: 1.33, exposure: 1.10,lampColor:[1.36,.57,.52],lamps:[[-2.02,3.3,1.9],[2.5,3.26,-1.71]],light:[-.60,.73,.42],ambient:[.55,.46,.56],key:[1,.80,.88],camera:{eye:[.88,8.35,7.25],at:[0,.42,0],fov:.77}};
 function makeGame(ctx){
   const elevations=[.91,.56,.34];
   const samples=Array.from({length:9},(_,i)=>[(i%3-1)*1.21,elevations[Math.floor(i/3)],(Math.floor(i/3)-1)*1.42]);
@@ -6,7 +6,7 @@ function makeGame(ctx){
   const stripeCenter=i=>samples[i*3+1];
   let heads, die, nap, trail, brushing, impression, brushGain, brushPan;
   let patterns, values, held, elapsed, selected, shock, reached, crest, wave, finished, failed;
-  const levels=[.34,.68,1.04], shades=[0xde9dbb,0xf9c6de,0xffe5eb];
+  const levels=[.34,.68,1.04], shades=[0xcf4e8f,0xe65fa3,0xed87ba];
   function reset(){
     const formations=[[0,1,0,1,2,1,0,1,0],[1,0,1,0,2,0,1,0,1],[2,1,2,1,0,1,2,1,2]];
     patterns=formations[Math.floor(Math.random()*formations.length)];
@@ -15,6 +15,7 @@ function makeGame(ctx){
     const seed=Math.floor(Math.random()*2);
     heads=patterns.map((v,i)=>i===4?0:(v+i+seed)%2);
     die=0;nap=[0,0,0];trail=null;brushing=false;impression=Array(9).fill(0);brushGain=0;brushPan=0;
+    ctx.stage(1,3,"Stamp the center");
     ctx.ui("Hold the lit stamp. Release at gold.",0);
   }
   const all=()=>patterns.length;
@@ -22,15 +23,17 @@ function makeGame(ctx){
   const available=i=>band(i)===crest;
   const progress=()=>(reached+nap.reduce((a,b)=>a+b,0))/12;
   const brushed=()=>nap.every(v=>v===1);
+  const brushDirection=row=>row===1||row===2&&nap[row]>=.5?-1:1;
   function brush(row,delta){
-    nap[row]=clamp(nap[row]+delta,0,1);
+    const turning=row===2&&nap[row]<.5;
+    nap[row]=clamp(nap[row]+delta,0,turning?.5:1);
     brushGain=.40+Math.min(.44,delta*7);
     if(nap[row]===1)ctx.foley("press",{amount:.21,pan:brushPan,rate:.76});
     if(brushed()){
       finished=true;
       ctx.finish("Relief finished!",failed?"Nine impressions and three brushed velvet bands.":"A clean relief with nine impressions and a brushed nap.",[0,.85,0]);return;
     }
-    ctx.ui("Brush with the grain along the lit bands.",progress());
+    ctx.ui(turning&&nap[row]===.5?"Reverse the last band to lift the nap.":"Brush with the grain along the lit bands.",progress());
   }
   function gesture(phase,p,project){
     if(!brushing||finished)return;
@@ -42,7 +45,7 @@ function makeGame(ctx){
     trail=p;
     const row=nap.findIndex(v=>v<1);
     const center=project(stripeCenter(row));
-    const dir=row===1?-1:1;
+    const dir=brushDirection(row);
     if(Math.abs(p[1]-center[1])<37&&Math.abs(dx)>Math.abs(dy)*1.2){
       if(dx*dir>.1)brush(row,dx*dir*.0083);
       else ctx.ui(dir>0?"Brush this band to the right.":"Brush this band to the left.",progress());
@@ -55,20 +58,23 @@ function makeGame(ctx){
       shock=.66;selected=i;failed++;
       ctx.foley("press",{amount:.33,pan:samples[i][0]*.32,rate:.66});ctx.ui("The impression needs a "+stampNames[heads[i]].toLowerCase()+".",progress());return;
     }
-    const ideal=levels[patterns[i]], ok=Math.abs(d-ideal)<[.192,.167,.142][crest];
+    const ideal=levels[patterns[i]], ok=Math.abs(d-ideal)<[.192,.159,.124][crest];
     if(!ok){
       selected=i;shock=.40;failed++;ctx.foley("press",{amount:.27,pan:samples[i][0]*.32,rate:.66});
       ctx.ui(d<ideal?"Release a little later.":"Release a little sooner.",progress());return;
     }
     values[i]=patterns[i];reached++;impression[i]=1;
-    if(!patterns.some((_,index)=>band(index)===crest&&values[index]<0)){crest++;wave=1;}
+    if(!patterns.some((_,index)=>band(index)===crest&&values[index]<0)){
+      crest++;wave=1;
+      if(crest===1)ctx.stage(2,3,"Match the dies and depth");
+    }
 
     const pan=samples[i][0]*.39;
     ctx.foley("press",{amount:.58,pan,rate:.73+values[i]*.14});
     ctx.foley("glass",{amount:.19,pan,rate:.68+values[i]*.07,delay:.067});
     ctx.sparkle(samples[i],shades[values[i]],6);
     if(reached===all()){
-      brushing=true;ctx.ui("Brush the velvet in the arrow's direction.",progress());return;
+      brushing=true;ctx.stage(3,3,"Lift the directional nap");ctx.ui("Brush the velvet in the arrow's direction.",progress());return;
     }
     ctx.ui("Match the die, hold, and release at the gold mark.",progress());
   }
@@ -147,9 +153,9 @@ function makeGame(ctx){
       const grade=patterns[i],filled=values[i]>=0,[x,elevation,z]=p;
       let y=elevation-.12+(filled?wave*.036*Math.sin(t*9+i):0);
       if(i===held)y-=Math.min(.096,elapsed*.127);
-      const color=filled?shades[grade]:available(i)?0xa65f8e:0x643d60;
+      const color=filled?shades[grade]:available(i)?0xbe4d88:0x663362;
       const amount=i===held ? Math.min(.84,elapsed*.88) : 0;
-      m.sphere([x,y,z],[.54+amount*.027,.128-amount*.051,.53+amount*.027],filled?0x8c5478:color,10,20,10);
+      m.sphere([x,y,z],[.54+amount*.027,.128-amount*.051,.53+amount*.027],filled?0x984475:color,10,26,13);
       if(filled){
         const depth=.037+.033*grade+.083*Math.sin(impression[i]*Math.PI);
         m.tube([x,y+.091,z],[x,y+.091+depth,z],.307,.285,shades[grade],heads[i]?4:22,10);
@@ -192,7 +198,7 @@ function makeGame(ctx){
       },{kind:i===die?"active":"label"});
     }
     if(brushing&&!finished){
-      const row=nap.findIndex(v=>v<1),p=stripeCenter(row),dir=row===1?-1:1;
+      const row=nap.findIndex(v=>v<1),p=stripeCenter(row),dir=brushDirection(row);
       const a=[-dir*1.71,p[1]+.13,p[2]],b=[dir*1.71,p[1]+.13,p[2]];
       const end=lerpPoint(a,b,nap[row]*.92+.08);
       m.tube(a,end,.015,.015,0xfdd4a7,6,1);

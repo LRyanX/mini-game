@@ -1,4 +1,4 @@
-const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade:0x95bfa1,palette:{sky:0x1a302e,haze:0x46645b},light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.43,.48,.48],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[2.30,4.23,11.39],at:[0,2.94,.25],fov:.84}};
+const GAME={title:"Wreath Atelier",description:"Fill a holiday wreath with balanced ornament pairs, align its brass lantern ring and finish the velvet bow.",accent:"#ffcd93",form:"vault",grade: 0x60b792,palette: {sky: 0x193f3d, haze: 0x6c8068}, saturation: 1.30, exposure: 1.13,light:[-.45,.64,.60],key:[1.08,.78,.57],ambient:[.43,.48,.48],lampColor:[1.34,.60,.28],lamps:[[-2.8,4.0,1.9],[2.5,3.9,1.7]],camera:{eye:[2.30,4.23,11.39],at:[0,2.94,.25],fov:.84}};
 function makeGame(ctx){
   const colors=[0xc22042,0xe6a334,0x2da991,0xa965d2], shapes=["Bauble","Star","Drop","Bell"], letters=["●","★","◆","▲"];
   const trays=shapes.map((_,i)=>[(i-1.5)*.91,.99,1.70]);
@@ -12,7 +12,7 @@ function makeGame(ctx){
   const innerCenter=[0,3.26,1.03];
   const opposite=i=>(i+half)%countSlots;
   const neighbors=i=>[(i+countSlots-1)%countSlots,(i+1)%countSlots];
-  let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle, flight;
+  let selected, filled, clues, stock, bow, count, mistakes, last, phase, finale, shift, turnFrom, ringAngle, glassShift, glassAngle, flight;
   function reset(){
     const hues=[0,1,2,3];
     for(let i=hues.length-1;i>0;i--){
@@ -25,19 +25,27 @@ function makeGame(ctx){
     clues=new Map([[0,recipe[0]],[2,recipe[2]],[7,recipe[1]],[10,recipe[4]]]);
     filled=Array(countSlots).fill(-1);selected=-1;count=0;bow=false;mistakes=0;last=-1;phase=0;finale=0;flight=Array(countSlots).fill(0);
     shift=1+Math.floor(Math.random()*(half-1));turnFrom=null;ringAngle=shift*TAU/half;
+    glassShift=Math.floor(Math.random()*half);glassAngle=glassShift*TAU/half;
+    ctx.stage(1,3,"Balance the ornaments");
     ctx.ui("Match the brass shapes in pairs.",0);
   }
   const inventory=i=>stock[i]-filled.filter(value=>value===i).length;
-  const score=()=>count/(countSlots+2);
-  function alignment(){
+  const score=()=>count/(countSlots+3);
+  function brassAligned(){
     return count===countSlots&&Array.from({length:half},(_,i)=>i).every(i=>filled[i]===filled[(i+shift)%half]);
   }
-  function turn(step){
-    shift=(shift+step+half)%half;
+  const glassAligned=()=>glassShift===0;
+  const alignment=()=>brassAligned()&&glassAligned();
+  function turn(step, glassOnly=false){
+    if(!glassOnly)shift=(shift+step+half)%half;
+    glassShift=(glassShift+(glassOnly?-step:step)+half)%half;
     const destination=shift*TAU/half;
     ringAngle+=(destination-ringAngle+Math.PI*5)%(TAU)-Math.PI;
+    const glassDestination=glassShift*TAU/half;
+    glassAngle+=(glassDestination-glassAngle+Math.PI*5)%TAU-Math.PI;
     ctx.cue(315+shift*32,.23,"wood",.58);
-    ctx.ui(alignment()?"The lanterns match. Tie the bow.":"Match the inner colors to the outer ornaments.",(count+(alignment()?1:0))/(countSlots+2));
+    ctx.stage(alignment()?3:2,3,alignment()?"Tie the velvet bow":"Align both lantern rings");
+    ctx.ui(alignment()?"Both rings match. Tie the bow.":brassAligned()?"Align the glass stars. Brass is set.":"Match the brass lanterns to the outer ornaments.",(count+Number(brassAligned())+Number(glassAligned()))/(countSlots+3));
   }
   function gesture(phase,point){
     if(count!==countSlots||bow)return;
@@ -159,7 +167,8 @@ function makeGame(ctx){
     filled[i]=selected;flight[i]=reduced?0:1;count++;last=i;phase=0;selected=-1;
     ctx.cue(390+i*34,.5);
     ctx.sparkle(p,colors[filled[i]],12);
-    ctx.ui(count===countSlots?"Drag the inner ring to align the lanterns.":"Pair across the wreath. Keep neighbors different.",score());
+    if(count===countSlots)ctx.stage(2,3,"Align both lantern rings");
+    ctx.ui(count===countSlots?"Turn the two rings to line up the colors and stars.":"Pair across the wreath. Keep neighbors different.",score());
   }
   function draw(m,t,dt){
     phase=Math.max(0,phase-dt);
@@ -203,21 +212,25 @@ function makeGame(ctx){
       if(!bow&&count<countSlots)ctx.mark("hook"+i,(f>=0?"Lift "+shapes[f]+" at ":"Place at ")+wreathSlots[i]+(known===undefined?"":" · "+letters[known]),p,()=>markSlot(i),{kind:"touch"});
     });
     if(count===countSlots){
-      ring(m,innerCenter,.70,alignment()?0xffca80:0x9e7755,"xy",.021,alignment()?1:4,42);
+      ring(m,innerCenter,.70,brassAligned()?0xffca80:0xb4863d,"xy",.022,brassAligned()?1:4,52);
+      ring(m,add(innerCenter,[0,0,.04]),.385,glassAligned()?0xa3efdb:0x398e92,"xy",.022,glassAligned()?1:9,48);
+      star(m,add(innerCenter,[0,.45,.065]),.061,0xeaaf58,"xy",4);
+      star(m,add(innerCenter,[.305*Math.sin(glassAngle),.305*Math.cos(glassAngle),.086]),.093,glassAligned()?0x8cf1c7:0x3aacb4,"xy",glassAligned()?1:9);
       for(let i=0;i<half;i++){
         const a=Math.PI/2-i*TAU/half-ringAngle;
         const q=add(innerCenter,[.57*Math.cos(a),.57*Math.sin(a),.056]);
         const type=filled[i];
-        ornament(m,type,q,.53,alignment()?1:9);
+        ornament(m,type,q,.53,brassAligned()?1:9);
       }
       if(!alignment()){
-        ctx.control("turn","Turn lantern ring",()=>turn(1));
+        ctx.control("turn","Turn brass ring",()=>turn(1),{kind:brassAligned()?"label":"active"});
+        ctx.control("glass","Turn glass ring",()=>turn(1,true),{kind:brassAligned()?"active":"label"});
         return;
       }
       const y=1.74,z=.91,f=bow?Math.min(1,finale*3+.56):.56;
       for(const s of [-1,1]){
-        m.oval(s*.32*f,y,z,.35*f,.105,.21,0xa52a53,s*.37,9,12);
-        m.tube([0,y,z],[s*.39,y-.54*f,z+.07],.108,.145,0x7c193b,9,10);
+        m.oval(s*.32*f,y,z,.35*f,.105,.21,0xb31b4d,s*.37,9,22);
+        m.tube([0,y,z],[s*.39,y-.54*f,z+.07],.108,.145,0x911337,14,10);
       }
       m.sphere([0,y,z+.09],[.147,.13,.11],0xd33d6b,9,14,10);
       if(!bow)ctx.mark("bow","Tie velvet bow",[0,y-.15,z+.12],()=>{

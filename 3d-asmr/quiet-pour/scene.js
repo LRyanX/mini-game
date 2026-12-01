@@ -3,6 +3,29 @@
 const patina = 0x719487, bronze = 0xa88860, pearl = 0xd0e1d8;
 const flaskPositions = [[-.98, .34, 2.38], [1.02, .34, 2.38]];
 
+function jadeCounter(m) {
+  const outline = [];
+  for (let corner = 0; corner < 4; corner++) {
+    const angle = corner * Math.PI / 2;
+    const x = Math.cos(angle + Math.PI / 4) > 0 ? 2.60 : -2.60;
+    const z = (Math.sin(angle + Math.PI / 4) > 0 ? 2.62 : -2.62) - .09;
+    for (let i = 0; i <= 9; i++) {
+      const a = angle + i * Math.PI / 18;
+      outline.push({x, z, direction: [Math.cos(a), 0, Math.sin(a)]});
+    }
+  }
+  const point = ({x, z, direction}, r, y) => [x + direction[0] * r, y, z + direction[2] * r];
+  const rings = [[.19,.137], [.235,.120], [.268,.085], [.272,.034], [.222,-.008]];
+  for (let i = 0; i < outline.length; i++) {
+    const a=outline[i],b=outline[(i+1)%outline.length];
+    m.tri([0,.137,-.09],point(b,...rings[0]),point(a,...rings[0]),0x7eb7a2,14);
+    for (let j = 1; j < rings.length; j++) {
+      const tint = j === 3 ? 0xb6a075 : 0x83baa8;
+      m.quad(point(a,...rings[j]),point(a,...rings[j-1]),point(b,...rings[j-1]),point(b,...rings[j]),tint,j===3?4:14);
+    }
+  }
+}
+
 function buildOrangery(m) {
   m.box(0, -.71, -.22, 21, .45, 15.6, 0x8d9991, 0, 8);
   for (let x = -10; x < 11; x++) for (let z = -8; z < 7; z++) {
@@ -13,11 +36,11 @@ function buildOrangery(m) {
   for (let i = 0; i < 16; i++) {
     const x = (i - 7.5) * .73;
     const z = -8.7 + .31 * Math.cos(i * 1.13);
-    const h = .8 + random() * 3.6, radius = .58 + random() * .74;
+    const h = .50 + random() * 2.80, radius = .54 + random() * .67;
     m.tube([x,-.43,z], [x,h,z],.061,.027,0x718477,8,5);
     for (let j = 0; j < 4; j++) {
       const p = [x + radius * .48 * Math.sin(j * 4.6), h - .54 + j * .43, z + random() * .43];
-      m.oval(...p, radius, .82 + radius * .3, .67, [0x6e9c81,0x89b5a5,0x9bbba5,0x639381][j%4], 0, 10, 10);
+      m.sphere(p, [radius, .66 + radius * .27, .57], [0x7caa8b,0xa6c8ac,0x9fc9ae,0x79a68d][j % 4], 0, 14, 8);
     }
   }
   const tile = [0x9cbaaa, 0x8db19e, 0x7e9f96, 0xaac6b2];
@@ -54,25 +77,21 @@ function buildOrangery(m) {
     }
   }
 
-  m.box(0,-.26,-.09,5.66,.49,5.71,0x698982,0,8);
-  m.box(0,.008,-.09,5.79,.09,5.83,0xc3ccb6,0,14);
-  m.box(0,.091,-.09,5.61,.092,5.62,0x9db4ae,0,14);
-  const outline = [[-2.82,.136,-2.91],[2.82,.136,-2.91],[2.82,.136,2.71],[-2.82,.136,2.71]];
-  for (let i=0;i<4;i++) {
-    const a=outline[i],b=outline[(i+1)%4];
-    m.tube(a,b,.023,.024,bronze,9,4);
-    m.tube(add(a,[0,-.135,0]),add(b,[0,-.135,0]),.039,.039,patina,10,4);
-  }
+  m.box(0,-.26,-.09,5.58,.49,5.61,0x537b72,0,8);
+  jadeCounter(m);
   for (const g of glasses) {
-    const radius = g.radius + .20, waist = g.y * .5 + .046;
-    m.tube([g.x,.14,g.z],[g.x,waist,g.z],radius,radius*.91,0x7e9b91,40,14);
-    if(g.y>.36) m.tube([g.x,waist,g.z],[g.x,g.y-.057,g.z],radius*.91,radius*.87,0x839e93,40,14);
-    m.tube([g.x,g.y-.088,g.z],[g.x,g.y-.021,g.z],radius*.87,radius*.94,0xc2d4cd,38,14);
+    const radius = g.radius + .20, lower=.145, top=g.y-.022;
+    const profile=[[0,.96],[.065,1],[.22,1],[.76,.91],[.88,.89],[1,.94]];
+    for(let i=1;i<profile.length;i++){
+      const [a,b]=profile[i-1],[c,d]=profile[i];
+      m.tube([g.x,lerp(lower,top,a),g.z],[g.x,lerp(lower,top,c),g.z],radius*b,radius*d,i===2?0xadcbb6:0x719b89,48,14,i===profile.length-1);
+    }
     ring(m,[g.x,g.y-.028,g.z],radius*.918,bronze,"xz",.011,4,37);
     for(let k=0;k<8;k++){
       const a=k*TAU/8,p=[g.x+radius*.95*Math.cos(a),g.y-.009,g.z+radius*.95*Math.sin(a)];
       m.sphere(p,[.022,.018,.022],0xb6a483,4,9,6);
     }
+    buildGlass(m,g);
   }
 
   m.tube([2.67,.13,-2.47],[2.67,3.82,-2.47],.11,.082,patina,16,4);
@@ -109,31 +128,58 @@ function plant(m,x,y,z,h,seed) {
   }
 }
 
+function glassRadius(g, amount) {
+  const base = .77 + .23 * amount - .07 * Math.exp(-amount * 28);
+  return g.radius * (base + g.curve * Math.sin(Math.PI * amount));
+}
+
+function vesselWall(m, g, from, to, inset, sides, rows, color, material) {
+  const {x,y,z,height} = g;
+  const point = (angle,f) => {
+    const r=glassRadius(g,f)-inset;
+    return [x+Math.cos(angle)*r,y+height*f,z+Math.sin(angle)*r];
+  };
+  const normal = p => {
+    const t = (p[1]-y)/height;
+    const slope = (glassRadius(g,t+.001)-glassRadius(g,t-.001))/(.002*height);
+    const r = Math.hypot(p[0]-x,p[2]-z);
+    return unit([(p[0]-x)/r,-slope,(p[2]-z)/r]);
+  };
+  for (let i=0;i<rows;i++) {
+    const t=lerp(from,to,i/rows),u=lerp(from,to,(i+1)/rows);
+    for (let j=0;j<sides;j++) {
+      const a=j*TAU/sides,b=(j+1)*TAU/sides;
+      const [p,q,r,s]=[point(a,t),point(a,u),point(b,u),point(b,t)];
+      m.smooth(p,q,r,normal,color,material);
+      m.smooth(p,r,s,normal,color,material);
+    }
+  }
+}
+
+function buildGlass(m, g) {
+  vesselWall(m,g,.025,1,0,60,19,0xb9e1df,11);
+}
+
 function drawVessel(m, g, depth, layer, low, high, glow, selected, time) {
   const { x, y, z, radius, height, tint } = g, n = 42;
   const rim = y + height, point = (a, h, r) => [x + Math.cos(a) * r, h, z + Math.sin(a) * r];
-  const edge = f => radius * (.82 + .18 * f);
+  const edge = f => glassRadius(g,f);
   const sill = selected && layer < 2 ? .013 : .008;
-  m.tube([x,y+.001,z],[x,y+.061,z],edge(0),edge(.035),0xd4dfd3,40,9);
+  m.tube([x,y+.001,z],[x,y+.059,z],edge(.012),edge(.049),0xa8cfc4,48,9);
   if (depth > .015) {
     const lower = Math.min(low, depth);
-    m.tube([x,y+.048,z],[x,y+lower*height,z],edge(0)-.019,edge(lower)-.019,tint,40,7);
-    if(depth>lower) m.tube([x,y+lower*height,z],[x,y+depth*height,z],edge(lower)-.019,edge(depth)-.019,waterColors[1],40,7);
-    const top=y+depth*height, surface=edge(depth)-.016;
+    for (const [bottom,top,tone] of [[.025,lower,tint],[lower,depth,waterColors[1]]]) {
+      if(top>bottom) vesselWall(m,g,bottom,top,.019,n,6,tone,7);
+    }
+    const top=y+depth*height, surface=edge(depth)-.019;
     for(let j=0;j<n;j++){
       const a=j*TAU/n,b=(j+1)*TAU/n;
-      const wobble = a=>top+.012+glow*.011*Math.sin(a*2.1+time*6.5);
-      m.tri([x,top+.014,z],point(b,wobble(b),surface),point(a,wobble(a),surface),depth>low+.01?waterColors[1]:tint,7);
+      m.tri([x,top+.004,z],point(b,top,surface),point(a,top,surface),depth>low+.01?waterColors[1]:tint,7);
     }
     if(glow>.07) ring(m,[x,top+.021,z],.08+(time*.44)%(.71*surface),0xc6eee5,"xz",.005+glow*.003,9,27);
   }
-  for(let j=0;j<n;j++){
-    const angle=j*TAU/n,next=(j+1)*TAU/n;
-    const sheen=j%7===0?0xc9e5e1:0xa8d0d0;
-    m.quad(point(angle,y+.047,edge(.03)),point(next,y+.047,edge(.03)),point(next,rim,radius),point(angle,rim,radius),sheen,11);
-  }
-  ring(m,[x,rim,z],radius,selected?0xa9e5d6:pearl,"xz",selected?.022:.015,9,40);
-  ring(m,[x,rim+.012,z],radius-.017,0xdbede0,"xz",.008,9,40);
+  ring(m,[x,rim,z],radius,selected?0xa0e9d4:0xa3c6c5,"xz",selected?.022:.016,9,48);
+  ring(m,[x,rim+.012,z],radius-.017,0xd8eee8,"xz",.007,9,48);
   ring(m,[x,y+low*height,z],edge(low)+.017,layer || selected ? 0x91cbd8 : 0x799f9e,"xz",sill,selected&&layer===0?1:4,35);
   ring(m,[x,y+high*height,z],edge(high)+.016,layer===2?0xc0ead6:0xdb9cb0,"xz",sill,selected&&layer===1?1:4,35);
   if(layer===2){

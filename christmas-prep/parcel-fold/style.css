@@ -42,7 +42,7 @@ h1{grid-area:1/1;align-self:center;margin:0 0 5px;font:600 clamp(16px,4.9vw,22px
 #failure{position:absolute;inset:32% 20px auto;padding:18px;background:#121616e8;border-radius:12px}
 @keyframes finish-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.marker[data-kind="trace"]{padding:0;min-width:1px;min-height:1px;width:3px;height:3px;opacity:.001;background:transparent;border:0}
+.marker[data-kind="trace"]{padding:0;min-width:1px;min-height:1px;width:3px;height:3px;opacity:.001;background:transparent;border:0;pointer-events:none;overflow:hidden}
 .marker[data-kind="trace"]:focus-visible{opacity:1;width:44px;height:44px;color:transparent;background:#fff3d433}
 
 #game[data-won="true"] #fill{box-shadow:0 0 12px var(--accent)}
@@ -60,3 +60,5 @@ h1{grid-area:1/1;align-self:center;margin:0 0 5px;font:600 clamp(16px,4.9vw,22px
 #outcome h2{grid-column:1/-1;font-size:clamp(22px,6.6vw,29px)}
 #result{font-size:11px;line-height:1.36;margin:5px 0 0;color:#eee2d0}
 #replay{width:auto;min-height:44px;font-size:11px;padding:0 10px}
+
+#meter{width:68px;mask-image:repeating-linear-gradient(to right,#000 0,#000 calc(var(--segment,100%) - 2px),transparent calc(var(--segment,100%) - 2px),transparent var(--segment,100%))}

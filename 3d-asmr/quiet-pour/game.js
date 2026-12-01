@@ -4,24 +4,25 @@ const GAME = {
   title: "Quiet Pour", description: "Guide a raised brass spout through space, then fill three glasses to their etched lines.",
   finishStyle: "quiet", finishDelay: 1260, materialMap: "honed-jade.jpg",
   foley: {flow: {gain: .67, lowpass: 6100}, drop: {gain: .55, lowpass: 5480}, glass: {gain: .40, lowpass: 5300}},
-  accent: "#e1eee1", form: "basins", grade: 0x96c5bf,
-  palette: {sky: 0x354b52, haze: 0xa1bbb5},
-  lampColor: [.82, 1.08, 1.10], lamps: [[-1.95, 4.4, 1.68], [3.2, 4.7, -1.3]],
-  light: [-.56, .76, .49], ambient: [.54, .66, .62], key: [1.02, 1.03, .91]
+  accent: "#e1eee1", form: "basins", grade: 0x75c3c1,
+  palette: {sky: 0x499988, haze: 0xcbe3bc}, saturation: 1.29, exposure: 0.98,
+  lampColor: [1.32, 1.12, .83], lamps: [[-2.45, 4.25, 2.1], [3.2, 4.7, -1.3]],
+  light: [-.56, .76, .49], ambient: [.56, .67, .66], key: [1.15, 1.09, .94]
 };
 
 const glasses = [
-  {name: "Left glass", x: -1.29, y: .27, z: .92, height: .99, radius: .53, tint: 0x64bac8},
-  {name: "Upper glass", x: -.23, y: 1.06, z: -1.60, height: 1.47, radius: .53, tint: 0x72bed1},
-  {name: "Right glass", x: 1.34, y: .55, z: .24, height: 1.04, radius: .50, tint: 0x63c1c0}
+  {name: "Left glass", x: -1.29, y: .27, z: .92, height: .99, radius: .53, tint: 0x489fbf, curve: .15},
+  {name: "Upper glass", x: -.23, y: 1.06, z: -1.60, height: 1.47, radius: .53, tint: 0x469fc6, curve: .044},
+  {name: "Right glass", x: 1.34, y: .55, z: .24, height: 1.04, radius: .50, tint: 0x439fa5, curve: .24}
 ];
-const waterColors = [0x7ecee0, 0xeaa2b7];
+const waterColors = [0x71c9ea, 0xe994b2];
+const glassSequence = [0,2,1];
 const gravity = 3.68;
 const initialNose = [-.04, 2.62, 1.37];
 
 function makeGame(ctx) {
   let nose, targetNose, lifted, height, yaw, cameraGoal, grip, navigation, color, cup, holding, flow, settling,
-    depths, layers, lows, highs, displayGlow, splash, resultTime, messageKind, lastDrop;
+    depths, layers, lows, highs, displayGlow, splash, resultTime, messageKind, lastDrop, gentle;
 
   function reset() {
     nose = [...initialNose]; targetNose = [...nose]; lifted = false; height = nose[1];
@@ -29,15 +30,17 @@ function makeGame(ctx) {
     settling = 0; depths = [0, 0, 0]; layers = [0, 0, 0]; displayGlow = [0, 0, 0]; splash = null;
     lows = [.35, .38, .33].map(value => value + (Math.random() - .5) * .035);
     highs = lows.map((v, i) => v + [.32, .29, .36][i]);
-    resultTime = 0; messageKind = ""; lastDrop = -1;
+    resultTime = 0; messageKind = ""; lastDrop = -1; gentle = false;
+    ctx.stage(1,3,"Fill the low glass");
     ctx.ui("Drag the brass spout over a glass.", 0);
   }
 
   const finished = () => layers.every(n => n === 2);
+  const activeGlass = () => glassSequence.find(i=>layers[i]<2);
   const progress = () => layers.reduce((sum, n) => sum + n, 0) / 6;
   const mount = () => [nose[0] + .45, height + .32, nose[2] + .02];
   const emitter = () => [nose[0] - .09, height - .12, nose[2] - .01];
-  const jetX = -.67, jetZ = -.17;
+  const jetX = () => gentle ? -.37 : -.67, jetZ = () => gentle ? -.09 : -.17;
 
   function camera() {
     const end = Math.min(1, resultTime * .36), radius = 11.65 + end * .52;
@@ -57,7 +60,7 @@ function makeGame(ctx) {
 
   function flight(y, source = emitter()) {
     const fall = Math.sqrt(Math.max(0, 2 * (source[1] - y) / gravity));
-    return {x: source[0] + jetX * fall, z: source[2] + jetZ * fall, y, fall};
+    return {x: source[0] + jetX() * fall, z: source[2] + jetZ() * fall, y, fall};
   }
 
   function findTarget() {
@@ -76,12 +79,13 @@ function makeGame(ctx) {
     if (holding || settling) return;
     const target = findTarget();
     const state = target.i < 0 ? "miss"
-      : layers[target.i] === 2 ? "complete" : layers[target.i] === color ? "ready" : "swap";
+      : layers[target.i] === 2 ? "complete" : target.i!==activeGlass()?"locked":layers[target.i] === color ? "ready" : "swap";
     if (state === messageKind) return;
     messageKind = state;
     if (state === "ready") ctx.ui("In the rim. Hold to pour.", progress());
     else if (state === "swap") ctx.ui("Switch to " + (color === 0 ? "rose" : "blue") + ".", progress());
     else if (state === "complete") ctx.ui("That glass is ready.", progress());
+    else if (state === "locked") ctx.ui("Follow the glowing rim to the next glass.", progress());
     else ctx.ui("Move the bright drop into a rim.", progress());
   }
 
@@ -131,6 +135,9 @@ function makeGame(ctx) {
       ctx.ui("That glass is already full.", progress());
       return;
     }
+    if(cup>=0&&cup!==activeGlass()){
+      ctx.ui("Follow the glowing rim to the next glass.",progress());return;
+    }
     if (cup >= 0 && layers[cup] !== color) {
       ctx.foley("glass", {amount: .34, rate: .71, pan: glasses[cup].x * .37});
       ctx.ui("That glass needs " + (layers[cup] === 0 ? "blue." : "rose."), progress());
@@ -154,7 +161,7 @@ function makeGame(ctx) {
       return;
     }
     const i = cup, g = glasses[i], depth = depths[i], correct = layers[i] === 0 ? lows[i] : highs[i];
-    const margin = i === 1 ? .044 : .051;
+    const margin = i === 1 ? .033 : i===2?.043:.059;
     if (depth < correct - margin) {
       ctx.ui("A little more.", progress());
       return;
@@ -172,9 +179,11 @@ function makeGame(ctx) {
     if (finished()) {
       cameraGoal = -.27; ctx.stopTexture("flow");
       ctx.finish("Perfect pours!", "Three glass vessels filled to both etched lines.", [0, 1.1, 0]);
-    } else {
-      ctx.ui(layers[i] === 1 ? "Blue set. Pick the rose flask." : "Glass finished. Slide to another.", progress());
-    }
+    } else if(layers[i]===2){
+      const upper=activeGlass()===1;
+      ctx.stage(upper?3:2,3,upper?"Raise and fill the fine glass":"Fill the broad glass");
+      ctx.ui(upper?"Raise the spout to the high glass. Use the fine valve for control.":"Slide to the right glass. The brass valve changes the flow.",progress());
+    } else ctx.ui("Blue set. Pick the rose flask.", progress());
   }
 
   function tick(dt, t) {
@@ -196,10 +205,10 @@ function makeGame(ctx) {
       let hit = findTarget();
       const pan = clamp(hit.x * .42, -.73, .73);
       const depth = cup < 0 ? 0 : depths[cup];
-      ctx.texture("flow", {amount: flow * .64, pan, rate: .84 + depth * .30, offset: .12 + depth * .27});
+      ctx.texture("flow", {amount: flow * (gentle?.46:.64), pan, rate: .84 + depth * .30, offset: .12 + depth * .27});
       if (cup >= 0) {
         const g = glasses[cup], filling = (layers[cup] === 0 ? .34 : .29) + (.54 - g.radius) * .82;
-        depths[cup] = clamp(depths[cup] + filling * flow * dt * (holding ? 1 : .6), 0, 1);
+        depths[cup] = clamp(depths[cup] + filling * flow * dt * (holding ? 1 : .6) * (gentle?.59:1), 0, 1);
         displayGlow[cup] = Math.max(displayGlow[cup], flow * .56);
       }
       if (t > lastDrop && flow > .21) {
@@ -219,6 +228,9 @@ function makeGame(ctx) {
     for (let i = 0; i < glasses.length; i++) {
       const g = glasses[i];
       drawVessel(m, g, depths[i], layers[i], lows[i], highs[i], displayGlow[i], target.i === i, t);
+      if(i===activeGlass()&&target.i!==i){
+        ring(m,[g.x,g.y+g.height+.014,g.z],g.radius+.046,0xb4e8a8,"xz",.009+.003*Math.sin(t*5),1,42);
+      }
     }
     drawOrangeryLife(m, t, resultTime);
 
@@ -233,18 +245,18 @@ function makeGame(ctx) {
       const end = flight(surface, source);
       const trail = u => {
         const f = u * end.fall;
-        return [source[0] + jetX * f + .005 * Math.sin(t * 16 + u * 9), source[1] - gravity * f * f / 2, source[2] + jetZ * f];
+        return [source[0] + jetX() * f + .005 * Math.sin(t * 16 + u * 9), source[1] - gravity * f * f / 2, source[2] + jetZ() * f];
       };
       let previous = source;
       for (let i = 1; i <= 17; i++) {
-        const p = trail(i / 17), r = .019 + flow * .019 - i * .00039;
+        const p = trail(i / 17), r = (gentle?.62:1)*(.019 + flow * .019 - i * .00039);
         m.tube(previous, p, r, r, waterColors[color], 8, 7);
         previous = p;
       }
       ctx.light(add(previous, [.13, .23, .08]), waterColors[color], .65 * flow);
     } else if (!navigation) {
-      const matched = target.i >= 0 && layers[target.i] === color;
-      const opposite = target.i >= 0 && layers[target.i] !== color;
+      const matched = target.i === activeGlass() && layers[target.i] === color;
+      const opposite = target.i >= 0 && !matched;
       const tint = matched ? 0x9df1c7 : opposite ? 0xf2c496 : 0xc0ccc7;
       ring(m, mark, matched ? .122 : .115, tint, "xz", .013, 1, 23);
       const center = [target.x, target.y + .075 + .014 * Math.sin(t * 4.2), target.z];
@@ -252,7 +264,7 @@ function makeGame(ctx) {
       if (grip) {
         for (let i = 1; i < 6; i++) {
           const u = target.fall * i / 6;
-          const p = [source[0]+jetX*u,source[1]-gravity*u*u*.5,source[2]+jetZ*u];
+          const p = [source[0]+jetX()*u,source[1]-gravity*u*u*.5,source[2]+jetZ()*u];
           m.sphere(p,[.014,.014,.014],tint,1,7,5);
         }
       }
@@ -261,6 +273,18 @@ function makeGame(ctx) {
     const handle = mount();
     ctx.mark("handle", "Move the brass spout", add(handle, [.15, .23, .11]), () => {}, {kind: "trace"});
     for (let f = 0; f < 2; f++) drawFlask(m, flaskPositions[f], waterColors[f], color === f);
+    if(layers[0]===2){
+      const valve=[1.85,.32,2.30];
+      m.tube(add(valve,[0,-.18,0]),valve,.14,.11,0xa87039,26,4);
+      m.sphere(valve,[.11,.08,.11],gentle?0x56c8ac:0xe2a849,9,24,12);
+      const spoke=gentle?[0,.028,.17]:[.17,.028,0];
+      m.tube(sub(valve,spoke),add(valve,spoke),.029,.029,0xe9b877,13,4);
+      if(!holding&&!settling)ctx.mark("valve",gentle?"Full flow":"Fine flow",add(valve,[0,.03,.22]),()=>{
+        gentle=!gentle;messageKind="";
+        ctx.foley("glass",{amount:.33,rate:gentle?.86:.73,pan:.49});
+        ctx.ui(gentle?"Fine flow. Realign the shorter stream.":"Full flow. Realign the longer stream.",progress());
+      },{kind:"dot",symbol:gentle?"◔":"◕"});
+    }
     if (!holding && !settling) {
       for (let f = 0; f < 2; f++) {
         const p = flaskPositions[f];

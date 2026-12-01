@@ -1,4 +1,4 @@
-const GAME={title:"Parcel Fold",description:"Fit the Christmas toys into their crate, fold the foil paper and tie the ribbon.",accent:"#f6bf81",form:"vault",grade:0x97c6a2,palette:{sky:0x192e2c,haze:0x755544},lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
+const GAME={title:"Parcel Fold",description:"Fit the Christmas toys into their crate, fold the foil paper and tie the ribbon.",accent:"#f6bf81",form:"vault",grade: 0x66bd96,palette: {sky: 0x1d4d48, haze: 0xa85f42}, saturation: 1.31, exposure: 1.12,lampColor:[1.4,.64,.28],lamps:[[-2.9,3.1,-1.2],[2.8,3.8,1.6]],light:[-.63,.67,-.34],ambient:[.56,.47,.45],key:[1,.85,.63],camera:{eye:[1.40,9.40,8.92],at:[0,.67,0],fov:.90}};
 function makeGame(ctx){
   const flaps=[
     {id:"back",name:"Fold back",p:[0,.46,-2.60],axis:"z",side:-1,len:1.54,color:0xde5e55},
@@ -15,9 +15,10 @@ function makeGame(ctx){
   ];
   const point=(x,z)=>[(x-(cols-1)/2)*cell,.449,(z-(rows-1)/2)*cell];
   const platforms=[[-1.00,.67,2.27],[1.03,.94,2.25],[-1.15,.89,1.68],[1.02,.55,2.95]];
+  const ribbonPaths=[[[-1.08,1.67,.16],[1.08,1.67,.16]],[[.04,1.71,-1.03],[.04,1.71,1.10]]];
   const shelf=()=>platforms[cargo.length%platforms.length];
   let cargo, queue, turned, packFlash, dragFrom, preview, viewBlend, carried, settled;
-  let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime;
+  let folded, first, plan, step, ribbon, flash, tension, holding, releaseAt, foldTime, finishTime, seam, threaded, threading;
   function reset(){
     cargo=[];turned=false;packFlash=null;dragFrom=null;preview=null;viewBlend=0;carried=null;settled=false;
     queue=[...items].sort((a,b)=>a.label.localeCompare(b.label));
@@ -28,6 +29,8 @@ function makeGame(ctx){
     const side=2+Math.floor(first/2);
     first%=2;plan=[first,1-first,side,5-side];folded=[0,0,0,0];step=0;ribbon=false;flash=0;
     tension=0;holding=false;releaseAt=.69+Math.random()*.26;foldTime=0;finishTime=0;
+    seam=0;threaded=0;threading=false;
+    ctx.stage(1,3,"Pack the crate");
     ctx.ui("Take a toy from its shelf.",0);
   }
   function setup(m){
@@ -113,7 +116,22 @@ function makeGame(ctx){
     return found;
   }
   function gesture(phase,s,project){
-    if(packed())return;
+    if(packed()){
+      if(step!==4||seam===ribbonPaths.length||ribbon)return;
+      const [start,end]=ribbonPaths[seam].map(project),x=end[0]-start[0],y=end[1]-start[1];
+      const f=clamp(((s[0]-start[0])*x+(s[1]-start[1])*y)/(x*x+y*y),0,1);
+      const close=Math.hypot(s[0]-start[0]-x*f,s[1]-start[1]-y*f)<34;
+      if(phase==="down")threading=close&&f<.25;
+      if(phase==="end")threading=false;
+      if(phase!=="move"||!threading)return;
+      if(!close||f<threaded-.23){threading=false;threaded=0;ctx.ui("Follow the lit ribbon seam.",progress());return;}
+      threaded=Math.max(threaded,f);
+      if(threaded>.87){
+        seam++;threaded=0;threading=false;ctx.cue(422+seam*105,.26,"paper",.60);
+        ctx.ui(seam===2?"Hold the ribbon. Release at the gold mark.":"Draw the ribbon along the crossing seam.",progress());
+      }
+      return;
+    }
     if(phase==="down"){
       const toy=project(add(shelf(),[0,.19,0]));
       dragFrom=Math.hypot(s[0]-toy[0],s[1]-toy[1])<67?s:null;
@@ -141,7 +159,7 @@ function makeGame(ctx){
     const p=add(eye,scale(ray,(height-eye[1])/ray[1]));
     return [clamp(p[0],-2.2,2.2),height,clamp(p[2],-1.5,3.9)];
   }
-  const progress=()=>.5+.5*step/5;
+  const progress=()=>.45+.32*step/4+.09*seam;
   function fit(x,z){
     const gift=queue[cargo.length];
     if(!gift)return;
@@ -151,25 +169,34 @@ function makeGame(ctx){
     }
     const p=point(x+(w-1)*.5,z+(d-1)*.5);
     cargo.push({gift,p,x,z,w,d,turned,from:carried||shelf(),age:0});
+    if(packed())ctx.stage(2,3,"Fold the foil");
     turned=false;packFlash=null;settled=false;
     ctx.cue(198+cargo.length*42,.22,"wood",.74);
     ctx.cue(392+cargo.length*48,.34,"bell",.40,.10);
-    ctx.ui(packed()?"Toys snug. Fold the gold-edged flap first.":"Fit the next shelf toy.",cargo.length/8);
+    ctx.ui(packed()?"Toys snug. Fold the gold-edged flap first.":"Fit the next shelf toy.",cargo.length/10);
   }
   function toy(m,gift,p,w,d,turn=false){
     const [x,y,z]=p,t=gift.tint;
     m.box(x,y+.083,z,w*cell-.066,.18,d*cell-.066,t,0,9);
     if(gift.label==="Bear"){
       const f=[x,y+.23,z+.08];
-      m.sphere(f,[.302,.142,.236],t,10,15,9);
-      m.sphere(add(f,[0,.031,-.23]),[.158,.112,.135],t,10,14,8);
+      m.sphere(f,[.302,.142,.236],t,10,24,12);
+      m.sphere(add(f,[0,.031,-.23]),[.158,.112,.135],t,10,20,12);
       for(const dx of [-.13,.13])m.sphere(add(f,[dx,.001,-.35]),[.068,.057,.065],0xdaab7a,10,11,7);
       m.sphere(add(f,[0,.129,-.228]),[.093,.02,.049],0xe3bd92,9,12,7);
+      for(const dx of [-.060,.060])m.sphere(add(f,[dx,.129,-.267]),[.018,.016,.018],0x241e25,9,12,7);
+      m.sphere(add(f,[0,.147,-.214]),[.026,.016,.020],0x463029,9,12,7);
     }else if(gift.label==="Train"){
       const offset=turn?[.30,0,0]:[0,0,.30];
       const a=sub(p,offset),b=add(p,offset);
       m.tube(add(a,[0,.20,0]),add(b,[0,.20,0]),.146,.146,0x567879,13,9);
       m.tube(add(a,[0,.23,0]),add(a,[0,.39,0]),.058,.075,0xc5a16f,10,4);
+      m.sphere(add(a,[0,.20,0]),[.14,.13,.14],0x35a086,9,18,10);
+      for(const side of [-1,1])for(const u of [.23,.69]){
+        const c=add(lerpPoint(a,b,u),turn?[0,.078,side*.146]:[side*.146,.078,0]);
+        const q=add(c,turn?[0,0,side*.030]:[side*.030,0,0]);
+        m.tube(c,q,.067,.072,0xa63640,16,9);
+      }
     }else{
       for(const direction of [-1,1])m.box(x,y+.198,z+direction*(d*cell*.21),w*cell-.075,.047,.026,0xe4bd81,0,9);
       star(m,[x,y+.221,z],gift.label==="Storybook"?.15:.12,0xf0d1a1,"xz",4);
@@ -217,8 +244,29 @@ function makeGame(ctx){
     }
     folded[i]=.012;foldTime=.42;
     step++;
+    if(step===4)ctx.stage(3,3,"Cross and tie the ribbon");
     ctx.cue(260+step*48,.31,"paper",.78);
-    ctx.ui(step===4?"Hold the ribbon. Release at the gold mark.":step===1?"Fold the other long flap.":"Tuck the gold-lined end first.",progress());
+    ctx.ui(step===4?"Draw the ribbon from the gold bead.":step===1?"Fold the other long flap.":"Tuck the gold-lined end first.",progress());
+  }
+  function giftBody(m){
+    const points=[];
+    for(let k=0;k<4;k++){
+      const a=k*Math.PI/2;
+      const cx=Math.cos(a+Math.PI/4)>0?1.24:-1.24;
+      const cz=Math.sin(a+Math.PI/4)>0?1.21:-1.21;
+      for(let i=0;i<=7;i++){
+        const angle=a+i*Math.PI/14;
+        points.push([cx,cz,Math.cos(angle),Math.sin(angle)]);
+      }
+    }
+    const levels=[[.32,.033],[.39,.092],[1.54,.093],[1.63,.030]];
+    const at=([x,z,u,v],i)=>[x+u*levels[i][1],levels[i][0],z+v*levels[i][1]];
+    for(let i=0;i<points.length;i++){
+      const a=points[i],b=points[(i+1)%points.length];
+      const shade=step>=4?0xba2d4e:0xa57255;
+      for(let j=1;j<levels.length;j++)m.quad(at(a,j-1),at(a,j),at(b,j),at(b,j-1),shade,step>=4?9:5);
+      m.tri([0,1.63,0],at(b,3),at(a,3),shade,step>=4?9:5);
+    }
   }
   function draw(m,t,dt){
     if(!packed()){pack(m,t,dt);return;}
@@ -228,8 +276,7 @@ function makeGame(ctx){
       settled=true;
     }
     viewBlend=lerp(viewBlend,1,Math.min(1,dt*5.5));
-    m.box(0,.93,0,2.64,1.25,2.58,0x9b694f,0,5);
-    m.box(0,1.565,0,2.72,.13,2.66,0xb78965,0,5);
+    giftBody(m);
     flash=Math.max(0,flash-dt);
     foldTime=Math.max(0,foldTime-dt);
     if(holding)tension=Math.min(1.36,tension+dt);
@@ -237,7 +284,7 @@ function makeGame(ctx){
     flaps.forEach(({p,axis,side,len,color,name},i)=>{
       if(folded[i]>.0)folded[i]=Math.min(1,folded[i]+dt*2.9);
       const f=folded[i], base=1.34, width=axis==="z"?1.30:1.16;
-      const origin=f<.5?.34+f*2*1.24:1.58;
+      const origin=f<.5?.34+f*2*1.31:1.65;
       const a1=[-width,origin,side*base],a2=[width,origin,side*base];
       const delta=Math.cos(f*Math.PI)*len, elevation=Math.sin(f*Math.PI)*len;
       const b1=[-width,origin+elevation,side*(base+delta)],b2=[width,origin+elevation,side*(base+delta)];
@@ -256,12 +303,23 @@ function makeGame(ctx){
       holding=false;
       if(Math.abs(tension-releaseAt)>.19){
         ctx.cue(138,.31,"paper",.65);
-        ctx.ui(tension<releaseAt?"Hold a little longer.":"A little less tension.",.8);
+      ctx.ui(tension<releaseAt?"Hold a little longer.":"A little less tension.",progress());
         tension=0;return;
       }
       ribbon=true;ctx.cue(524,.45,"paper");ctx.finish("Gift wrapped!","Four toys packed flat under a hand-tied gold ribbon.",[0,1.90,0]);
     }
-    if(step===4&&!ribbon){
+    if(step===4&&!ribbon)ribbonPaths.forEach(([a,b],i)=>{
+      if(i>seam)return;
+      if(i<seam){m.tube(a,b,.041,.039,0xe6a938,12,9);return;}
+      const tip=lerpPoint(a,b,threaded);
+      m.tube(a,b,.014,.014,0x956132,8,4);
+      for(let k=1;k<8;k++)m.sphere(lerpPoint(a,b,k/8),[.023,.018,.023],0xe3b456,1,9,6);
+      if(threaded>0)m.tube(a,tip,.033,.030,0xf3b938,11,9);
+      m.sphere(tip,[.065,.046,.065],0xffd479,1,12,8);
+      ctx.mark("seam-start","Ribbon start",a,()=>{},{kind:"trace"});
+      ctx.mark("seam-end","Ribbon end",b,()=>{},{kind:"trace"});
+    });
+    if(step===4&&seam===2&&!ribbon){
       ctx.mark("seal","Hold ribbon",[0,1.85,0],()=>{},{
         hold(duration,phase){
           if(phase==="start"){holding=true;tension=0;ctx.cue(178,.22,"paper",.52);}
@@ -275,16 +333,16 @@ function makeGame(ctx){
       m.box(target,1.865,.70,.038,.071,.13,0xffdc9c,0,1);
     }
     if(ribbon){
-      m.box(0,1.62,0,2.69,.054,.26,0xeaba63,0,9);
+      m.box(0,1.70,0,2.69,.054,.26,0xf2b749,0,9);
       for(let i=0;i<24;i++){
         const a=i/24*TAU+t*.5,r=1.41+.12*Math.cos(i*5.1+t*3);
         const y=1.72+(i%6)*.11+.45*Math.min(1,finishTime)*Math.sin(t*1.6+i);
         m.gem(Math.cos(a)*r,y,Math.sin(a)*r,.026,.059,.026,0xffd696,4,a,1);
       }
-      m.box(0,1.65,0,.25,.054,2.72,0xf9ca6b,0,9);
+      m.box(0,1.73,0,.25,.054,2.72,0xf2b749,0,9);
       for(const s of [-1,1]){
-        m.oval(s*.26,1.78,0,.28,.19,.12,0xe9af53,s*.34,9,12);
-        m.tube([0,1.77,0],[s*.36,1.682,.42],.05,.11,0xc88a3f,6,9);
+        m.oval(s*.26,1.89,0,.28,.19,.12,0xe9af53,s*.34,9,20);
+        m.tube([0,1.84,0],[s*.36,1.743,.42],.05,.11,0xc88a3f,10,9);
       }
     }
   }
