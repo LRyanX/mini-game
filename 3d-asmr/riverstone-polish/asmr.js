@@ -99,8 +99,11 @@ function createFoley(audio) {
   function play(name, values = {}) {
     const options = {amount: 1, pan: 0, rate: 1, delay: 0, ...values};
     const now = audio.currentTime;
-    if (now - (last.get(name) ?? -1) < .066) return;
-    last.set(name, now);
+    const onset = now + options.delay;
+    const side = options.pan < -.22 ? "L" : options.pan > .22 ? "R" : "C";
+    const voiceKey = name + ":" + side;
+    if (onset - (last.get(voiceKey) ?? -1) < .066) return;
+    last.set(voiceKey, onset);
     if (buffer.has(name)) { start(name, options); return; }
     const before = generation;
     loading.then(() => {
