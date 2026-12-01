@@ -8,7 +8,7 @@ const GAME={
 function makeGame(ctx){
   const hues=[0xffb76d,0x81d2d1,0xee77aa], labels=["Amber prism","Mint prism","Rose prism"];
   const lenses=[[-1.50,1.17,1.65],[0,1.05,2.11],[1.50,1.23,1.65]];
-  const regions=[[-1.06,3.28,-2.55],[1.02,3.75,-2.55],[.19,4.78,-2.55]];
+  const regions=[[.01,4.72,-2.55],[-.22,3.54,-2.55],[1.02,2.57,-2.55]];
   let steps,slot,door,phase,parked,pulse,error,locked,round=0,recipe;
   const expected=(i)=>recipe[phase][i];
   const at=(i,index)=>{
@@ -33,8 +33,10 @@ function makeGame(ctx){
       m.box(p[0],p[1]-r*.73,p[2],r*.34,r*.41,.045,color,0,mat);
     }
     if(i===2){
-      m.gem(...p,r*.62,r*.82,.052,color,6,0,mat);
-      ring(m,p,r*.68,color,"xy",.014,mat,22);
+      m.box(...p,r*1.38,r*1.15,.057,color,0,mat);
+      m.box(p[0],p[1],p[2]+.033,r*.218,r*1.18,.026,0xffd7a0,0,mat);
+      m.box(p[0],p[1],p[2]+.033,r*1.39,r*.16,.024,0xffd7a0,0,mat);
+      for(const s of [-1,1])m.oval(p[0]+s*r*.25,p[1]+r*.69,p[2]+.035,r*.30,r*.18,.026,color,s*.42,mat,10);
     }
   }
   const move=(i)=>{if(!locked){slot[i]=(slot[i]+1)%6;ctx.cue(296+i*75,.22,"glass",.43);sync();}};
@@ -49,7 +51,7 @@ function makeGame(ctx){
     steps+=count;
     if(phase===2){
       parked=slot.map((v,i)=>at(i,v));locked=true;
-      ctx.finish("Window aglow!","Three panes lit in the Christmas shop window.",[0,3.42,-1.7]);return;
+      ctx.finish("Window aglow!","A star, a fir tree and a gift light the Christmas shop window.",[0,3.42,-1.7]);return;
     }
     phase++;ctx.stage(phase+1,3,phase===2?"Open the rose shutter":"Combine two beams");
   }
@@ -64,6 +66,19 @@ function makeGame(ctx){
       m.box(p[0]+.32,p[1]+.33,p[2],.63,.65,.028,paneTints[(row+col*2)%5],0,9);
       m.tube(p,add(p,[.65,.66,0]),.017,.017,0x9c807a,6,4);
     }
+    for(let i=0;i<3;i++){
+      const y=2.52+i*.59,r=1.57-i*.40;
+      const a=[-r,y,-2.545],b=[r,y,-2.545],c=[0,y+1.68,-2.545];
+      m.tri(a,b,c,[0x347760,0x3a8a72,0x4a997a][i],9);m.tri(a,c,b,[0x347760,0x3a8a72,0x4a997a][i],9);
+      m.tube(a,c,.022,.02,0xc5af78,7,4);m.tube(b,c,.022,.020,0xc5af78,7,4);
+      m.tube(a,b,.025,.025,0xc5af78,7,4);
+    }
+    m.box(0,2.41,-2.515,.31,.46,.043,0xa27264,0,4);
+    for(let i=0;i<16;i++){
+      const x=-2.20+i*.29,y=5.37-.28*Math.sin(i*Math.PI/15);
+      m.oval(x,y,-2.48,.16,.095,.047,0x367959,0,8,11);
+      if(i%2===0)m.sphere([x,y-.065,-2.409],[.047,.050,.031],i%3?0xffb770:0xde4c6d,1,11,7);
+    }
     for(const x of [-3.46,3.42]){
       m.box(x,2.52,-2.53,.20,4.27,.15,0x836568,0,5);
       m.sphere([x,3.44,-2.25],[.12,.18,.10],0xffc88a,1,12,8);
@@ -72,6 +87,15 @@ function makeGame(ctx){
     plankTop(m,0x553a60,-.06,10.2,8.4);
     m.box(0,.39,1.75,4.64,.72,1.14,0x60394e,0,5);
     m.box(0,.76,1.75,4.77,.10,1.24,0x8c5d70,0,9);
+    for(const x of [-1.80,1.77]){
+      m.box(x,1.98,-2.02,.52,.43,.43,x<0?0xae4054:0x39796b,x*.18,9);
+      m.box(x,2.21,-2.02,.54,.050,.46,0xf4ba78,x*.18,4);
+      m.box(x,1.98,-1.8,.099,.46,.03,0xf4ba78,0,4);
+    }
+    for(let i=0;i<16;i++){
+      const a=i*2.78,r=.85+(i%4)*.22;
+      m.sphere([r*Math.cos(a),3.69+r*Math.sin(a),-2.46],[.038,.036,.028],0xe1aa90,i%4===0?1:4,9,6);
+    }
   }
   function draw(m,t,dt){
     pulse=Math.max(0,pulse-dt);error=Math.max(0,error-dt);

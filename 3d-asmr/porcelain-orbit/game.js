@@ -1,135 +1,138 @@
 "use strict";
 const GAME={
-  title:"Porcelain Orbit",description:"Tilt nested ceramic bowls and let the marble settle in each recess.",
-  accent:"#a9e6f1",form:"basins",grade:0x70a4e8,palette:{sky:0x26366c,haze:0x996b9e},
-  saturation:1.25,exposure:1.12,light:[-.55,.74,.42],ambient:[.43,.49,.64],key:[.97,1.04,1.19],
-  camera:{eye:[3.95,9.4,12.1],at:[-.31,.73,.32],fov:.72},finishStyle:"quiet",
+  title:"Porcelain Orbit",description:"Send a glass marble through porcelain chutes to the singing catch cups.",
+  accent:"#b9edff",grade:0x415a80,palette:{sky:0x152337,haze:0x6c77a3},
+  saturation:1.23,exposure:1.16,light:[-.44,.71,.48],ambient:[.52,.57,.69],key:[1.04,1.03,1.21],
+  camera:{eye:[1.49,4.22,13.7],at:[-.07,3.37,0],fov:.75},finishStyle:"quiet",
   foley:{marble:{gain:.58,lowpass:5300},roll:{gain:.55,lowpass:2600},rim:{gain:.46,lowpass:4550}}
 };
 function makeGame(ctx){
-  const basins=[[-.32,.45,2.17],[.34,.85,-.12],[-.34,1.19,-2.39]];
-  const pair=[[-.48,-.46],[.54,.40],[.50,-.46],[-.48,.46],[-.57,-.31],[.51,.46]];
-  const tints=[0x70b8cb,0x9d8bd0,0xc5a0c4];
-  const controls=[{name:"Tilt left",d:[-1,0],sign:"←"},{name:"Tilt right",d:[1,0],sign:"→"},
-    {name:"Tilt up",d:[0,-1],sign:"↑"},{name:"Tilt down",d:[0,1],sign:"↓"}];
-  let index,ball,speed,tilt,drive,pointer,warning,done,shift,run=0,captures,parked,hitClock;
-  const chamber=()=>Math.min(2,Math.floor(index/2));
-  const basin=()=>basins[chamber()];
-  const target=()=>[pair[index][0]*shift,pair[index][1]];
-  const progress=()=>index/pair.length;
-  const surface=(p)=>.14+.15*(p[0]*p[0]+p[1]*p[1]);
+  const drop=[0,6.00,.40],fork=[0,4.65,.40];
+  const branches=[[-1.18,2.94,.90],[1.18,2.94,-.61]];
+  const cups=[[-2.01,1.37,1.23],[-.70,1.13,.88],[.70,1.13,-.30],[2.01,1.37,-.80]];
+  const tones=[0x7edcdb,0xffbe8f,0xb0b2f7,0xf3a9d1],sockets=["Aqua","Amber","Lilac","Rose"];
+  let solved,plan,gates,ball,section,hits,wrong,done,runs=0,clock,shake,blocked;
+  const stage=()=>Math.min(2,Math.floor(solved/2));
+  const target=()=>plan[solved];
+  const score=()=>solved/plan.length;
+  const open=()=>stage()<2||Math.cos(clock*2.55)>.02;
+  const apex=(a,b,f)=>[lerp(a[0],b[0],f),lerp(a[1],b[1],Math.pow(f,.77)),lerp(a[2],b[2],f)];
+  const direction=(i)=>i===0?"Left":"Right";
   function reset(){
-    index=0;shift=run++%2?-1:1;ball=[0,0];speed=[0,0];tilt=[0,0];drive=0;pointer=null;warning=0;done=false;captures=[];parked=0;hitClock=0;
-    ctx.stage(1,3,"Roll into the first recess");
-    ctx.ui("Tilt the bowl. Let the marble rest on the ring.",0);
+    plan=runs++%2?[2,0,3,1,0,2]:[0,3,1,2,3,0];solved=0;gates=[1,1,0];ball=null;section=null;hits=[0,0,0,0];wrong=null;done=false;clock=0;shake=0;blocked=0;
+    ctx.stage(1,3,"Route marble to the lit cup");
+    ctx.ui("Turn the ceramic gates, then release the marble.",0);
   }
-  function toWorld(p,height=.12){const c=basin();return [c[0]+p[0],c[1]+surface(p)+height,c[2]+p[1]];}
-  function impulse(d){if(!done){tilt=d;drive=.36;}}
-  function gesture(phase,p,project){
+  function route(a,b,seconds,end){section={a,b,age:0,seconds,end};}
+  function clickGate(i){
     if(done)return;
-    if(phase==="end"){if(pointer&&drive>0)drive=Math.max(drive,.19);pointer=null;return;}
-    if(phase==="down"){
-      const center=project(toWorld([0,0]));
-      if(Math.hypot(p[0]-center[0],p[1]-center[1])<141)pointer=p;
-      return;
-    }
-    if(!pointer)return;
-    const a=project(toWorld([0,0])),b=project(toWorld([1,0])),c=project(toWorld([0,1]));
-    const rx=b[0]-a[0],ry=b[1]-a[1],sx=c[0]-a[0],sy=c[1]-a[1],det=rx*sy-ry*sx;
-    if(Math.abs(det)<.1)return;
-    const dx=p[0]-pointer[0],dy=p[1]-pointer[1];
-    tilt=[clamp((dx*sy-dy*sx)/det,-1,1),clamp((dy*rx-dx*ry)/det,-1,1)];
-    drive=.27;
+    gates[i]=1-gates[i];
+    ctx.foley("marble",{amount:.44,pan:i===0?0:branches[i-1][0]*.36,rate:.88+i*.1});
   }
-  function reach(){
-    const p=toWorld(ball);captures.push(p);
-    index++;parked=.60;ctx.foley("rim",{amount:.62,pan:p[0]*.35,rate:.84+index*.048});
-    ctx.foley("marble",{amount:.35,pan:p[0]*.35,rate:.85,delay:.075});
-    ctx.stopTexture("roll");speed=[0,0];drive=0;
-    if(index===pair.length){done=true;ctx.finish("Orbit complete!","The marble settled in six porcelain recesses.",p);return;}
-    ball=index%2?[...ball]:[0,0];
-    if(index%2===0)ctx.stage(chamber()+1,3,"Work around the higher bowl");
-    ctx.ui("Settle the marble in the next glowing recess.",progress());
+  function landed(i){
+    ctx.stopTexture("roll");
+    const p=cups[i],correct=i===target();
+    ctx.foley("rim",{amount:correct?.72:.43,pan:p[0]*.37,rate:correct?.80+i*.13:.56});
+    ball=null;
+    if(!correct){wrong={i,age:1.30};ctx.ui("Wrong cup. Turn the gate above the missed branch.",score());return;}
+    hits[i]++;solved++;shake=.78;
+    if(solved===plan.length){done=true;ctx.finish("Orbit complete!","Six marbles chimed in their porcelain cups.",p);return;}
+    ctx.stage(stage()+1,3,stage()===0?"Route the next cup":stage()===1?"Cross between the deep rails":"Switch the timed gate");
+    ctx.ui(stage()===2?"Release when the top gate chimes, or turn it while the marble rolls.":"Read both gates before releasing the next marble.",score());
   }
-  const post=()=>chamber()===1?[.06,-.13]:[-.07,.17];
-  function tick(dt){
-    if(done)return;
-    drive=Math.max(0,drive-dt);warning=Math.max(0,warning-dt);parked=Math.max(0,parked-dt);hitClock=Math.max(0,hitClock-dt);
-    if(parked>0)return;
-    for(let i=0;i<2;i++){
-      const current=drive>0?tilt[i]:0;
-      speed[i]=(speed[i]+(current*4.60-ball[i]*.37)*dt)*Math.exp(-3.6*dt);
-      ball[i]+=speed[i]*dt;
+  function middle(side){
+    const destination=side*2+gates[side+1];
+    route(branches[side],cups[destination],.74,()=>landed(destination));
+    ctx.foley("marble",{amount:.35,pan:branches[side][0]*.4,rate:.90+side*.2});
+  }
+  function top(){
+    const side=gates[0];route(fork,branches[side],.68,()=>middle(side));
+    ctx.foley("marble",{amount:.36,pan:side?.35:-.35,rate:1.0});
+  }
+  function release(){
+    if(ball||done)return;
+    if(!open()){
+      blocked=.51;ctx.foley("marble",{amount:.31,pan:0,rate:.54});
+      ctx.ui("The white timing slit is closed. Release on the gold pulse.",score());return;
     }
-    const r=Math.hypot(...ball);
-    if(r>1.14){
-      for(let i=0;i<2;i++){ball[i]*=1.14/r;speed[i]*=-.39;}
-      warning=.77;
-      if(!hitClock){ctx.foley("marble",{amount:.49,pan:ball[0]*.48,rate:.75});hitClock=.16;}
-    }
-    if(chamber()>0){
-      const b=post(),d=ball.map((v,i)=>v-b[i]),n=Math.hypot(...d);
-      if(n<.225&&n>.001){
-        const normal=d.map(v=>v/n);
-        ball=normal.map((v,i)=>b[i]+v*.225);
-        const incoming=speed[0]*normal[0]+speed[1]*normal[1];
-        if(incoming<0)speed=speed.map((v,i)=>v-1.32*incoming*normal[i]);
-        if(!hitClock){ctx.foley("marble",{amount:.40,pan:ball[0]*.46,rate:.77});hitClock=.14;}
+    ball=[...drop];wrong=null;route(drop,fork,stage()===2?.96:.60,top);
+    ctx.foley("marble",{amount:.44,pan:0,rate:.97});
+  }
+  function track(m,a,b,tint,width=.036,mat=9){
+    const q=unit([b[2]-a[2],0,a[0]-b[0]]);
+    for(const side of [-1,1]){
+      const offset=scale(q,side*.10);
+      for(let k=0;k<7;k++){
+        const p=add(apex(a,b,k/7),offset),r=add(apex(a,b,(k+1)/7),offset);
+        m.tube(p,r,width,width,tint,7,mat);
       }
     }
-    const v=Math.hypot(...speed);
-    if(v>.041)ctx.texture("roll",{amount:Math.min(.52,v*.29),pan:ball[0]*.52,rate:.65+v*.29,offset:.28});
-    else ctx.stopTexture("roll");
-    const p=target();
-    if(Math.hypot(ball[0]-p[0],ball[1]-p[1])<(chamber()===0?.235:.197)&&v<.94)reach();
   }
   function setup(m){
-    m.box(0,-.27,0,11.4,.56,12.2,0x273963,0,8);
-    for(let x=-7;x<=7;x++)for(let z=-8;z<=8;z++){
-      m.box(x*.64,.027,z*.64,.618,.05,.618,[0x4b6383,0x415678,0x435d82][Math.abs(x+2*z)%3],0,9);
+    m.box(0,3.44,-2.65,8.8,7.7,.42,0x2b435e,0,8);
+    m.box(0,-.25,.3,9,.49,8.4,0x385475,0,9);
+    ring(m,[0,4.34,-2.39],2.62,0x587a94,"xy",.039,9,78);
+    ring(m,[0,4.34,-2.35],2.72,0x7998b1,"xy",.017,4,78);
+    for(let i=0;i<24;i++){
+      const a=i*TAU/24;
+      m.gem(2.43*Math.cos(a),4.34+2.43*Math.sin(a),-2.34,.052,.09,.038,i%3?0x809abe:0x9edfeb,6,a,4);
     }
-    for(let j=0;j<17;j++){
-      const x=-4.25+(j%3)*.42,z=-5.6+(j*.72)%11;
-      m.oval(x,.31,z,.52,.33,.39,0x41588e,j*.63,9,14);
-      m.gem(-x-.48,.39,z,.2,.36,.15,0x758ab6,5,j*.72,9);
+    track(m,drop,fork,0xc0dbeb,.041);
+    for(let i=0;i<2;i++){
+      track(m,fork,branches[i],i?0x91a5d5:0xa8d3dc,.048);
+      m.tube(add(branches[i],[0,-2.78,-.22]),add(branches[i],[0,.07,-.22]),.091,.071,0x596d96,14,9);
+      for(let j=0;j<2;j++)track(m,branches[i],cups[i*2+j],tones[i*2+j],.041);
     }
-    for(let i=0;i<3;i++){
-      const [x,y,z]=basins[i];
-      m.tube([x,.05,z],[x,y-.047,z],.88,.72,0x69769d,29,9);
-      m.tube([x,y-.015,z],[x,y+.20,z],1.13,1.21,tints[i],44,9);
-      ring(m,[x,y+.29,z],1.19,0xaacbde,"xz",.034,4,45);
-      for(let j=0;j<6;j++){
-        const r1=j*.19,r2=(j+1)*.19;
-        for(let k=0;k<36;k++){
-          const a=k*TAU/36,b=(k+1)*TAU/36,p=(r,t)=>[x+r*Math.cos(t),y+surface([r*Math.cos(t),r*Math.sin(t)]),z+r*Math.sin(t)];
-          m.quad(p(r1,a),p(r1,b),p(r2,b),p(r2,a),tints[i],9);
-        }
-      }
-      ring(m,[x,y+.18,z],.49,0x9ec9d8,"xz",.009,4,38);
+    for(let i=0;i<4;i++){
+      const [x,y,z]=cups[i];
+      m.tube([x,.04,z],[x,y-.29,z],.16,.13,0x607ea6,18,9);
+      m.tube([x,y-.34,z],[x,y-.05,z],.16,.32,tones[i],28,9);
+      ring(m,[x,y-.032,z],.287,0xd5e6f2,"xz",.035,9,32);
     }
-    for(let i=0;i<2;i++)m.tube(add(basins[i],[0,.13,-.73]),add(basins[i+1],[0,.20,.73]),.075,.065,0xa89bb5,8,4);
+    m.tube(add(drop,[0,.14,0]),add(drop,[0,.68,0]),.27,.34,0x8b98b8,22,9);
+  }
+  function gate(m,p,i,later){
+    const p2=later(),q=lerpPoint(p,p2,.22);
+    m.gem(...p,.17,.23,.14,0xe5e9f0,8,0,9);
+    m.tube(p,q,.084,.047,0xe3c99f,12,4);
+    ctx.mark("gate"+i,(i===0?"Top gate":direction(i-1)+" gate")+" points "+direction(gates[i]),add(p,[0,.12,.29]),()=>clickGate(i),{kind:"dot",symbol:gates[i]?"↘":"↙"});
+  }
+  function tick(dt){
+    clock+=dt;blocked=Math.max(0,blocked-dt);
+    if(wrong&&(wrong.age-=dt)<=0)wrong=null;
+    shake=Math.max(0,shake-dt);
+    if(!section)return;
+    const seg=section;seg.age+=dt;
+    const f=Math.min(1,seg.age/seg.seconds);ball=apex(seg.a,seg.b,f);
+    ctx.texture("roll",{amount:.28+f*.22,pan:ball[0]*.33,rate:.69+f*.24,offset:.27+f*.18});
+    if(f>=1){section=null;seg.end();}
   }
   function draw(m,t){
-    for(const p of captures)ring(m,add(p,[0,-.10,0]),.102,0xdce3fc,"xz",.015,1,22);
-    if(done)return;
-    const c=basin(),p=toWorld(ball,.14),goal=toWorld(target(),.032);
-    m.sphere(p,[.145,.145,.145],0xe3e1ed,9,22,13);
-    m.sphere(add(p,[-.052,.066,.088]),[.030,.025,.026],0xffffff,1,9,6);
-    ring(m,goal,.17+.031*Math.sin(t*5),0xb5edf2,"xz",.019,1,27);
-    if(index===0&&!drive&&Math.hypot(...ball)<.06)gestureCue(m,add(p,[0,.05,.05]),add(goal,[0,.04,.02]),t,0xbceff3);
-    if(chamber()>0){
-      const q=toWorld(post(),.017);
-      m.tube(q,add(q,[0,.22,0]),.106,.096,0x526898,16,9);
-      ring(m,add(q,[0,.19,0]),.083,hitClock>0?0xffb9a7:0xd8e1f2,"xz",.012,4,20);
+    hits.forEach((n,i)=>{
+      const p=cups[i],focus=i===target()&&!done,failed=wrong?.i===i;
+      if(focus||failed){
+        const tint=failed?0xff8d78:tones[i];
+        ring(m,add(p,[0,.035,0]),.31+.045*Math.sin(t*4),tint,"xz",.025,1,31);
+        ctx.light(p,tint,failed?.42:.67);
+      }
+      for(let k=0;k<n;k++)m.sphere(add(p,[(k%2-.5)*.14,.045+Math.floor(k/2)*.09,.03]),[.075,.075,.075],tones[i],9,14,9);
+      if(focus)ctx.mark("goal","Target cup "+sockets[i],add(p,[0,.06,0]),()=>{},{kind:"trace"});
+    });
+    if(done){ctx.light(cups[plan.at(-1)],0xffe1b6,shake*.75);return;}
+    gate(m,fork,0,()=>branches[gates[0]]);
+    for(let i=0;i<2;i++)gate(m,branches[i],i+1,()=>cups[i*2+gates[i+1]]);
+    const point=ball||drop;
+    m.sphere(add(point,[0,.075,0]),[.123,.122,.123],0xf1d5ee,9,19,12);
+    m.sphere(add(point,[-.038,.128,.077]),[.026,.026,.018],0xfff3dd,1,10,6);
+    if(!ball){
+      if(stage()===2){
+        const latch=add(drop,[0,.21,.24]);
+        ring(m,latch,.25,blocked?0xff917d:open()?0xffdda3:0xa1abc7,"xy",.022,1,27);
+        m.box(latch[0],latch[1]-.065,latch[2],open()?.107:.33,.078,.063,open()?0xefbc74:0x8e97be,0,9);
+      }
+      ctx.mark("release","Release marble",add(drop,[0,.28,.23]),release,{kind:"dot",symbol:stage()===2?(open()?"✦":"‖"):"↓"});
+      if(solved===0)gestureCue(m,drop,fork,t,0xd0e7f9);
     }
-    if(warning)ring(m,add(c,[0,.35,0]),1.19,0xed9fa8,"xz",.021,1,33);
-    for(const x of controls){
-      const q=toWorld(scale2(x.d,1.09),.03);
-      ctx.mark(x.name,x.name,q,()=>impulse(x.d),{kind:"dot",symbol:x.sign,disabled:parked>0});
-    }
-    ctx.mark("marble","Marble center",p,()=>{},{kind:"trace"});
-    ctx.mark("socket","Porcelain recess",goal,()=>{},{kind:"trace"});
   }
-  const scale2=(v,n)=>v.map(x=>x*n);
-  return {reset,setup,draw,tick,gesture};
+  return {reset,setup,draw,tick};
 }

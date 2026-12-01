@@ -1,127 +1,133 @@
 "use strict";
 const GAME={
-  title:"Sand Tide Garden",description:"Rake around the stones and let curves join across three terraces.",
-  accent:"#fdcb89",form:"desert",grade:0xe2a97a,palette:{sky:0x536f7f,haze:0xe2a482},
-  saturation:1.17,exposure:1.11,light:[-.59,.72,.40],ambient:[.56,.51,.46],key:[1.11,.92,.79],
-  camera:{eye:[3.05,9.7,10.35],at:[0,.69,.12],fov:.74},finishStyle:"quiet",
+  title:"Sand Tide Garden",description:"Rake a spiral through a sandbar and cross shallow water as the tide drops.",
+  accent:"#ffe0a0",grade:0xd0b08d,palette:{sky:0x678b8e,haze:0xd4c5a4},
+  saturation:1.18,exposure:1.04,light:[-.40,.83,.36],ambient:[.64,.61,.47],key:[1.05,.98,.81],
+  camera:{eye:[.27,12.95,1.91],at:[0,.36,0],fov:.71},finishStyle:"quiet",
   foley:{dry:{gain:.49,lowpass:3950},grain:{gain:.61,lowpass:3470},ridge:{gain:.34,lowpass:2030}}
 };
 function makeGame(ctx){
-  const beds=[[.34,1.87],[.72,-.06],[1.07,-1.96]];
-  const stones=[[-.04,.28],[.38,-.10],[-.38,-.08]];
-  let lines,cut,segment,stroke,warning,contact,done,age,run=0,side;
-  const score=()=>((cut+segment/(lines[cut]?.length-1||1))/lines.length);
-  const bed=()=>Math.min(2,Math.floor(cut/2));
+  const rock=[-.18,0,-.26],radius=[.68,.86,1.05,1.25,1.45,1.60];
+  const grooves=[0xc89b70,0xe3b881,0xf4d6a1],count=8;
+  let lines,pass,segment,grip,water,warning,done,runs=0,direction,breath,contact;
+  const score=()=>Math.min(1,(pass+segment/count)/radius.length);
+  const border=(angle)=>2.20+.12*Math.sin(angle*3)+.18*Math.sin(angle*2+.7);
+  const damp=(angle,r)=>Math.cos(angle-.55)*.105 + Math.sin(2*angle+.32)*.069 - r*.13;
+  const terrain=(angle,r)=>.17+(.245+damp(angle,r))*Math.sin(Math.PI*clamp(1-r/2.52,0,1));
+  const pos=(a,r)=>[rock[0]+r*Math.cos(a),terrain(a,r),rock[2]+r*Math.sin(a)];
+  const active=()=>lines[pass][segment];
+  const next=()=>lines[pass][segment+1];
+  const wet=(a,b)=>Math.min(a[1],b[1])-.028<water&&Math.max(Math.hypot(a[0]-rock[0],a[2]-rock[2]),Math.hypot(b[0]-rock[0],b[2]-rock[2]))>1.22;
   function reset(){
-    side=run++%2?-1:1;cut=0;segment=0;stroke=null;warning=null;contact=null;done=false;age=0;
-    lines=beds.flatMap(([y,z],i)=>[0,1].map(turn=>{
-      const line=[];
-      for(let j=0;j<=6;j++){
-        const t=j/6,x=(t-.50)*2.73;
-        const wave=i===0?Math.sin(t*3.21):i===1?Math.sin(t*4.22+turn*.35):Math.sin(t*5.70+.24+turn*.35);
-        line.push([x*(turn===0?side:-side),y+.056,z+(turn===0?.26:-.33)+wave*(i===0?.31:.27)]);
-      }
-      return line;
+    direction=runs++%2?-1:1;pass=0;segment=0;grip=null;warning=null;contact=null;done=false;breath=-.54;water=.11;
+    lines=radius.map((r,i)=>Array.from({length:count+1},(_,j)=>{
+      const f=j/count,angle=direction*(-1.85+i*.62 + f*(i<2?2.4:i<4?3.1:3.7)),p=pos(angle,r+f*.105);
+      return add(p,[0,.035,0]);
     }));
-    ctx.stage(1,3,"Rake the first dune");ctx.ui("Start at the rake and follow the grain markers.",0);
+    ctx.stage(1,3,"Sweep the inner curve");ctx.ui("Sweep the rake around the stone.",0);
   }
-  function reject(p){
-    warning={p,age:1.37};stroke=null;contact=null;
-    ctx.stopTexture("grain");ctx.stopTexture("dry");ctx.foley("ridge",{amount:.47,pan:p[0]*.42,rate:.65});
-    ctx.ui("Restart at the gold grain on the current curve.",score());
+  function release(){
+    grip=null;contact=null;ctx.stopTexture("grain");ctx.stopTexture("dry");
+  }
+  function reject(p,reason){
+    warning={p,reason,age:1.19};release();
+    ctx.foley("ridge",{amount:.33,pan:p[0]*.31,rate:reason==="water"?.57:.72});
+    ctx.ui(reason==="water"?"Wait for the water to leave the pale sand.":"Pick up at the bright grain and swing around the stone.",score());
   }
   function advance(){
-    const p=lines[cut][++segment];contact=p;
-    if(segment===lines[cut].length-1){
-      ctx.foley("ridge",{amount:.53,pan:p[0]*.31,rate:.86+cut*.042});
-      cut++;segment=0;stroke=null;age=.73;
-      ctx.stopTexture("grain");ctx.stopTexture("dry");
-      if(cut===lines.length){done=true;ctx.finish("Garden in waves","Six sand curves connect the three terraces.",[0,.74,-.51]);return;}
-      if(cut%2===0)ctx.stage(bed()+1,3,"Follow the higher terrace");
+    const p=next();
+    segment++;contact=p;
+    if(segment===count){
+      ctx.foley("ridge",{amount:.55,pan:p[0]*.38,rate:.81+pass*.07});
+      pass++;segment=0;release();
+      if(pass===radius.length){done=true;ctx.finish("Garden in waves","Six curved furrows surround the stone island.",rock);return;}
+      if(pass===2||pass===4)ctx.stage(pass/2+1,3,pass===2?"Rake around the outer stones":"Wait for the tide to recede");
     }
-    ctx.ui("Follow the bright curve, keeping the rake on the sand.",score());
+    ctx.ui(pass<4?"Follow the rake around the island.":"Cross the tidal edge when the sand returns.",score());
   }
   function gesture(phase,p,project){
     if(done)return;
-    const line=lines[cut],from=line[segment],end=line[segment+1], a=project(from),b=project(end);
-    if(phase==="end"){stroke=null;contact=null;ctx.stopTexture("grain");ctx.stopTexture("dry");return;}
+    const from=active(),to=next(),a=project(from),b=project(to);
+    if(phase==="end"){release();return;}
     if(phase==="down"){
-      if(Math.hypot(p[0]-a[0],p[1]-a[1])<33){stroke=p;warning=null;contact=from;}
+      if(Math.hypot(p[0]-a[0],p[1]-a[1])<36){grip=p;contact=from;warning=null;}
       return;
     }
-    if(!stroke)return;
-    const [dx,dy]=[b[0]-a[0],b[1]-a[1]],ds=dx*dx+dy*dy;
-    const f=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/ds,0,1);
-    const distance=Math.hypot(p[0]-a[0]-dx*f,p[1]-a[1]-dy*f),velocity=Math.hypot(p[0]-stroke[0],p[1]-stroke[1]);
-    if(distance>[38,32,27][bed()]){reject(lerpPoint(from,end,.42));return;}
-    stroke=p;contact=lerpPoint(from,end,f);
-    ctx.texture("grain",{amount:Math.min(.64,.22+velocity*.025),pan:contact[0]*.42,rate:.76+Math.min(.26,velocity*.013),offset:.51});
-    ctx.texture("dry",{amount:.25,pan:contact[0]*.31,rate:.81,offset:.38});
-    if(f>.86&&Math.hypot(p[0]-b[0],p[1]-b[1])<18)advance();
+    if(!grip)return;
+    const dx=b[0]-a[0],dy=b[1]-a[1],f=clamp(((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy),0,1);
+    const distance=Math.hypot(p[0]-a[0]-dx*f,p[1]-a[1]-dy*f),speed=Math.hypot(p[0]-grip[0],p[1]-grip[1]);
+    if(distance>[35,28,24][Math.floor(pass/2)]){reject(from,"sand");return;}
+    if(pass>=4&&wet(from,to)&&f>.38){reject(to,"water");return;}
+    grip=p;contact=lerpPoint(from,to,f);
+    ctx.texture("grain",{amount:Math.min(.60,.2+speed*.032),pan:contact[0]*.43,rate:.73+Math.min(.29,speed*.013),offset:.48});
+    ctx.texture("dry",{amount:.29,pan:contact[0]*.29,rate:.84,offset:.34});
+    if(f>.87&&Math.hypot(p[0]-b[0],p[1]-b[1])<18)advance();
   }
   function setup(m){
-    m.box(0,-.26,0,12.2,.45,11.2,0x806a67,0,8);
-    for(let j=0;j<3;j++){
-      const [y,z]=beds[j];
-      m.box(0,y*.5-.05,z,3.70,y+.1,1.79,0xa78975,0,5);
-      m.box(0,y-.018,z,3.56,.074,1.67,[0xe1bc96,0xe6c4a1,0xe2b28a][j],0,8);
-      for(const d of [-1,1])m.box(d*1.83,y-.024,z,.103,.148,1.82,0xa67f6d,0,5);
-      const s=stones[j];
-      m.oval(s[0],y+.19,z+s[1]-.55,.42,.27,.28,0x78929a,j*1.02,8,15);
-      m.oval(s[0]-.11,y+.09,z+s[1]-.38,.35,.13,.30,0x9ca399,j+1,8,13);
-      for(let k=0;k<11;k++){
-        const x=(k-5)*.29;
-        m.tube([x,y-.08,z+.876],[x+.17,y-.03,z+.887],.012,.012,0xc5a58a,6,4);
+    m.box(0,-.16,0,10.2,.33,12,0x387a77,0,9);
+    const rng=seeded(74);
+    for(let k=0;k<60;k++){
+      const a=k*TAU/60,b=(k+1)*TAU/60;
+      for(let j=0;j<14;j++){
+        const i=j/14,l=(j+1)/14,p=pos(a,border(a)*i),q=pos(b,border(b)*i),r=pos(b,border(b)*l),s=pos(a,border(a)*l);
+        m.quad(p,q,r,s,[0xf0c890,0xe7ba85,0xecc18d,0xedc796][(k+j*7)%4],8);
       }
     }
-    const rnd=seeded(617);
-    for(let j=0;j<41;j++){
-      const x=(rnd()-.50)*11.8,z=(rnd()-.50)*12;
-      if(Math.abs(x)<2.04&&Math.abs(z)<3.16)continue;
-      const h=.15+rnd()*.42;
-      m.oval(x,h*.62,z,.19+rnd()*.36,h,.23+rnd()*.27,[0xa3a19b,0x8c9d9f,0xb5a196][j%3],rnd()*4,8,15);
-      if(j%3===0)for(let k=0;k<4;k++){
-        const p=[x+.16*Math.sin(k*1.4),h+.24+k*.09,z+.08*Math.cos(k*2)];
-        m.tube([x,h*.74,z],p,.014,.006,0x7b8870,6,5);
-      }
+    m.oval(rock[0],.48,rock[2],.53,.49,.41,0x536a70,.73,8,20);
+    m.oval(rock[0]-.41,.38,rock[2]+.05,.30,.31,.29,0xa4a38b,.53,8,14);
+    m.oval(rock[0]+.24,.36,rock[2]-.31,.29,.27,.22,0x677b73,.3,8,15);
+    for(let i=0;i<180;i++){
+      const a=rng()*TAU,r=.44+(border(a)-.48)*Math.sqrt(rng()),p=pos(a,r),s=.007+rng()*.01;
+      m.sphere(add(p,[0,.004,0]),[s,.007,s],i%2?0xcd9f72:0xf6d7a4,8,6,4);
     }
-    for(let j=0;j<350;j++){
-      const n=j%3,[y,z]=beds[n],x=(rnd()-.50)*3.42,w=z+(rnd()-.50)*1.55,t=.009+rnd()*.012;
-      m.sphere([x,y+.017,w],[t,.006,t],j%2?0xc69d7b:0xd8b994,8,5,3);
+    for(let i=0;i<43;i++){
+      const a=i*TAU/43,r=2.6+(i%7)*.15,p=pos(a,r);
+      if(i%3===0)m.oval(p[0],.12,p[2],.17+(i%4)*.046,.14,.2,0x708b7e,a,9,12);
     }
   }
-  function furrow(m,a,b,bright){
-    const q=unit([b[2]-a[2],0,a[0]-b[0]]);
-    for(const side of [-1,0,1]){
-      const start=add(a,scale(q,side*.033)),end=add(b,scale(q,side*.033));
-      m.tube(start,end,.016,.014,side===0?(bright?0xffcf8d:0xb5856c):0xead2a8,6,side===0&&bright?1:8);
+  function furrow(m,a,b,finishing){
+    const tangent=unit([b[2]-a[2],0,a[0]-b[0]]);
+    for(let i=-1;i<=1;i++){
+      const offset=scale(tangent,i*.028);
+      m.tube(add(a,offset),add(b,offset),.014,.013,finishing?0xffdb9a:grooves[i+1],6,finishing?1:8);
     }
   }
   function draw(m,t,dt){
+    breath+=dt;water=.205+.102*Math.sin(breath*1.9);
     if(warning&&(warning.age-=dt)<=0)warning=null;
-    age=Math.max(0,age-dt);
+    for(let i=0;i<60;i++){
+      const a=i*TAU/60,b=(i+1)*TAU/60;
+      const edge=(n)=>border(n)-(.15+.22*Math.sin(breath*1.9))-.015*Math.cos(n*17+breath);
+      const under=(angle,r)=>[rock[0]+r*Math.cos(angle),water,rock[2]+r*Math.sin(angle)];
+      m.quad(under(a,1.22),under(b,1.22),under(b,5.2),under(a,5.2),0x498f86,9);
+      const p=pos(a,edge(a)),q=pos(b,edge(b));
+      const w=pos(a,edge(a)+.27),v=pos(b,edge(b)+.27);
+      p[1]=Math.max(water,p[1])+.009;q[1]=Math.max(water,q[1])+.009;
+      w[1]=water-.031;v[1]=water-.031;
+      m.quad(p,q,v,w,i%3===0?0x65a99d:0x5ca398,9);
+      if(i%3!==0)m.tube(p,q,.015,.011,0xbde4c8,6,1);
+    }
     lines.forEach((line,i)=>{
-      if(i>cut)return;
-      const n=i<cut?line.length-1:segment;
+      if(i>pass)return;
+      const n=i<pass?count:segment;
       for(let j=0;j<n;j++)furrow(m,line[j],line[j+1],done);
     });
     if(done)return;
-    const a=lines[cut][segment],b=lines[cut][segment+1],p=contact||a;
-    for(let j=segment;j<lines[cut].length;j++){
-      const q=lines[cut][j];m.sphere(q,[.026,.016,.025],j===segment?0xffdf9e:0xe9bd87,1,8,5);
+    const from=active(),to=next(),p=contact||from,blocked=pass>=4&&wet(from,to);
+    const tint=blocked?0xa3d6c5:0xffe2a1;
+    for(let j=segment;j<=count;j++){
+      const point=lines[pass][j];
+      m.sphere(point,[j===segment?.046:.022,.02,.031],j===segment?tint:0xd9a574,j===segment?1:8,8,6);
     }
-    m.box(p[0],p[1]+.066,p[2],.18,.075,.069,0x82645f,0,5);
-    m.tube(add(p,[0,.06,0]),add(p,[0,.60,.14]),.052,.048,0xb67a6e,12,4);
-    if(stroke){
-      for(let j=0;j<8;j++){
-        const u=(t*1.8+j*.13)%1,q=add(p,[.19*Math.sin(j*1.7)*u,.17*Math.sin(u*Math.PI),.17*u]);
-        m.sphere(q,[.014,.014,.014],0xf8d49d,9,7,5);
-      }
-    }else gestureCue(m,a,b,t,0xffd496);
-    if(warning)ring(m,add(warning.p,[0,.018,0]),.11+.04*(1-warning.age/1.37),0xf09683,"xz",.018,1,22);
-    if(age>0)ctx.light(a,0xffd79e,age*.45);
-    ctx.mark("rake","Rake stroke start",a,()=>{},{kind:"trace"});
-    ctx.mark("end","Next grain marker",b,()=>{},{kind:"trace"});
+    m.box(p[0],p[1]+.058,p[2],.21,.066,.055,0xab7653,Math.atan2(to[2]-from[2],to[0]-from[0]),5);
+    m.tube(add(p,[0,.065,0]),add(p,[.18,.28,.25]),.026,.026,0xa67e5a,8,4);
+    if(!grip){
+      ring(m,add(from,[0,.027,0]),.092+.017*Math.sin(t*5),tint,"xz",.014,1,22);
+      gestureCue(m,from,to,t,tint);
+    }
+    if(warning)ring(m,add(warning.p,[0,.06,0]),.115,warning.reason==="water"?0xc3edcb:0xf0a278,"xz",.023,1,24);
+    ctx.mark("rake","Rake stroke start",from,()=>{},{kind:"trace"});
+    ctx.mark("end",blocked?"Wait for the tide":"Next grain marker",to,()=>{},{kind:"trace"});
   }
   return {reset,setup,draw,gesture};
 }
