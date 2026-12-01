@@ -216,6 +216,8 @@ function createRenderer(scene){
     `precision highp float;
       uniform vec3 eye,drone,sun,ambient,key,lampA,lampB,lampColor;
       uniform float time,shadeAvailable;
+      uniform vec4 responseSource[2];
+      uniform vec3 responseTint[2];
       uniform sampler2D shadowMap,scenePaint;
       uniform vec2 paintScale,renderSize;
       uniform float painted;
@@ -291,6 +293,15 @@ function createRenderer(scene){
         c+=col*(lampColor*lantern(lampA-pos,norm)*.84+sideLight*lantern(lampB-pos,norm)*.64);
         float bounce=max(0.,dot(norm,normalize(vec3(.70,.23,-.66))));
         c+=col*sideLight*(.12*bounce+.065*sky);
+        for(int i=0;i<2;i++){
+          vec3 delta=responseSource[i].xyz-pos;
+          float d=dot(delta,delta);
+          float power=responseSource[i].w/(1.+d*2.35+d*d*.40);
+          vec3 ray=delta*inversesqrt(max(.018,d));
+          float facing=.16+.84*max(0.,dot(norm,ray));
+          float gloss=pow(max(0.,dot(reflect(-ray,norm),viewDir)),18.);
+          c+=responseTint[i]*power*(col*facing*.95+gloss*(.045+.17*metal+.12*ice+.17*water));
+        }
         vec2 at=pos.xz+pos.y*vec2(.69,1.52);
         float grain=noise(at*14.);
         float appearance=clamp(13./max(6.,length(eye-pos)),.35,1.);
@@ -462,6 +473,9 @@ function createRenderer(scene){
   const attrs=["point","normal","tint","material"].map(name=>gl.getAttribLocation(world,name));
   const uniforms=Object.fromEntries(["eye","drone","sun","ambient","key","lampA","lampB","lampColor","time","viewProjection","lightMatrix","shadeAvailable","shadowMap","scenePaint","paintScale","renderSize","painted"]
     .map(name=>[name,gl.getUniformLocation(world,name)]));
+  const responseSource=gl.getUniformLocation(world,"responseSource[0]");
+  const responseTint=gl.getUniformLocation(world,"responseTint[0]");
+  const responsePosition=new Float32Array(8), responseColor=new Float32Array(6);
   const addresses=[...new Set([skyP,depthP,depthM,compositeP,...attrs])].filter(i=>i>=0);
   const deactivate=()=>{for(const address of addresses)gl.disableVertexAttribArray(address);};
   const enable=(index,count,size,offset)=>{
@@ -503,7 +517,7 @@ function createRenderer(scene){
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   }
 
-  return (eye,vp,drone,time,moving,focus)=>{
+  return (eye,vp,drone,time,moving,focus,lights)=>{
     const ratio=Math.min(devicePixelRatio||1,1.6,Math.sqrt(2200000/Math.max(1,canvas.clientWidth*canvas.clientHeight)));
     const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -548,6 +562,15 @@ function createRenderer(scene){
     gl.uniform3fv(uniforms.lampA,lamps[0]);
     gl.uniform3fv(uniforms.lampB,lamps[1]);
     gl.uniform3fv(uniforms.lampColor,lampColor);
+    responsePosition.fill(0);
+    responseColor.fill(0);
+    for(let i=0;i<Math.min(2,lights.length);i++){
+      const {point,rgb,strength}=lights[i];
+      responsePosition.set([...point,strength],i*4);
+      responseColor.set(rgb,i*3);
+    }
+    gl.uniform4fv(responseSource,responsePosition);
+    gl.uniform3fv(responseTint,responseColor);
     gl.uniform1f(uniforms.time,time);
     gl.uniformMatrix4fv(uniforms.viewProjection,false,vp);
     gl.uniformMatrix4fv(uniforms.lightMatrix,false,lightM);

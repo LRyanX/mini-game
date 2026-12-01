@@ -6,7 +6,7 @@ const hint = $("#hint"), meter = $("#meter"), outcome = $("#outcome");
 const sound = $("#sound"), help = $("#help");
 const marks = new Map(), buttons = new Map();
 const confetti = [];
-let audio, noise, game, done = false, muted = false, vp, renderer, revealTimer;
+let audio, mix, noise, game, done = false, muted = false, vp, renderer, revealTimer;
 let markSeen, controlSeen, hintTimer;
 function showHint(duration) {
   clearTimeout(hintTimer);
@@ -34,6 +34,7 @@ function activate() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     audio = new Audio();
+    mix = createFoley(audio);
     noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
     const data = noise.getChannelData(0);
     let sample = 0;
@@ -133,6 +134,15 @@ function interact(element, hold) {
 
 const ctx = {
   cue,
+  foley(name, options) {
+    if (!muted) mix?.play(name, options);
+  },
+  texture(name, options) {
+    if (!muted) mix?.sustain(name, options);
+  },
+  stopTexture(name, tail) {
+    mix?.stop(name, tail);
+  },
   ui(message, progress) {
     if (hint.textContent !== message) {
       hint.textContent = message;
@@ -193,8 +203,10 @@ const ctx = {
     if (done) return;
     done = true;
     ctx.ui("Round complete", 1);
-    if (point) ctx.sparkle(point, 0xffdd99, 35);
-    [392, 523.25, 659.25].forEach((frequency, i) => cue(frequency, .85, "bell", .75, i * .13));
+    const quiet = GAME.finishStyle === "quiet";
+    if (point && !quiet) ctx.sparkle(point, 0xffdd99, 25);
+    const motif = quiet ? [392, 587.33] : [392, 493.88, 587.33, 783.99];
+    if (!quiet) motif.forEach((frequency, i) => cue(frequency, .90, "bell", .53, i * .12));
     $("#ending").textContent = title;
     $("#result").textContent = message;
     controls.hidden = true;
@@ -203,7 +215,7 @@ const ctx = {
     revealTimer = setTimeout(() => {
       outcome.hidden = false;
       $("#replay").focus({ preventScroll: true });
-    }, reduced ? 0 : 680);
+    }, reduced ? 0 : (GAME.finishDelay ?? 890));
   }
 };
 
@@ -238,8 +250,11 @@ sound.addEventListener("click", () => {
   muted = !muted;
   sound.setAttribute("aria-pressed", String(!muted));
   try { localStorage.setItem("sound:" + GAME.title, muted ? "off" : "on"); } catch {}
-  if (muted && audio) audio.suspend().catch(() => {});
-  if (!muted) { activate(); cue(440,.23); }
+  if (muted && audio) {
+    mix?.clear();
+    audio.suspend().catch(() => {});
+  }
+  if (!muted) activate();
 });
 
 let trackedPointer;
@@ -276,6 +291,7 @@ function restart() {
   outcome.hidden = true;
   controls.hidden = false;
   confetti.length = 0;
+  mix?.clear();
   for (const b of [...marks.values(), ...buttons.values()]) b.remove();
   marks.clear();
   buttons.clear();

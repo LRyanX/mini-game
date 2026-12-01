@@ -53,3 +53,10 @@ h1{grid-area:1/1;align-self:center;margin:0 0 5px;font:600 clamp(16px,4.9vw,22px
 
 #game[data-presentation="stone"] .control::before{background:#122e34b8}
 #game[data-presentation="rail"] .control::before{background:#202039b8}
+
+
+#outcome{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding:13px 14px 12px;border:1px solid #fff6dc48;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px;align-items:end;box-shadow:0 9px 36px #0006}
+#outcome .eyebrow{grid-column:1/-1;margin:0 0 3px;font-size:8px}
+#outcome h2{grid-column:1/-1;font-size:clamp(22px,6.6vw,29px)}
+#result{font-size:11px;line-height:1.36;margin:5px 0 0;color:#eee2d0}
+#replay{width:auto;min-height:44px;font-size:11px;padding:0 10px}

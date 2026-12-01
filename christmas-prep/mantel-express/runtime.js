@@ -8,6 +8,7 @@ const marks = new Map(), buttons = new Map();
 const confetti = [];
 let audio, noise, game, done = false, muted = false, vp, renderer, revealTimer;
 let markSeen, controlSeen, hintTimer;
+let lights = [];
 function showHint(duration) {
   clearTimeout(hintTimer);
   root.dataset.hint = "visible";
@@ -182,6 +183,10 @@ const ctx = {
     b.dataset.kind = options.kind || "label";
     if (b.textContent !== label) b.textContent = label;
   },
+  light(point, color, strength) {
+    if (strength <= .01) return;
+    lights.push({point, rgb: rgb(color), strength});
+  },
   sparkle(point, color = 0xffda91, count = 14) {
     if (reduced) return;
     for (let i = 0; i < count; i++) {
@@ -193,8 +198,10 @@ const ctx = {
     if (done) return;
     done = true;
     ctx.ui("Round complete", 1);
-    if (point) ctx.sparkle(point, 0xffdd99, 35);
-    [392, 523.25, 659.25].forEach((frequency, i) => cue(frequency, .85, "bell", .75, i * .13));
+    const quiet = GAME.finishStyle === "quiet";
+    if (point && !quiet) ctx.sparkle(point, 0xffdd99, 25);
+    const motif = quiet ? [392, 587.33] : [392, 493.88, 587.33, 783.99];
+    motif.forEach((frequency, i) => cue(frequency, quiet ? .72 : .90, "bell", quiet ? .25 : .53, i * (quiet ? .20 : .12)));
     $("#ending").textContent = title;
     $("#result").textContent = message;
     controls.hidden = true;
@@ -203,7 +210,7 @@ const ctx = {
     revealTimer = setTimeout(() => {
       outcome.hidden = false;
       $("#replay").focus({ preventScroll: true });
-    }, reduced ? 0 : 680);
+    }, reduced ? 0 : (GAME.finishDelay ?? 890));
   }
 };
 
@@ -291,6 +298,7 @@ function frame(time) {
   markSeen = new Set();
   controlSeen = new Set();
   const moving = new Mesh();
+  lights = [];
   game.tick?.(dt,time);
   game.draw(moving,time,dt);
   for (let i = confetti.length - 1; i >= 0; i--) {
@@ -305,7 +313,8 @@ function frame(time) {
   const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
   const lens = 2 * Math.atan(Math.tan(fov/2) * Math.max(1, .47/aspect));
   vp = multiply(perspective(lens,aspect,.12,100),look(eye,at));
-  renderer(eye,vp,{x:0,y:0,z:0},time,moving,at);
+  lights.sort((a,b)=>b.strength-a.strength);
+  renderer(eye,vp,{x:0,y:0,z:0},time,moving,at,lights);
   for (const [id,b] of marks) {
     if (markSeen.has(id)) position(b,b.point);
     else { b.remove(); marks.delete(id); }

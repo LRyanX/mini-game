@@ -3,7 +3,7 @@
 const GAME={
   title:"Santa's Sleigh Run",
   description:"Stock and light five village rooftops before Christmas Eve by steering through snowy valleys and timing supply drops.",
-  presentation:"rail",accent:"#ffd394",form:"ice",grade:0xa9c0eb,
+  presentation:"rail",finishDelay:1200,accent:"#ffd394",form:"ice",grade:0xa9c0eb,
   palette:{sky:0x121937,haze:0x546c91},light:[-.48,.68,.64],
   ambient:[.43,.45,.57],key:[1.10,.91,.97],
   lampColor:[1.58,.75,.42],lamps:[[-3.4,4.2,2.2],[4,5.2,-2.5]]
@@ -115,7 +115,9 @@ function makeGame(ctx){
     const point=g.kind==="gift"?g.chimney:[pos[0],pos[1]+.7,pos[2]];
     if(g.kind==="gift"){
       delivered++;deliveredAt.set(g,elapsed);
-      ctx.cue(526+delivered*61,.61,"bell",.74);
+      ctx.cue(151+delivered*18,.26,"paper",.77);
+      ctx.cue(490+delivered*55,.61,"bell",.68,.072);
+      ctx.cue(735+delivered*82,.45,"bell",.38,.20);
       ctx.sparkle(point,0xffd098,24);
     }else{
       ctx.cue(g.kind==="fork"?414:472,.45);
@@ -270,14 +272,32 @@ function makeGame(ctx){
       m.tube(add(p,[0,-.13,0]),add(p,[0,.008,0]),.31,.40,0x9b7154,18,5);
       ring(m,add(p,[0,.018,0]),.397,0xb79a73,"xz",.018,4,23);
       if(!deliveredAt.has(g))return;
-      const cover=Math.min(1,(elapsed-deliveredAt.get(g))*3);
+      const age=elapsed-deliveredAt.get(g), cover=Math.min(1,age*3);
+      const pop=Math.max(0,1-age*1.8);
+      if(!reduced&&pop){
+        const rim=.36+(1-pop)*.83;
+        ring(m,add(p,[0,.066,.01]),rim,0xffd08e,"xz",.019*pop,1,24);
+        for(let spark=0;spark<11;spark++){
+          const a=spark*TAU/11+t*.28;
+          const q=add(p,[rim*Math.cos(a),.10+.8*Math.sin((1-pop)*Math.PI)*(spark%3+1)/3,rim*Math.sin(a)]);
+          const size=.027*pop+.014;
+          m.gem(...q,size,size*1.49,size,spark%4?0xf8d8a0:0xaedcd6,5,a,1);
+        }
+      }
+      ctx.light(add(p,[0,.25,.18]),0xffb572,.60+1.85*pop);
       for(let k=0;k<3;k++){
         const a=k*TAU/3;
-        wrappedGift(m,add(p,[Math.cos(a)*.21,.083,Math.sin(a)*.20]),(.16+.018*k)*Math.max(.3,cover),
+        wrappedGift(m,add(p,[Math.cos(a)*.21,.083,Math.sin(a)*.20]),(.16+.018*k)*Math.max(.3,cover+.31*Math.sin(cover*Math.PI)),
           [g.color,0xe6a161,0x72bd9e][k],a);
       }
       const [x,y,z]=p;
+      for(let k=0;k<7;k++){
+        if(age<.32+k*.085)continue;
+        const gx=g.yard[0]+(k-3)*.16,gy=g.yard[1]+.60-.08*Math.sin(k*.61),gz=g.yard[2];
+        m.sphere([gx,gy,gz],[.034,.043,.033],k%3?0xffcf8d:0x92e9d3,1,8,7);
+      }
       for(let k=0;k<9;k++){
+        if(age<k*.070)continue;
         const dx=(k-4)*.17;
         m.sphere([x+dx,y-.18+.08*Math.sin(k*.7),z+.22],[.021,.025,.021],k%3===0?0x88eada:0xffcb78,1,8,5);
       }
@@ -288,7 +308,25 @@ function makeGame(ctx){
         m.gem(...v,.022,.057,.022,i%2?0xffc28c:0xffd89b,4,a,1);
       }
     });
-    if(parcel)wrappedGift(m,parcel.p(parcel.age),.29,parcel.g.color,t*3);
+    if(parcel){
+      const here=parcel.p(parcel.age);
+      for(let j=1;j<=5;j++){
+        const ago=parcel.age-j*.031;
+        if(ago<0)continue;
+        const q=parcel.p(ago),r=.017+(6-j)*.0034;
+        m.gem(...q,r,r*1.43,r,0xffc77e,4,j*.28,1);
+      }
+      wrappedGift(m,here,.29,parcel.g.color,t*3);
+    }
+    if(mode==="flight"&&!reduced){
+      for(let i=0;i<16;i++){
+        const a=(t*(.92+.15*speed)+i*.0625)%1;
+        const side=i%2?1:-1,x=pos[0]+side*(.38+a*.91+.13*Math.sin(i*4))+.25*bank*a;
+        const y=pos[1]-.17+.18*Math.sin(a*Math.PI),z=pos[2]+.79+speed*a*1.4;
+        const r=(1-a)*.027+.008;
+        m.gem(x,y,z,r,r*.64,r*1.30,0xb7ccec,4,i*1.28,1);
+      }
+    }
     sleighModel(m,[pos[0],pos[1]+.046*Math.sin(t*3.8),pos[2]],t,bank);
     if(mode!=="done")ctx.control("orbit",orbiting?"Back to flight":"Orbit view",orbit,{kind:orbiting?"active":"label"});
     else for(let i=0;i<23;i++){

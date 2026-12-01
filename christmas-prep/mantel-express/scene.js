@@ -123,9 +123,51 @@ function winterValley(m,outposts,arches){
     const x=g.chimney[0]-.29,z=g.chimney[2]+.28,w=1.09+g.level*.10;
     g.chimney=lodge(m,x,groundHeight(x,z)+.03,z,w,1.18,.85+g.level*.25,g.color);
     lodge(m,-x*.73,groundHeight(-x*.73,z-1.42),z-1.42,.91,1.25,.75,0x69475d);
+    g.yard=[x,groundHeight(x,z+1.53),z+1.53];
+    const [gx,gy,gz]=g.yard;
+    for(const side of [-1,1]){
+      const post=gx+side*.55;
+      m.tube([post,gy,gz],[post,gy+.58,gz],.041,.030,0x7c5c52,8,5);
+      m.sphere([post,gy+.60,gz],[.049,.031,.046],0xbec9df,6,11,6);
+    }
+    for(let i=0;i<7;i++){
+      const x=gx+(i-3)*.16,y=gy+.60-.08*Math.sin(i*.61);
+      m.sphere([x,y,gz],[.027,.039,.027],0x786573,9,8,7);
+      if(i){
+        const q=gx+(i-4)*.16,r=gy+.60-.08*Math.sin((i-1)*.61);
+        m.tube([q,r,gz],[x,y,gz],.012,.012,0x604b5e,5,4);
+      }
+    }
+    for(let i=0;i<5;i++){
+      const zz=z+.68+i*.34,yy=groundHeight(x,zz)+.017;
+      m.oval(x,yy,zz,.22,.033,.12,0x9ba8c4,0,6,9);
+    }
     const xx=x+Math.sign(x)*.88;
     m.tube([xx,groundHeight(xx,z),z+.56],[xx,.97,z+.56],.030,.023,0x554b67,8,4);
     m.sphere([xx,.98,z+.58],[.071,.108,.063],0xffc77e,1,11,8);
+  }
+  // A frozen creek and its stone crossings run alongside the uphill flight.
+  for(let i=0;i<52;i++){
+    const z=-64+i*1.24,a=z+1.25;
+    const cx=q=>-4.82+.81*Math.sin(q*.21)+.23*Math.cos(q*.63);
+    const bank=q=>.70+.14*Math.cos(q*.37);
+    m.quad([cx(z)-bank(z),.23,z],[cx(a)-bank(a),.23,a],[cx(a)+bank(a),.23,a],[cx(z)+bank(z),.23,z],i%5?0x6688ab:0x89a9c5,6);
+    if(i%4===0)m.tube([cx(z)-.62,.25,z],[cx(z)+.34,.245,z+.44],.011,.006,0xaac1df,5,6);
+  }
+  for(const z of [-18,-41,-57]){
+    const x=-4.82+.81*Math.sin(z*.21)+.23*Math.cos(z*.63);
+    for(let i=0;i<9;i++){
+      const dx=(i-4)*.197,h=.39+.25*Math.cos(dx*1.55);
+      m.box(x+dx,h,z,.21,.16,.78,i%2?0x66789c:0x798aa8,0,8);
+      m.box(x+dx,h+.093,z,.206,.053,.79,0xb6c4dd,0,6);
+    }
+    for(const side of [-1,1]){
+      for(let i=0;i<5;i++){
+        const x1=x+(i-2)*.41,h=.74+.20*Math.cos((i-2)*.55);
+        m.tube([x1,h-.26,z+side*.36],[x1,h,z+side*.36],.035,.027,0x6e4653,7,5);
+        if(i)m.tube([x1-.41,.74+.20*Math.cos((i-3)*.55),z+side*.36],[x1,h,z+side*.36],.026,.027,0x8d635d,7,5);
+      }
+    }
   }
   for(const arch of arches)stoneArch(m,arch.x,arch.z,arch.rx+.43,arch.y+arch.ry+.98);
   for(let j=0;j<12;j++){

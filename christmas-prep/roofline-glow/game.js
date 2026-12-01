@@ -14,7 +14,7 @@ function makeGame(ctx){
   const frontLanding=location(4,1),farLanding=location(5,1);
   const cost=(a,b)=>col(a)===col(b)?1:2;
   const size=18, lanternColors=[0xffc475,0xa1efd9,0xeab2fa];
-  let path, start, end, lamps, blocked, used, collar, side, angle, alert, finale;
+  let path, start, end, lamps, blocked, used, collar, side, angle, alert, finale, pulse;
 
   function reset(){
     const flip=Math.random()<.5, orient=(r,c)=>location(r,flip?2-c:c);
@@ -30,7 +30,7 @@ function makeGame(ctx){
       const index=Math.floor(seed()*spare.length);
       blocked.add(spare.splice(index,1)[0]);
     }
-    path=[start];used=0;collar=false;side=0;angle=.04;alert=0;finale=0;
+    path=[start];used=0;collar=false;side=0;angle=.04;alert=0;finale=0;pulse=0;
     ctx.ui("Link the chalet lanterns.",0);
   }
   const current=()=>path.at(-1);
@@ -53,10 +53,13 @@ function makeGame(ctx){
     if(i===end&&lampCount()!==lamps.length){
       alert=.9;tell("Connect all three lanterns before the star.");ctx.cue(146,.27,"wood",.54);return;
     }
-    used+=cost(here,i);path.push(i);
+    used+=cost(here,i);path.push(i);pulse=1;
     const light=lamps.indexOf(i);
     ctx.cue(320+used*17,.34);
-    if(light>=0)ctx.sparkle(points[i],lanternColors[light],18);
+    if(light>=0){
+      ctx.cue(610+light*75,.78,"bell",.68,.085);
+      ctx.sparkle(points[i],lanternColors[light],19);
+    }
     if(cross(here,i))side=1;
     if(i===end){
       ctx.finish("Chalet glowing!",lampCount()+" lanterns lit across both eaves · "+(size-used)+" spare cable.",points[i]);return;
@@ -85,6 +88,19 @@ function makeGame(ctx){
     m.box(x,y-.415,z,1.04,.11,.22,0x9daecc,0,6);
   }
   function setup(m){
+    // Snow banks, stone posts and a fence enclose the chalet's approach.
+    for(const side of [-1,1]){
+      for(let i=0;i<7;i++){
+        const x=side*(2.2+i*.67),z=4.53+.18*Math.sin(i*.69);
+        m.tube([x,-.55,z],[x,.16,z],.066,.053,0x634a4b,8,5);
+        m.sphere([x,.18,z],[.091,.044,.095],0xc1cbe0,6,12,7);
+        if(i){const a=side*(2.2+(i-1)*.67);for(const y of [-.23,.023])m.tube([a,y,z],[x,y,z],.032,.027,0x725658,6,5);}
+      }
+      for(let i=0;i<6;i++){
+        const x=side*(3.77+.24*i),z=3.55+Math.sin(i*1.3)*.51;
+        m.oval(x,-.57,z,.54+i*.039,.14+i*.017,.62,0x9daec8,i*.13,6,10);
+      }
+    }
 
     // The cabin rests above a cut path. Porch posts and the steps establish scale.
     const snowY=-.55;
@@ -172,6 +188,13 @@ function makeGame(ctx){
     if(i===current())ring(m,add(p,[0,.025,0]),.166+.019*Math.sin(t*4),alert?0xf4908b:0xffcb7e,"xz",.014,1,17);
   }
   function drawCable(m,t){
+    const travel=1-pulse;
+    if(path.length>1&&pulse>0){
+      const origin=points[path.at(-2)],target=points[current()];
+      const p=lerpPoint(origin,target,Math.min(1,travel*1.65));
+      m.sphere(p,[.090,.076,.089],0xffce83,1,12,8);
+      ctx.light(add(p,[0,.18,.12]),0xffb969,2.15*pulse);
+    }
     for(let k=1;k<path.length;k++){
       const a=points[path[k-1]],b=points[path[k]];
       let last=a;
@@ -179,8 +202,9 @@ function makeGame(ctx){
         const q=lerpPoint(a,b,i/6);q[1]-=.082*Math.sin(Math.PI*i/6);
         m.tube(last,q,.020,.020,0x384e55,6,4);
         if(i<6){
-          const wave=Math.floor((t*2.8+k+i)%5),color=[0xfbc889,0xa4e4d4,0xe1a6ca][(k+i)%3];
-          m.sphere(add(q,[0,-.047,0]),[.046,.062,.046],color,wave<4?1:9,8,5);
+          const color=[0xfbc889,0xa4e4d4,0xe1a6ca][(k+i)%3];
+          const glint=k===path.length-1?Math.max(0,1-Math.abs(i/6-(1-pulse)*1.65)*4)*pulse:0;
+          m.sphere(add(q,[0,-.044,0]),[.039+glint*.038,.055+glint*.043,.039+glint*.038],color,1,8,5);
         }
         last=q;
       }
@@ -188,10 +212,27 @@ function makeGame(ctx){
   }
   function draw(m,t,dt){
     angle=lerp(angle,side?Math.PI-.04:.04,Math.min(1,dt*5.4));
-    alert=Math.max(0,alert-dt);
+    alert=Math.max(0,alert-dt);pulse=Math.max(0,pulse-dt*2.10);
     const here=current(), finished=here===end, ridge=points[frontLanding];
     for(let i=0;i<points.length;i++)drawHardware(m,t,i);
     drawCable(m,t);
+    for(let j=0;j<lamps.length;j++){
+      const lamp=lamps[j];
+      if(path.includes(lamp))ctx.light(add(points[lamp],[0,.16,.21]),lanternColors[j],.64+(finished?.48:0));
+    }
+    for(const side of [-1,1]){
+      let last;
+      for(let i=0;i<=44;i++){
+        const x=-2.82+i*.128, y=.79-.17*Math.sin((i%11)/11*Math.PI), p=[x,y,side*3.11];
+        if(last)m.tube(last,p,.017,.017,0x55535e,5,4);
+        last=p;
+        if(i%2)continue;
+        const on=finished&&finale>(i%22)*.042+(side<0?.03:.14);
+        const glow=[0xffc875,0xb1ecd5,0xf9adac][(i/2)%3];
+        m.sphere(add(p,[0,-.05,side*.03]),[.037,.063,.039],on?glow:0x49546a,on?1:9,9,7);
+      }
+      if(finished)ctx.light([.78,.83,side*3.22],0xffc27f,.76+Math.min(1,finale)*.8);
+    }
     const rnd=seeded(182);
     for(let i=0;i<34;i++){
       const x=(rnd()-.5)*12,z=(rnd()-.5)*12,y=(rnd()*8-t*(.50+rnd()*.36))%8;

@@ -1,4 +1,4 @@
-const GAME={title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x77b59c,palette:{sky:0x142636,haze:0x455c54},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
+const GAME={finishStyle:"quiet",foley:{tap:{gain:0.47,lowpass:5600},chime:{gain:0.5,lowpass:5850},grit:{gain:0.27,lowpass:3760}},title:"Chime Bench",description:"Tune three bronze chimes, play two phrases, and catch the closing chords.",accent:"#f3d98a",form:"vault",grade:0x77b59c,palette:{sky:0x142636,haze:0x455c54},lampColor:[1.26,.78,.38],lamps:[[-2.2,4.7,2.45],[2.6,3.8,.88]],light:[-.53,.64,.56],ambient:[.47,.56,.53],key:[1,.91,.72],camera:{eye:[1.70,4.62,10.1],at:[0,2.72,.03],fov:.83}};
 function makeGame(ctx){
   const pitches=[392,440,493.88,523.25,587.33,659.25,698.46];
   const names=["G","A","B","C","D","E","F"];
@@ -18,6 +18,14 @@ function makeGame(ctx){
     ctx.ui("Listen. Match the chime to the reference.",0);
   }
   function setup(m){
+    // Side bays, brass suspension wires and wooden beams frame the resonant space.
+    for(const x of [-3.28,3.27]){
+      for(const z of [-.71,.91,2.60]){
+        m.box(x,2.57,z,.14,5.22,.11,0x6c5147,0,5);
+        m.tube([x,4.31,z],[x,4.99,z+.50],.054,.043,0xa28665,8,5);
+      }
+      for(const y of [.54,4.57])m.box(x,y,.95,.17,.14,3.68,0x806a56,0,5);
+    }
 
     // Different arms suspend the bells from near, middle and far locations.
     m.box(-3.69,2.74,1.11,.17,5.66,4.97,0x293f45,0,8);
@@ -78,9 +86,11 @@ function makeGame(ctx){
     ringing[i]=1.1;
     const f=pitches[pegs[i]];
     const pan=xs[i]*.36;
-    ctx.cue(f,1.25,"bell",.67,0,pan);
-    ctx.cue(f*2,.56,"bell",.23,.025,pan);
-    ctx.cue(f*3,.28,"bell",.11,.045,pan);
+    ctx.foley("tap",{amount:.46,pan,rate:.81+i*.068});
+    ctx.foley("chime",{amount:.33,pan:pan*.79,delay:.034,rate:.78+i*.085,softness:2400});
+    ctx.cue(f,1.34,"bell",.58,.023,pan);
+    ctx.cue(f*2,.68,"bell",.19,.049,pan*.93);
+    ctx.cue(f*2.76,.34,"bell",.10,.075,pan*.71);
   }
   function play(i,verify){
     if(phase==="done"||playback)return;
@@ -88,8 +98,8 @@ function makeGame(ctx){
       ringTone(i);
       const bit=players[i], target=phrase[cursor];
       if(!(target&bit)){
-        chord=0;waitForChord=0;cursor=0;
-        ctx.cue(138,.31,"wood",.45);ctx.ui("That note is outside the phrase. Try it again.",progress());return;
+        chord=0;waitForChord=0;
+        ctx.foley("grit",{amount:.31,pan:xs[i]*.31,rate:.70});ctx.ui("That note is outside the phrase. Try it again.",progress());return;
       }
       if((chord&bit)===0)chord|=bit;
       if(chord!==target){
@@ -133,7 +143,7 @@ function makeGame(ctx){
     if(waitForChord>0){
       waitForChord=Math.max(0,waitForChord-dt);
       if(waitForChord===0){
-        chord=0;ctx.cue(154,.25,"wood",.50);
+        chord=0;ctx.foley("grit",{amount:.26,rate:.66});
         ctx.ui("The chord faded. Try its notes closer together.",progress());
       }
     }
@@ -159,26 +169,33 @@ function makeGame(ctx){
     brief=Math.max(0,brief-dt);
     xs.forEach((x,i)=>{
       const r=Math.max(0,ringing[i]-dt);ringing[i]=r;
-      const sway=.084*Math.sin(t*30)*r;
+      const sway=(reduced?.01:.26)*Math.sin(t*(12+i*2)+i)*r*r;
       const y=3.12-i*.23,len=1.44-pegs[i]*.092,z=depth[i];
-      m.tube([x,4.82,z],[x+sway,y+.45,z],.012,.014,0xd6bf81,6,4);
-      m.tube([x+sway,y+.48,z],[x+sway,y-len,z],.253,.216,colors[i],25,4);
-      m.tube([x+sway,y-len-.017,z],[x+sway,y-len+.009,z],.220,.220,0x694c46,26,4);
-      m.tube([x+sway,y-len-.033,z],[x+sway,y-len-.25,z],.026,.019,0xdba86e,8,4);
-      m.gem(x+sway,y-len-.28,z,.115,.132,.11,verified[i]?0xa3e7bd:0xd8af74,7,t*.5,verified[i]?1:4);
+      const anchor=4.82, tilt=p=>[p[0]+sway*(anchor-p[1])/2.3,p[1],p[2]+sway*(anchor-p[1])*.24];
+      const at=(h,offset=0)=>tilt([x,h,z+offset]);
+      m.tube([x,anchor,z],at(y+.45),.012,.014,0xd6bf81,6,4);
+      m.tube(at(y+.48),at(y-len),.253,.216,colors[i],25,4);
+      m.tube(at(y-len-.017),at(y-len+.009),.220,.220,0x694c46,26,4);
+      m.tube(at(y-len-.033),at(y-len-.25),.026,.019,0xdba86e,8,4);
+      m.gem(...at(y-len-.28),.115,.132,.11,verified[i]?0xa3e7bd:0xd8af74,7,t*.5,verified[i]?1:4);
       if(r){
         for(let k=0;k<3;k++){
-          const stretch=(1.1-r)*(.18+k*.14);
-          ring(m,[x+sway,y-.22,z+.15+k*.037],.25+stretch+k*.068,0xe7cb97,"xy",.010,1,21);
+          const stretch=(1.1-r)*(.32+k*.17);
+          const origin=at(y-.22,.12+k*.045);
+          ring(m,origin,.259+stretch+k*.067,0xe7cb97,"xy",.006+.009*r,1,24);
         }
       }
+      if(r>.28)ctx.light(at(y-.39,.31),[0xffce89,0xf6d99e,0xffb980][i],r*.85);
       ctx.mark("play"+i,"Tap chime "+(i+1),[x,y-.35,z+.32],()=>play(i,true),{kind:phase==="tune"&&i===active||r>.76?"active":"label",disabled:playback,caption:"♪ "+(i+1)});
     });
     m.tube([0,.34,1.28],[0,.52,1.28],.37,.33,brief?0xdaca8b:0xb68e6c,28,4);
     m.gem(0,.50,1.27,.17,.21,.18,0xe2b378,6,t*.35,brief?1:4);
     if(phase==="tune"){
       ctx.mark("ref","Play reference "+names[notes[active]],[0,.42,1.84],()=>{
-        brief=.6;ctx.cue(pitches[notes[active]],1.2);ctx.cue(pitches[notes[active]]*2,.5,"bell",.26);update();
+        brief=.6;
+        ctx.foley("tap",{amount:.28,pan:0,rate:.76});
+        ctx.cue(pitches[notes[active]],1.25,"bell",.61,.020);
+        ctx.cue(pitches[notes[active]]*2,.59,"bell",.20,.043);update();
       });
       ctx.control("low","− Lower",()=>adjust(-1),{disabled:pegs[active]===0||verified[active]});
       ctx.control("high","+ Raise",()=>adjust(1),{disabled:pegs[active]===6||verified[active]});

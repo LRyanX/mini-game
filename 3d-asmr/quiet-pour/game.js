@@ -1,4 +1,4 @@
-const GAME={title:"Quiet Pour",description:"Pour two delicate layers into three glass vessels and settle each meniscus at its etched mark.",accent:"#d0edff",form:"basins",grade:0x77c8dd,palette:{sky:0x274054,haze:0x99b6b4},lampColor:[.64,.91,1.21],lamps:[[-2.1,4.7,-.25],[2.7,3.28,1.9]],light:[-.63,.79,-.31],ambient:[.52,.62,.69],key:[1.07,1.00,.91],camera:{eye:[2.11,6.65,9.7],at:[0,1.48,0],fov:.78}};
+const GAME={finishStyle:"quiet",foley:{flow:{gain:0.66,lowpass:6100},drop:{gain:0.55,lowpass:5480},glass:{gain:0.4,lowpass:5300}},title:"Quiet Pour",description:"Pour two delicate layers into three glass vessels and settle each meniscus at its etched mark.",accent:"#d0edff",form:"basins",grade:0x77c8dd,palette:{sky:0x274054,haze:0x99b6b4},lampColor:[.64,.91,1.21],lamps:[[-2.1,4.7,-.25],[2.7,3.28,1.9]],light:[-.63,.79,-.31],ambient:[.52,.62,.69],key:[1.07,1.00,.91],camera:{eye:[2.11,6.65,9.7],at:[0,1.48,0],fov:.78}};
 function makeGame(ctx){
   const cups=[[-1.23,.06,.89],[0,.72,-1.34],[1.24,.32,.56]];
   const widths=[.53,.65,.48], tall=[1.31,1.02,1.60];
@@ -12,6 +12,19 @@ function makeGame(ctx){
     ctx.ui("Fill to the blue line.",0);
   }
   function setup(m){
+    // Plant troughs and vertical glass ribs give the observatory two side layers.
+    for(const side of [-1,1]){
+      const x=side*3.11;
+      for(const z of [-3.40,-2.76]){
+        m.tube([x,.11,z],[x,.36,z],.29,.34,0x5d8289,18,9);
+        for(let i=0;i<7;i++){
+          const a=i*TAU/7,r=.20+(i%3)*.04;
+          const p=[x+r*Math.cos(a),.45+(i%3)*.10,z+r*Math.sin(a)];
+          m.tube([x,.28,z],p,.024,.012,0x527c6a,6,5);
+          m.oval(...p,.148,.047,.095,0x78a68c,a,9,10);
+        }
+      }
+    }
 
     // Different glass heights are reflected in the stone plinths and pouring arm.
     cups.forEach(([x,h,z],i)=>{
@@ -77,12 +90,14 @@ function makeGame(ctx){
     const goal=target(current);
     if(level[current]<goal-tolerance){ctx.ui("Add a little more. Watch the meniscus.",progress());return;}
     if(level[current]>goal+tolerance){
-      spill=current;level[current]=volume(current);stirring[current]=1;ctx.cue(125,.48,"water",.56);
+      spill=current;level[current]=volume(current);stirring[current]=1;ctx.foley("drop",{amount:.79,pan:cups[current][0]*.42,rate:.81});
       ctx.ui("Past the mark. This layer drained. Try again.",progress());return;
     }
     if(layer[current]===0)cutoff[current]=level[current];
     layer[current]++;stirring[current]=1;flow=0;
-    ctx.cue(586+current*75+(layer[current]===2?63:0),.62);
+    const pan=cups[current][0]*.41;
+    ctx.foley("drop",{amount:.49,pan,rate:.89+level[current]*.29});
+    ctx.foley("glass",{amount:.41,pan,rate:.76+current*.1,delay:.13});
     ctx.sparkle(add(cups[current],[0,level[current]*tall[current]+.15,0]),layer[current]===2?0xffced5:0xaceeff,11);
     if(layer[current]===1){ctx.ui("Blue layer set. Switch to the rose flask.",progress());return;}
     filled[current]=true;
@@ -95,23 +110,27 @@ function makeGame(ctx){
   function release(){
     if(!held)return;
     held=false;settling=.46;
+    ctx.foley("drop",{amount:.44,pan:cups[current][0]*.43,rate:.91+level[current]*.31,delay:.17});
     ctx.ui("Let the water settle…",progress());
   }
   function tick(dt,t){
     focus=lerp(focus,filled.every(Boolean)?0:cups[current][1],Math.min(1,dt*3.7));
     tintFlash=Math.max(0,tintFlash-dt);
     for(let i=0;i<3;i++)stirring[i]=Math.max(0,stirring[i]-dt*.83);
-    if(filled.every(Boolean)){finale+=dt;return;}
+    if(filled.every(Boolean)){ctx.stopTexture("flow");finale+=dt;return;}
     flow=lerp(flow,held?1:0,Math.min(1,dt*(held?4.0:8.2)));
+    if(flow>.045){
+      const pan=cups[current][0]*.41+Math.sin(t*.62)*.055;
+      ctx.texture("flow",{amount:flow*.77,pan,rate:.87+level[current]*.23,offset:current*.17});
+    }else ctx.stopTexture("flow",.28);
     if(held||settling>0){
       const speed=.33+(.65-widths[current])*.78;
       level[current]=Math.min(1,level[current]+dt*speed*flow*(held?1:.54));
       stirring[current]=Math.max(stirring[current],flow*.7);
       if(t>drip&&flow>.14){
         const elevation=cups[current][1], pan=cups[current][0]*.36;
-        ctx.cue(165+elevation*57+410*level[current],.16,"water",.23+.23*flow,0,pan);
-        if(held&&Math.floor(t*8)%3===0)ctx.cue(601+level[current]*176,.23,"bell",.12,.018,pan);
-        drip=t+.12;
+        ctx.foley("drop",{amount:.17+.18*flow,pan:pan+Math.sin(t*14)*.10,rate:.86+elevation*.11+level[current]*.37});
+        drip=t+.23+.031*Math.sin(t*8);
       }
     }
     if(settling>0){
@@ -128,7 +147,14 @@ function makeGame(ctx){
         const lower=Math.min(cutoff[i],fraction);
         m.tube([x,y+.051,z],[x,y+lower*h,z],r*.75,r*(.77+.18*lower),colors[i],29,7);
         if(fraction>lower)m.tube([x,y+lower*h,z],[x,y+fraction*h,z],r*(.77+.18*lower),r*(.77+.18*fraction),rose,29,7);
-        m.sphere([x,y+fraction*h,z],[r*(.77+.18*fraction),.028+stirring[i]*.020,r*(.77+.18*fraction)],layer[i]&&fraction>cutoff[i]+.004?rose:colors[i],9,28,7);
+        const top=y+fraction*h;
+        const tone=layer[i]&&fraction>cutoff[i]+.004?rose:colors[i];
+        const reach=r*(.77+.18*fraction);
+        for(let j=0;j<28;j++){
+          const a=j*TAU/28,b=(j+1)*TAU/28;
+          const edge=angle=>[x+reach*Math.cos(angle),top+.014+stirring[i]*.022*Math.sin(angle*2+t*6+i),z+reach*Math.sin(angle)];
+          m.tri([x,top+.027+stirring[i]*.009*Math.sin(t*12),z],edge(b),edge(a),tone,7);
+        }
         if(stirring[i]>.06){
           const ringAt=.1+(t*(i+2)*.49)%(.55*r);
           ring(m,[x,y+fraction*h+.029,z],ringAt,0xade7ee,"xz",.009,9,19);
@@ -146,6 +172,10 @@ function makeGame(ctx){
       if(spill===i&&stirring[i]>.06){
         const v=(1-stirring[i])*.48;
         ring(m,[x,.104+elevation,z],r+.06+v,0x77c2d7,"xz",.016*stirring[i],7,21);
+        for(let j=0;j<8;j++){
+          const a=j*TAU/8,spread=r+.08+v*(1+j*.041);
+          m.sphere([x+spread*Math.cos(a),.113+elevation,z+spread*Math.sin(a)],[.024,.014,.022],0x8ac5cf,7,8,5);
+        }
       }
       if(filled[i]&&finale>0){
         for(let j=0;j<8;j++){
@@ -165,7 +195,7 @@ function makeGame(ctx){
       m.tube(add(v,[0,.153,0]),add(v,[0,.300,0]),.088,.101,0xe5c5bb,12,4);
       ring(m,add(v,[0,.043,0]),.296,c,"xz",.014,fluid===i?1:4,17);
       if(!held&&!settling)ctx.mark("flask"+i,i===0?"Blue flask":"Rose flask",add(v,[0,-.09,.25]),()=>{
-        fluid=i;ctx.cue(316+i*97,.25,"water",.64);ctx.ui((i===0?"Blue":"Rose")+" flask selected.",progress());
+        fluid=i;ctx.foley("glass",{amount:.43,pan:i===0?-.47:.47,rate:i===0?.81:.94});ctx.ui((i===0?"Blue":"Rose")+" flask selected.",progress());
       },{kind:fluid===i?"active":"label"});
     }
     m.sphere([side,top,z],[.49,.53,.50],pourColor,9,21,13);
@@ -176,21 +206,31 @@ function makeGame(ctx){
       if(last)m.tube(last,p,.049,.049,0x7cb9ce,7,9);
       last=p;
     }
-    m.tube([side-.32,top+.05,z],[x+.18,top-.50,z],.19,.091,pourColor,11,9);
+    const mouth=[x+.18-flow*.13,top-.50-flow*.084,z+.026*flow];
+    m.tube([side-.32,top+.05,z],mouth,.19,.091,pourColor,11,9);
     if(flow>.08){
-      const start=[x+.18,top-.48,z],end=[x,.13+elevation+level[current]*tall[current],z];
-      m.tube(start,end,.042*flow,.067*flow,pourColor,10,9);
-      for(let i=0;i<8;i++){
-        const f=(t*1.7+i*.13)%1,p=lerpPoint(start,end,f);
-        m.sphere(add(p,[.05*Math.sin(i*8+t*10),0,.03*Math.cos(i*9)]),[.025,.054,.026],0xb8e5ed,7,7,5);
+      const end=[x,.13+elevation+level[current]*tall[current],z];
+      const stream=u=>add(lerpPoint(mouth,end,u),[.045*Math.sin(Math.PI*u),.085*Math.sin(Math.PI*u),Math.sin(u*7+t*10)*u*.019]);
+      let last=mouth;
+      for(let j=1;j<=11;j++){
+        const u=j/11,q=stream(u);
+        m.tube(last,q,(.031+.012*u)*flow,(.030+.012*u)*flow,pourColor,8,7);
+        last=q;
       }
+      for(let i=0;i<7;i++){
+        const u=(t*2.1+i/7)%1, a=i*2.31;
+        const q=add(end,[Math.cos(a)*u*.24,.032+.136*Math.sin(u*Math.PI),Math.sin(a)*u*.24]);
+        const r=(1-u)*.016*flow+.005;
+        m.sphere(q,[r,r*1.46,r],fluid?0xf5bacb:0xb0eaf7,7,7,5);
+      }
+      ctx.light(add(end,[.16,.22,.19]),fluid?0xffaeca:0x93d3ec,.47+flow*.39);
     }
     ctx.control("pour",held?"Pouring…":settling?"Settling…":"Hold to pour",()=>{},{
       disabled:settling>0,
       hold(duration,phase){
         if(phase==="start"&&!settling){
           if(fluid!==layer[current]){
-            tintFlash=.85;ctx.cue(160,.25,"water",.55);
+            tintFlash=.85;ctx.foley("glass",{amount:.29,pan:cups[current][0]*.42,rate:.66});
             ctx.ui(layer[current]?"This glass needs rose.":"Start this glass with blue.",progress());return;
           }
           held=true;spill=-1;

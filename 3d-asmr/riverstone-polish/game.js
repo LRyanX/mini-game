@@ -1,5 +1,5 @@
 const GAME={
-  title:"Riverstone Polish",description:"Turn a jade stone to uncover mineral seams. Brush, pick, rinse and buff each face.",
+  finishStyle:"quiet",foley:{brush:{gain:0.6,lowpass:4450},grit:{gain:0.49,lowpass:4200},rinse:{gain:0.53,lowpass:5940},polish:{gain:0.48,lowpass:3170},glass:{gain:0.26,lowpass:4650}},title:"Riverstone Polish",description:"Turn a jade stone to uncover mineral seams. Brush, pick, rinse and buff each face.",
   presentation:"stone",backdrop:"river-grotto.jpg",accent:"#9ef4d9",form:"dive",grade:0x6fced4,
   palette:{sky:0x101e35,haze:0x235064},light:[-.50,.70,.49],ambient:[.39,.52,.55],key:[.83,1.05,.99],
   lampColor:[1.21,.75,.44],lamps:[[-2.0,3.52,1.47],[2.5,3.7,-1.84]],
@@ -9,11 +9,11 @@ function makeGame(ctx){
   const diameters=[1.79,.97,1.225], center=[0,1.22,-.17];
   const landmarks=[[0,.49],[-.96,.40],[1.16,.38],[2.79,.26],[-.38,-.92],[2.73,-.88],[.28,.88],[2.62,.74]];
   const colors=[0xa9d690,0x9edaff,0xa0f7d9], names=["Brush","Salt pick","Buff pad"];
-  let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale;
+  let patches, state, yaw, pitch, yawGoal, pitchGoal, previous, contact, warning, time, cueAt, done, proof, finale, touch;
   function reset(){
     const salt=Math.random()<.5?[1,3,5]:[2,3,4];
     patches=landmarks.map(([a,e],i)=>({a,e,type:salt.includes(i)?1:0,clear:0,wash:0,shine:0}));
-    state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;
+    state=0;yaw=0;pitch=0;yawGoal=0;pitchGoal=0;previous=null;contact=-1;warning=null;time=0;cueAt=0;done=false;proof=0;finale=0;touch=null;
     ctx.ui("Brush moss. Pick blue crystals.",0);
   }
   const ratio=()=>patches.reduce((r,p)=>r+p.clear+p.wash+p.shine,0)/(patches.length*3);
@@ -37,6 +37,16 @@ function makeGame(ctx){
     return dot(direction(p.a,p.e),unit(sub(GAME.camera.eye,surface(p.a,p.e))))>.21;
   }
   function setup(m){
+    // A shallow spillway and layered banks extend the painting into the working pool.
+    for(let i=0;i<8;i++){
+      const x=-2.61+(i-3.5)*.14,z=-3.79+.12*Math.cos(i*.8),h=.91+.17*Math.sin(i*5);
+      m.oval(x,h*.49,z,.27,h*.56,.32,0x52645f,.23+i*.34,13,11);
+      m.oval(x,h,z-.08,.24,.10,.31,0x718474,.35*i,13,12);
+    }
+    for(let i=0;i<9;i++){
+      const x=2.20+i*.16,z=-4.20-i*.11;
+      m.oval(x,.28+i*.10,z,.57,.23+i*.071,.39+i*.019,0x465d61,i*.30,13,14);
+    }
 
     // The painted gorge is distant. Slate ledges and reeds occupy real near and mid-depth.
     const bank=seeded(116);
@@ -82,15 +92,17 @@ function makeGame(ctx){
     }
   }
   function choose(i){
-    state=i;contact=-1;previous=null;
-    ctx.cue([206,313,391,265,510][i],.24,i===0?"felt":i===4?"water":"stone",.5);
+    state=i;contact=-1;previous=null;touch=null;
+    for(const name of ["brush","rinse","polish"])ctx.stopTexture(name);
+    const sounds=["brush","grit","polish","grit","glass"];
+    ctx.foley(sounds[i],{amount:.30,pan:i===0?-.46:i===2?.45:0,rate:.82+i*.07});
     if(i===3)ctx.ui("Drag sideways to turn. Drag down to tilt.",ratio());
     else ctx.ui(["Brush the green moss.","Lift the blue crystals.","Buff the rinsed jade seams.","","Rinse the grit from the bare jade."][i],ratio());
   }
   function markFailure(i,message){
     if(warning?.i!==i||warning.until<time){
       warning={i,until:time+.48};
-      ctx.cue(122,.23,"stone",.45);ctx.ui(message,ratio());
+      ctx.foley("grit",{amount:.27,rate:.69,pan:surface(patches[i].a,patches[i].e)[0]*.27});ctx.ui(message,ratio());
     }
   }
   function rub(i,amount){
@@ -103,13 +115,17 @@ function makeGame(ctx){
     }
     const field=need===2?"shine":need===4?"wash":"clear";
     patch[field]=clamp(patch[field]+amount*(need===1?.85:1),0,1);
+    touch={i,need,at:time,force:Math.min(1,amount*4.9),stride:(touch?.stride||0)+amount};
     if(time>=cueAt){
-      ctx.cue(153+patch[field]*244,.15,need===0?"felt":need===2||need===4?"water":"stone",need===2?.45:.65);
-      cueAt=time+.11;
+      const pan=surface(patch.a,patch.e)[0]*.35;
+      if(need===1)ctx.foley("grit",{amount:.32+touch.force*.34,pan,rate:.76+patch[field]*.27});
+      if(need===4)ctx.foley("glass",{amount:.13+touch.force*.09,pan:pan*.78,rate:.69+patch[field]*.16});
+      cueAt=time+.17;
     }
     if(patch[field]===1){
       ctx.sparkle(surface(patch.a,patch.e,.04),(colors[need]??0xabe8f1),need===2?13:8);
-      ctx.cue(need===2?587:388,.38,"bell",.56);
+      const pan=surface(patch.a,patch.e)[0]*.32;
+      ctx.foley(need===1?"grit":"glass",{amount:need===2?.30:.24,pan,rate:.81+need*.055});
       if(need===2)proof++;
       if(proof===patches.length){
         done=true;ctx.finish("Stone polished!","Eight jade seams restored, including both hidden beneath the stone.",center);return;
@@ -138,7 +154,7 @@ function makeGame(ctx){
     if(state===3){
       yawGoal+=dx*.014;
       pitchGoal=clamp(pitchGoal-dy*.014,-1.37,1.37);
-      if(time>=cueAt&&distance>2){ctx.cue(169+Math.min(distance,40)*2,.17,"water",Math.min(.35,.18+distance*.004));cueAt=time+.21;}
+      if(time>=cueAt&&distance>2){ctx.foley("grit",{amount:Math.min(.41,.16+distance*.006),rate:.63,pan:Math.max(-.46,Math.min(.46,dx*.02))});cueAt=time+.21;}
     }else if(contact>=0&&distance>1){
       const site=patches[contact],q=project(surface(site.a,site.e,.025));
       if(Math.hypot(q[0]-p[0],q[1]-p[1])<83)rub(contact,Math.min(.21,distance*.013));
@@ -214,15 +230,73 @@ function makeGame(ctx){
       if(!done)ctx.mark("tool"+i,names[i],add(p,[0,-.092,.231]),()=>choose(i),{kind:state===i?"active":"label"});
     });
   }
+  function contactTool(m){
+    if(!touch||state!==touch.need)return;
+    const age=time-touch.at;
+    if(age>.61||reduced&&age>.25)return;
+    const {i,need,stride,force}=touch,patch=patches[i];
+    const fade=1-age/.61;
+    const angle=patch.a+.12*Math.sin(stride*17),elevation=patch.e+.062*Math.cos(stride*15);
+    const p=surface(angle,elevation,.027),normal=direction(angle,elevation);
+    const up=add(p,scale(normal,.22));
+    const side=unit(cross([0,1,0],normal));
+    const end=add(up,add(scale(side,.27),[0,.19,.15]));
+    if(need===0){
+      m.tube(end,up,.051,.042,0xd2a679,10,5);
+      m.tube(up,add(p,scale(normal,.10)),.141,.112,0x9d7b62,10,5);
+      for(let j=-3;j<=3;j++){
+        const off=scale(side,j*.031);
+        m.tube(add(add(p,scale(normal,.119)),off),add(p,off),.016,.012,0xd9c5a0,6,10);
+      }
+    }else if(need===1){
+      m.tube(end,up,.050,.031,0x838ca0,10,4);
+      m.tube(up,p,.025,.007,0xc2d8de,8,4);
+    }else if(need===2){
+      m.sphere(up,[.161,.043,.148],0x8bb9aa,10,14,8);
+      m.tube(up,end,.055,.042,0x6b8d86,9,5);
+      ctx.light(add(p,scale(normal,.30)),0xa8f4d9,.86*fade);
+    }else{
+      const source=add(end,[0,.26,.17]);
+      m.tube(add(source,[.13,.12,0]),source,.077,.041,0x9eaaa7,9,4);
+      m.tube(source,p,.022,.037,0x7fbebc,8,7);
+      for(let j=0;j<3;j++){
+        const u=(age*2.8+j*.32)%1;
+        const q=add(lerpPoint(source,p,u),[0,.055*Math.sin(u*Math.PI),0]);
+        m.sphere(q,[.028,.041,.027],0xbaf2e2,9,8,6);
+      }
+      ctx.light(up,0x8bdfd4,.7*fade);
+    }
+    if(reduced||need===2)return;
+    const tint=need===0?0xaac18a:need===1?0x9edaef:0x9adcd6;
+    for(let j=0;j<7;j++){
+      const a=j*TAU/7+stride,spread=.09+age*(.31+force*.8);
+      const q=add(p,[spread*Math.sin(a),.15+age*.42-age*age*1.9,spread*Math.cos(a)]);
+      const r=.012+fade*.022;
+      m.gem(...q,r,r*(need===1?1.7:1.2),r,tint,5,a+age*11,need===1?9:7);
+    }
+  }
   function tick(dt){
     time+=dt;
+    const recent=touch&&time-touch.at<.21&&state===touch.need&&!done;
+    for(const [tool,name] of [[0,"brush"],[2,"polish"],[4,"rinse"]]){
+      if(recent&&touch.need===tool){
+        const patch=patches[touch.i],pan=surface(patch.a,patch.e)[0]*.32+.08*Math.sin(touch.stride*5);
+        ctx.texture(name,{amount:.29+touch.force*.62,pan,rate:.82+touch.force*.23,offset:.14});
+      }else ctx.stopTexture(name,.22);
+    }
     if(done){finale+=dt;yawGoal+=dt*.31;pitchGoal=lerp(pitchGoal,-.36,dt*.31);}
     yaw=lerp(yaw,yawGoal,Math.min(1,dt*11));
     pitch=lerp(pitch,pitchGoal,Math.min(1,dt*11));
     center[1]=.32+Math.hypot(diameters[1]*Math.cos(pitch),diameters[2]*Math.sin(pitch));
   }
   function draw(m,t){
-    body(m);crust(m,t);tools(m);
+    body(m);crust(m,t);tools(m);contactTool(m);
+    const fall=[-2.61,.21,-3.71];
+    for(let i=0;i<10;i++){
+      const stage=(t*.9+i*.13)%1, r=.011+stage*.009;
+      m.sphere([fall[0]+.12*Math.sin(i*3),1.16-stage*.96,fall[2]+stage*.41],[r,r*2.2,r],0x9cd6cd,9,7,5);
+    }
+    ctx.light([-2.39,.84,-3.12],0x81c7b4,.37);
     // These ripples live on the 3D water plane and drift around the rock.
     for(let i=0;i<3;i++){
       const phase=(t*.28+i/3)%1,r=1.25+phase*1.28;

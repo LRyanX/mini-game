@@ -193,8 +193,10 @@ const ctx = {
     if (done) return;
     done = true;
     ctx.ui("Round complete", 1);
-    if (point) ctx.sparkle(point, 0xffdd99, 35);
-    [392, 523.25, 659.25].forEach((frequency, i) => cue(frequency, .85, "bell", .75, i * .13));
+    const quiet = GAME.finishStyle === "quiet";
+    if (point && !quiet) ctx.sparkle(point, 0xffdd99, 25);
+    const motif = quiet ? [392, 587.33] : [392, 493.88, 587.33, 783.99];
+    motif.forEach((frequency, i) => cue(frequency, quiet ? .72 : .90, "bell", quiet ? .25 : .53, i * (quiet ? .20 : .12)));
     $("#ending").textContent = title;
     $("#result").textContent = message;
     controls.hidden = true;
@@ -203,7 +205,7 @@ const ctx = {
     revealTimer = setTimeout(() => {
       outcome.hidden = false;
       $("#replay").focus({ preventScroll: true });
-    }, reduced ? 0 : 680);
+    }, reduced ? 0 : (GAME.finishDelay ?? 890));
   }
 };
 
