@@ -1,8 +1,8 @@
 "use strict";
 const GAME={
-  title:"Cocoa Helix",accent:"#ffd684",grade:0xb98984,
-  palette:{sky:0x382b4b,haze:0xd39580},saturation:1.22,exposure:1.16,
-  light:[-.5,.72,.48],ambient:[.54,.45,.50],key:[1.21,.96,.75],
+  title:"Cocoa Helix",accent:"#a4f5df",grade:0x9ac8bc,
+  palette:{sky:0x23454a,haze:0x709d91},saturation:1.21,exposure:1.13,
+  light:[-.5,.72,.48],ambient:[.52,.65,.61],key:[1.17,1.08,.97],
   camera:{eye:[-1.7,4.38,7.6],at:[0,2.6,.96],fov:.82},
   foley:{snap:{gain:.84,lowpass:6400,takes:2},flake:{gain:.60,lowpass:5100,takes:2},cream:{gain:.76,lowpass:3200}},
   finishStyle:"quiet",finishDelay:1400
@@ -10,7 +10,7 @@ const GAME={
 function makeGame(ctx){
   const end=30, required=new Set([12,17,23,28]);
   const floors=["Cocoa shell","Praline ribs","Crown"];
-  const tints=[0x6f4143,0x9e624a,0xd49a65];
+  const tints=[0x503028,0x693c30,0x805039];
   let index,body,view,angle,spin,journey,grip,charge,flash,flakes,counts,mode,round=0,side,finishAge;
   const stage=i=>Math.min(2,Math.floor(i/10));
   const climb=(i,higher=false)=>{
@@ -81,47 +81,36 @@ function makeGame(ctx){
     return {eye:[side*r*Math.sin(a),view[1]+3.52,r*Math.cos(a)],at:[lerp(view[0],target[0],.32)*.72,view[1]+1.45,lerp(view[2],target[2],.32)*.72],fov:.83};
   }
   function plate(m,tile){
-    const [x,y,z]=tile.p,mat=tile.high?0xc18162:tints[tile.i%3],w=tile.high?1.31:1.19,d=tile.high?.78:.96;
-    m.box(x,y-.087,z,w,.13,d,0x59354a,side*tile.a,9);
-    m.box(x,y-.020,z,w+.055,.082,d+.045,mat,side*tile.a,9);
+    const [x,y,z]=tile.p,mat=tints[tile.i%3],w=tile.high?1.31:1.19,d=tile.high?.78:.96;
+    m.box(x,y-.099,z,w,.075,d,0x3d2729,side*tile.a,9);
+    m.box(x,y-.049,z,w-.024,.024,d-.017,tile.high?0x98dfc5:0xd49070,side*tile.a,9);
+    m.box(x,y-.012,z,w+.055,.062,d+.045,mat,side*tile.a,9);
+    const a=side*tile.a;
     for(let k=0;k<4;k++){
-      const d=(k-1.5)*.22;
-      m.tube([x+d*Math.cos(tile.a),y+.025,z+d*Math.sin(tile.a)*side-.29],
-             [x+d*Math.cos(tile.a),y+.025,z+d*Math.sin(tile.a)*side+.28],.008,.008,0xddad83,6,9);
-    }
-  }
-  function tower(m){
-    m.tube([0,-1.00,0],[0,end*.52+.52,0],.86,.65,0x674452,32,9);
-    m.tube([0,-.91,0],[0,-.26,0],2.73,2.21,0x714a5a,29,9);
-    for(let i=0;i<10;i++){
-      const y=.72+i*1.62;
-      ring(m,[0,y,0],.86-i*.020,0xc59378,"xz",.039,4,36);
-      for(let k=0;k<8;k++){
-        const a=k*TAU/8+i*.33,r=.83-i*.018;
-        m.oval(r*Math.sin(a),y+.24,r*Math.cos(a),.072,.25,.070,i%2?0xa96d68:0xd29479,a,9,12);
-      }
-    }
-    for(let i=0;i<7;i++){
-      const a=i*TAU/7;
-      m.tube([Math.sin(a)*.56,end*.52+.23,Math.cos(a)*.56],[Math.sin(a)*.81,end*.52+1.27,Math.cos(a)*.81],.071,.031,0xd39c72,9,4);
-      m.sphere([Math.sin(a)*.81,end*.52+1.28,Math.cos(a)*.81],[.061,.094,.063],0xffd482,1,11,7);
+      const u=(k-1.5)*.251;
+      for(const v of [-d*.232,d*.232])
+        m.box(x+u*Math.cos(a)+v*Math.sin(a),y+.026,z-u*Math.sin(a)+v*Math.cos(a),
+          .229,.025,d*.424,tile.high?0x6d4a39:mat,a,9);
     }
   }
   function setup(m){
-    tower(m);
-    m.box(0,-1.19,0,29,.42,29,0x885b70,0,8);
-    for(let i=0;i<8;i++){
-      const a=i*TAU/8,x=Math.sin(a)*13.5,z=Math.cos(a)*13.5;
-      m.tube([x,-1,z],[x,17.0,z],.085,.084,0x9c6f81,12,9);
-      for(let j=0;j<5;j++)m.sphere([x+.11,j*3.1+.83,z+.09],[.061,.081,.064],0xe0a78a,1,9,6);
+    m.box(0,-1.19,0,23,.42,23,0x47736d,0,8);
+    for(let face=0;face<4;face++){
+      const a=face*TAU/4,s=Math.sin(a),c=Math.cos(a),x=s*11.2,z=c*11.2;
+      m.box(x,9.0,z,22.8,20.1,.34,0x4c8e82,a,8);
+      for(let y=0;y<12;y++)for(let u=0;u<14;u++){
+        const offset=(u-6.5)*1.59;
+        m.box(x+c*offset-s*.19,-.06+y*1.67,z-s*offset-c*.19,1.56,1.638,.085,
+          [0x55938c,0x60a196,0x6aa89b][(y*(face+1)+u)%3],a,8);
+      }
+      for(const y of [.64,5.19,9.86,14.54,19.0])
+        m.box(x-s*.27,y,z-c*.27,22.19,.105,.094,0x95f1cc,a,1);
     }
   }
   function draw(m,t){
     for(let i=Math.max(0,index-4);i<=Math.min(end,index+7);i++){
       plate(m,climb(i));
       if(i>0&&i<end)plate(m,climb(i,true));
-      const p=climb(i).p,u=unit([p[0],0,p[2]]);
-      m.tube([u[0]*.71,p[1]-.37,u[2]*.71],add(p,[0,-.10,0]),.075,.045,0x89606e,8,9);
     }
     const [x,y,z]=body;
     m.oval(x,y+.225,z,.233,.231,.226,0xeed6ac,0,9,20);

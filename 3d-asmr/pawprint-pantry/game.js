@@ -1,7 +1,7 @@
 "use strict";
 const GAME={
-  title:"Pawprint Pantry",accent:"#ffd4a4",grade:0xf0a69b,palette:{sky:0x7b576e,haze:0xdba482},
-  light:[-.62,.75,.48],ambient:[.59,.51,.53],key:[1.16,.99,.83],saturation:1.19,exposure:1.10,
+  title:"Pawprint Pantry",accent:"#ffd4a4",grade:0xf493a2,palette:{sky:0x644057,haze:0xa27886},
+  light:[-.62,.75,.48],ambient:[.59,.51,.53],key:[1.16,.99,.83],saturation:1.27,exposure:1.08,
   camera:{eye:[2.78,4.03,5.85],at:[.14,1.26,-2.08],fov:.83},
   foley:{biscuit:{gain:.77,lowpass:7150,takes:2},knit:{gain:.79,lowpass:3880,takes:2},
     jam:{gain:.83,lowpass:5270,takes:2},drop:{gain:.63,lowpass:5220},purr:{gain:.54,lowpass:2350}},
@@ -9,13 +9,13 @@ const GAME={
 };
 function makeGame(ctx){
   const end=26, branches=[3,8,14,18,22], long=[6,10,13,16,20,24], names=["Pantry ledge","Jam shelves","Window basket"];
-  const tunes=["biscuit","knit","jam"], colors=[0xeec48c,0xaabec9,0xefa1af];
+  const tunes=["biscuit","knit","jam"], colors=[0xf2b16d,0x8cd7d3,0xf47799];
   const offsets=[0,.12,.24,.50,.54,.66,1.10,1.11,1.19,1.48,1.88,1.76,1.86,2.24,2.16,2.42,2.86,2.70,2.63,2.48,2.92,2.80,2.69,2.65,3.03,3.09,3.10];
   let index,body,cam,flight,splash,done,purrTime,charge,grip,flash,listen,run=0,mirror;
   const stage=i=>Math.min(2,Math.floor(i/9));
   const track=(i,lane=0)=>{
     const x=mirror*(.81*Math.sin(i*.67)+.39*Math.sin(i*.38))+lane*.83;
-    return {i,lane,k:i===end?1:(i+lane+3)%3,p:[x,.73+offsets[i]+(lane===1?.14:0),-i*2.45-Math.floor(i*.33)*.16]};
+    return {i,lane,k:i===end?1:(i+lane+3)%3,p:[x,.73+offsets[i]+i*.195+(lane===1?.14:0),-i*2.05-Math.floor(i*.33)*.12]};
   };
   const marker=(i,lane)=>add(track(i,lane).p,[0,.22,.035]);
   const status=()=>ctx.stage(stage(index)+1,3,names[stage(index)]+" · "+index+" of "+end);
@@ -75,8 +75,8 @@ function makeGame(ctx){
   }
   function camera(){
     const [x,y,z]=cam,next=track(Math.min(end,index+1)).p;
-    return {eye:[x*.65+1.32*Math.cos(index*.39),y+3.52,z+5.69+Math.min(1.1,purrTime*.66)],
-      at:[lerp(x,next[0],.34),y+.21,z-2.05],fov:.80};
+    return {eye:[x+.61*Math.cos(z*.28),y+2.84,z+3.72+Math.min(.96,purrTime*.63)],
+      at:[lerp(x,next[0],.48),y+.22,z-1.24],fov:.88};
   }
   function jar(m,x,y,z,c){
     m.tube([x,y-.35,z],[x,y+.54,z],.43,.44,c,22,9);
@@ -86,25 +86,29 @@ function makeGame(ctx){
     m.oval(x,y+.16,z+.456,.083,.105,.021,0xb7657b,0,9,14);
   }
   function setup(m){
-    m.box(0,-.75,-32,30,.59,95,0xc78f99,0,8);
-    for(let i=0;i<12;i++){
-      const z=4.0-i*6.35;
+    m.box(0,-.75,-24,9,.59,64,0xa46479,0,8);
+    for(let i=0;i<10;i++){
+      const z=3.9-i*6.20,h=i*.92;
       for(const d of [-1,1]){
-        m.box(d*6.16,1.9,z,.34,5.72,6.21,d<0?0xaf8387:0xcd9a96,0,8);
-        m.box(d*6.02,.12,z,.19,.14,6.31,0xefb49f,0,4);
-        for(let j=0;j<11;j++)m.box(d*5.979,2.08,z-2.81+j*.56,.039,5.25,.021,0xe8bcb0,0,8);
-        m.box(d*4.88,.41+i*.14,z,1.91,.176,3.7,0xcf987b,0,9);
-      }
-      for(let j=0;j<3;j++){
-        const s=i%2===0?-1:1;
-        jar(m,s*(3.29+j*.55),.98+i*.14,z-.96+j*.83,[0xe2a57d,0xcd8296,0xa3b6a8][j]);
+        const x=d*3.32;
+        m.box(x,h+1.4,z,.31,8.20,6.13,d<0?0xbd637a:0xde8c9b,0,8);
+        for(let k=0;k<5;k++){
+          const y=h-2.16+k*1.42;
+          m.box(x-d*.169,y,z,.037,.028,6.17,0xeca3aa,0,8);
+          for(let j=0;j<6;j++)m.box(x-d*.174,y+.72,z-(j-2.5)*1.01+(k%2)*.42,.037,1.39,.024,0xeca3aa,0,8);
+        }
+        m.box(d*2.70,h-.48,z,1.36,.19,4.10,d<0?0xc17283:0xe59a9c,0,9);
+        if(i>1)m.box(d*2.45,h-2.72,z-.61,1.68,.18,4.95,d<0?0xa55b78:0xc9798b,0,9);
+        for(let j=0;j<2;j++){
+          jar(m,d*(2.68+.12*j),h+.20,z-.93+j*1.56,[0xd27784,0xddb088,0x87b7aa][(i+j+(d>0?1:0))%3]);
+        }
       }
     }
-    const z=track(end).p[2]-3.87;
-    m.box(0,3.95,z,6.58,5.63,.38,0xc29186,0,8);
-    m.box(0,5.38,z+.222,4.7,2.95,.059,0xe0a89f,0,1);
-    for(const x of [-2.38,0,2.38])m.box(x,5.38,z+.29,.084,3.10,.048,0xf6c8aa,0,4);
-    for(const h of [3.87,5.34,6.87])m.box(0,h,z+.29,4.86,.096,.048,0xf7cbb0,0,4);
+    const [x,y,z]=track(end).p;
+    m.box(x,y+1.34,z-2.24,6.29,5.35,.28,0x996078,0,8);
+    m.box(x,y+1.91,z-2.08,4.41,3.10,.08,0xfeb392,0,1);
+    for(const d of [-2.26,0,2.26])m.box(x+d,y+1.91,z-2.01,.10,3.25,.069,0xf9c39a,0,4);
+    for(const h of [.30,1.89,3.48])m.box(x,y+h,z-2.01,4.51,.083,.065,0xf9c39a,0,4);
   }
   function pad(m,item,hit){
     const {i,k,p:[x,y,z]}=item,s=hit?.age<.34?Math.sin(hit.age*Math.PI/.34)*.12:0;
@@ -115,14 +119,14 @@ function makeGame(ctx){
       return;
     }
     if(k===0){
-      m.box(x,y-.14,z,1.25,.265,1.18,0xa96b5d,.12,9);
-      m.box(x,y+.016,z,1.30,.076,1.22,colors[k],.12,9);
+      m.box(x,y-.14,z,1.52,.265,1.34,0xa96b5d,.12,9);
+      m.box(x,y+.016,z,1.58,.076,1.40,colors[k],.12,9);
       for(let j=0;j<6;j++){
-        const a=j*2.4;m.sphere([x+.44*Math.cos(a),y+.061,z+.42*Math.sin(a)],[.047,.018,.045],0xc18f74,8,9,6);
+        const a=j*2.4;m.sphere([x+.58*Math.cos(a),y+.061,z+.52*Math.sin(a)],[.047,.018,.045],0xc18f74,8,9,6);
       }
     }else{
-      m.oval(x,y-.12,z,.69,.19,.68,k===1?0x7d94aa:0xb4546e,0,9,23);
-      m.oval(x,y-.008-s*.44,z,.63+s,.100-s*.24,.61+s,colors[k],0,9,22);
+      m.oval(x,y-.12,z,.76,.19,.72,k===1?0x7d94aa:0xb4546e,0,9,23);
+      m.oval(x,y-.008-s*.44,z,.71+s,.113-s*.26,.68+s,colors[k],0,9,22);
       if(k===1)for(let j=0;j<6;j++){
         m.tube([x-.46,y+.061,z+(j-2.5)*.143],[x+.46,y+.061,z+(j-2.5)*.143],.018,.016,0xe6c9d5,7,8);
       }
@@ -140,8 +144,13 @@ function makeGame(ctx){
   function cat(m,t){
     const [x,y,z]=body,back=done?.29:.34,jump=flight?Math.sin(Math.PI*clamp(flight.age/flight.span,0,1)):0;
     const squish=splash.at(-1)?.age<.25?Math.sin(splash.at(-1).age*Math.PI/.25)*.055:0;
-    const fur=0xe4a475,cream=0xffd7b1,ear=0xc47180;
+    const fur=0xec984d,cream=0xffdbb3,ear=0xc47180;
     m.oval(x,y+back-squish,z+.07,.240,.217-squish,.351,fur,.05,9,21);
+    for(let j=0;j<3;j++){
+      const z2=z-.083+j*.134;
+      const dy=back-squish+.196-Math.abs(j-1)*.020;
+      m.oval(x,y+dy,z2,.135,.028,.028,0xbb5f41,.05,9,12);
+    }
     const head=[x,y+.401-squish,z-.242];
     m.sphere(head,[.211,.207,.192],fur,9,21,12);
     for(const s of [-1,1]){

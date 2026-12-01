@@ -1,7 +1,7 @@
 "use strict";
 const GAME={
-  title:"Jingle Spire",accent:"#ffe4a4",grade:0x919bd1,palette:{sky:0x333e68,haze:0xbf686e},
-  light:[-.51,.74,.45],ambient:[.55,.60,.74],key:[1.17,1.04,.88],saturation:1.22,exposure:1.10,
+  title:"Jingle Spire",accent:"#ffe4a4",grade:0xf2a487,palette:{sky:0x152d3b,haze:0x654455},
+  light:[-.51,.74,.45],ambient:[.61,.52,.55],key:[1.17,1.04,.88],saturation:1.29,exposure:1.11,
   camera:{eye:[.60,5.35,9.72],at:[.35,2.52,1.58],fov:.81},
   foley:{snow:{gain:.68,lowpass:5700,takes:2},wrap:{gain:.73,lowpass:6300,takes:2},bell:{gain:.74,lowpass:7300},wood:{gain:.63,lowpass:4500}},
   finishStyle:"quiet",finishDelay:1720
@@ -10,13 +10,15 @@ function makeGame(ctx){
   const end=27,bellStops=[7,15,23],forks=[4,12,20],lifts=[9,13,17,21,25];
   const names=["Wrapping stairs","Sleigh lifts","Starlight loft"];
   const kinds=["snow","wrap","wood"];
-  const paint=[0xdc594f,0x398363,0xc88461,0xc64856];
-  let index,lookAt,angle,body,hop,done,time,collect,chosen,marks,flash,round=0,side,finale;
+  const paint=[0xc0283e,0x087658,0xd28239,0xab2147];
+  let index,lookAt,body,hop,done,time,collect,chosen,marks,flash,round=0,side,finale;
   const stage=i=>Math.min(2,Math.floor(i/9));
   function step(i,wide=false,t=0){
-    const motion=lifts.includes(i)?.13*Math.sin(t*3.12+i*.62):0;
-    const a=i*.485+(wide?.165:0)+motion,r=2.24+.17*Math.sin(i*1.17)+(wide?.64:0);
-    return {i,a,wide,material:i%3,p:[side*r*Math.sin(a),.65+i*.422+.09*Math.cos(i*.89)+(wide?.19:0)+(lifts.includes(i)?.17*Math.sin(t*3.12+i*.62):0),r*Math.cos(a)]};
+    const lift=lifts.includes(i),wave=lift?Math.sin(t*3.12+i*.62):0;
+    const lane=Math.sin(i*.76)*1.27;
+    const offset=wide?(lane>0?-1:1)*1.48:0;
+    const p=[side*(lane+offset+.24*wave),.68+i*.43+(wide?.23:0)+.22*wave,-i*1.57];
+    return {i,wide,material:i%3,p,twist:side*(.12*Math.sin(i*1.83)+(wide?.15:0))};
   }
   const glows=i=>!lifts.includes(i)||Math.cos(time*3.12+i*.62)>.01;
   const now=()=>step(index,chosen.has(index),0);
@@ -24,11 +26,11 @@ function makeGame(ctx){
   const waiting=()=>bellPart()>=0&&!collect.has(index);
   function refresh(){
     ctx.stage(stage(index)+1,3,names[stage(index)]+" · "+index+" of "+end);
-    ctx.ui(waiting()?"Tap the bow to collect its bell.":"Hop to the next gift. Ride on gold.",index/end);
+    ctx.ui(waiting()?"Tap the bow to collect its bell.":"Cross the gift shelves. Ride on gold.",index/end);
   }
   function reset(){
     index=0;side=round++%2?-1:1;time=0;hop=null;done=false;collect=new Set();chosen=new Set();
-    angle=0;marks=[];flash=0;finale=0;body=step(0).p;lookAt=[...body];
+    marks=[];flash=0;finale=0;body=step(0).p;lookAt=[...body];
     ctx.pause(false);refresh();
   }
   function jump(wide){
@@ -36,7 +38,7 @@ function makeGame(ctx){
     const next=index+1;
     if(!glows(next)){flash=.75;ctx.hint("Hop when the sleigh lamp glows.");ctx.foley("wood",{pan:ctx.pan(body),amount:.24,rate:.71});return;}
     const to=step(next,wide,time);
-    hop={from:[...body],a:now().a,to,age:0,span:wide?.94:.87};
+    hop={from:[...body],to,age:0,span:wide?.94:.87};
     if(wide)chosen.add(next);
   }
   function giftBell(){
@@ -64,18 +66,24 @@ function makeGame(ctx){
     marks.forEach(m=>m.age+=dt);marks=marks.filter(m=>m.age<.90);
     if(hop){
       const h=hop;h.age+=dt;
-      const f=Math.min(1,h.age/h.span),a=lerp(h.a,h.to.a,f),r=lerp(Math.hypot(h.from[0],h.from[2]),Math.hypot(h.to.p[0],h.to.p[2]),f);
-      body=[side*r*Math.sin(a),lerp(h.from[1],h.to.p[1],f)+(.56+(h.to.wide?.40:0))*Math.sin(f*Math.PI),r*Math.cos(a)];
-      angle=lerp(angle,a,Math.min(1,dt*5.4));
+      const f=Math.min(1,h.age/h.span);
+      body=lerpPoint(h.from,h.to.p,f);
+      body[1]+=(.48+(h.to.wide?.29:0))*Math.sin(f*Math.PI);
       if(f>=1)land(h.to);
     }
     if(done)finale+=dt;
     lookAt=lerpPoint(lookAt,body,Math.min(1,dt*6.5));
   }
   function camera(){
-    const next=step(Math.min(end,index+1),forks.includes(index+1),time).p;
-    const a=angle+.24,r=9.5+Math.min(1,finale)*.76;
-    return {eye:[side*r*Math.sin(a),lookAt[1]+3.86,r*Math.cos(a)],at:[lerp(lookAt[0],next[0],.53)*.86,lookAt[1]+1.53,lerp(lookAt[2],next[2],.53)*.86],fov:.91};
+    const next=step(Math.min(end,index+1),false,time).p;
+    if(forks.includes(index+1)){
+      const other=step(index+1,true,time).p,center=(next[0]+other[0])*.5;
+      return {eye:[lerp(lookAt[0],center,.65),lookAt[1]+3.31,lookAt[2]+5.02],
+        at:[center,lookAt[1]+.64,lookAt[2]-.99],fov:.97};
+    }
+    const focus=lerpPoint(lookAt,next,.49);
+    return {eye:[lookAt[0]+side*.33,lookAt[1]+3.16,lookAt[2]+4.76+Math.min(.7,finale*.55)],
+      at:[focus[0],lookAt[1]+.60,focus[2]-.22],fov:.95};
   }
   function boxGift(m,p,size,tint,ribbon,angle=0){
     const [x,y,z]=p;
@@ -90,40 +98,58 @@ function makeGame(ctx){
     m.oval(p[0]+r*.61,p[1],p[2],r,.065,r*.56,tint,.5,9,14);
     m.sphere(p,[r*.42,.072,r*.37],tint,4,10,7);
   }
-  function fir(m){
-    const h=12.20;
-    m.tube([0,-.74,0],[0,h-.41,0],.20,.04,0x6b4c55,13,8);
-    for(let j=0;j<14;j++){
-      const y=.52+j*.76,r=1.43-j*.072;
-      m.tube([0,y,0],[0,y+1.69,0],r,.024,j%2?0x1f6452:0x31806a,16,9);
-      for(let k=0;k<9;k++){
-        const a=k*TAU/9+j*1.64,d=r*(.83-(k%2)*.16);
-        const p=[d*Math.cos(a),y+.24+(k%2)*.271,d*Math.sin(a)];
-        m.sphere(p,[.065,.079,.071],[0xffd184,0xdb5867,0x9eebe1][(k+j)%3],(k+j)%3===0?1:9,10,7);
+  function loftTree(m,p){
+    const [x,y,z]=p;
+    m.tube([x,y,z],[x,y+2.41,z],.112,.032,0x794852,12,8);
+    for(let j=0;j<7;j++){
+      const h=y+.20+j*.33,r=1.06-j*.127;
+      m.tube([x,h,z],[x,h+.79,z],r,.028,j%2?0x0f654c:0x1a7855,18,9);
+      for(let k=0;k<6;k++){
+        const a=k*TAU/6+j*1.64;
+        m.sphere([x+r*.81*Math.cos(a),h+.14,z+r*.81*Math.sin(a)],[.067,.075,.068],
+          [0xffc862,0xe53961,0xffeee2][(k+j)%3],(k+j)%3===0?1:9,10,7);
       }
     }
   }
+  const treePoint=()=>[side*1.26,step(end).p[1]-.51,step(end).p[2]-1.95];
   function setup(m){
-    m.box(0,-1.04,0,28,.45,27,0x8c9bb5,0,8);fir(m);
-    const rng=seeded(366);
-    for(let i=0;i<31;i++){
-      const a=i*2.39997,r=4.32+rng()*7.8,p=[r*Math.sin(a),-.79,r*Math.cos(a)];
-      m.oval(p[0],-.87,p[2],.58+rng(),.29+rng()*.5,.58+rng(),0xc4ccd9,a,8,13);
-      if(i%3===0){boxGift(m,[p[0],-.16,p[2]],.76+rng()*.31,paint[i%4],0xf5c783,a);bow(m,[p[0],-.081,p[2]],0xffcd83);}
-    }
-    for(let i=0;i<12;i++){
-      const a=i*TAU/12,r=12.5;
-      m.tube([r*Math.sin(a),-.81,r*Math.cos(a)],[r*Math.sin(a),13,r*Math.cos(a)],.062,.062,0x917b9d,12,8);
-      for(let j=0;j<6;j++)m.sphere([r*Math.sin(a),j*2.24+.13,r*Math.cos(a)],[.057,.079,.059],j%2?0xffa693:0xfcd89e,1,9,6);
+    m.box(0,-1.04,-20,12,.45,55,0x426676,0,8);
+    for(let j=0;j<8;j++){
+      const z=2-j*6.60,h=2.93+j*1.8;
+      for(const d of [-1,1]){
+        const x=d*3.61;
+        m.box(x,h-3,z,.26,10.9,6.58,d<0?0x254e59:0x1e454f,0,8);
+        m.box(x-d*.17,h+1.57,z,.081,.061,6.49,0xefac51,0,1);
+        for(let k=0;k<4;k++){
+          const zp=z-2.49+k*1.65;
+          m.box(x-d*.14,h-1.05,zp,.091,4.65,.048,0x172f42,0,9);
+          m.sphere([x-d*.29,h+1.47,zp],[.054,.075,.056],k%2?0xf383a1:0xffd27e,1,9,7);
+        }
+        for(let k=0;k<3;k++){
+          const yp=h-1.75-k*2.21;
+          m.box(x-d*.69,yp,z,1.35,.172,6.31,0x4f283c,0,8);
+          for(let n=0;n<3;n++){
+            const q=[x-d*(.64+.21*(n%2)),yp+.42,z-2.3+n*1.81+k*.41];
+            boxGift(m,q,.62+(n%2)*.28,paint[(j+k+n)%4],0xe9b35b,d*.13);
+            bow(m,add(q,[0,.075,0]),0xe9b35b,.094);
+          }
+        }
+      }
     }
   }
   function showStep(m,s){
-    const [x,y,z]=s.p,r=s.wide?1.38:1.25,mat=s.material;
-    const tint=paint[(s.i+(s.wide?2:0))%4];
-    boxGift(m,s.p,r,tint,[0xffd88d,0xecccaf,0xcde8d6][mat],side*s.a);
+    const [x,y,z]=s.p,r=s.wide?1.39:1.58,mat=s.material;
+    const tint=paint[(s.i+(s.wide?2:0))%4],ribbon=[0xffd48a,0xf4c474,0xf5dcac][mat];
+    boxGift(m,s.p,r,tint,ribbon,s.twist);
     if(mat===0){
-      m.oval(x,y+.041,z,.55,.075,.40,0xf0e9dc,side*s.a,8,16);
-      for(let k=0;k<6;k++)m.sphere([x+.48*Math.sin(k*TAU/6),y+.05,z+.37*Math.cos(k*TAU/6)],[.054,.033,.044],0xf6e7df,8,8,5);
+      m.oval(x,y+.046,z,.63,.078,.39,0xf9e7e5,s.twist,8,18);
+      for(let k=0;k<7;k++)m.sphere([x+.54*Math.sin(k*TAU/7),y+.07,z+.35*Math.cos(k*TAU/7)],
+        [.045,.026,.037],0xffede8,8,8,5);
+    }else if(mat===1){
+      for(const dx of [-.52,.52])for(const dz of [-.32,.29])
+        star(m,[x+dx,y+.076,z+dz],.113,ribbon,"xz",9);
+    }else{
+      for(const dz of [-.43,.43])m.box(x,y+.077,z+dz,1.33,.058,.10,0xb2724f,s.twist,9);
     }
     if(lifts.includes(s.i)){
       for(const k of [-1,1])m.tube([x+k*.52,y-.52,z-.46],[x+k*.52,y-.48,z+.59],.048,.043,0xeeba74,10,4);
@@ -154,10 +180,11 @@ function makeGame(ctx){
       showStep(m,s);
       if(forks.includes(i))showStep(m,step(i,!s.wide,time));
     }
+    if(index>=21)loftTree(m,treePoint());
     elf(m,t);
     for(let i=0;i<25;i++){
-      const a=i*2.4,r=2.84+(i%6)*.44,y=body[1]+3.1-(t*.49+i*.67)%5.9;
-      m.sphere([r*Math.cos(a),y,r*Math.sin(a)],[.024,.025,.024],0xf8e9e6,1,7,5);
+      const a=i*2.4,r=2.84+(i%6)*.16,y=body[1]+3.1-(t*.49+i*.67)%5.9;
+      m.sphere([r*Math.cos(a),y,body[2]+r*Math.sin(a)],[.024,.025,.024],0xf8e9e6,1,7,5);
     }
     for(const f of marks){
       const s=f.age/.76;
@@ -168,7 +195,7 @@ function makeGame(ctx){
       }
     }
     if(done){
-      const p=[0,12.82,0];star(m,p,.59,0xffd378,"xy",1);star(m,add(p,[0,0,.095]),.38,0xffedb7,"xy",1);
+      const p=add(treePoint(),[0,2.69,0]);star(m,p,.42,0xffd378,"xy",1);star(m,add(p,[0,0,.095]),.38,0xffedb7,"xy",1);
       ctx.light(p,0xffc591,1.9);return;
     }
     if(hop)return;
