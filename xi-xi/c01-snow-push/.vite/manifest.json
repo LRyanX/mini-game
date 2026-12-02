@@ -1,0 +1,53 @@
+{
+  "_vendor-motion-DHU45yd5.js": {
+    "file": "assets/vendor-motion-DHU45yd5.js",
+    "name": "vendor-motion",
+    "imports": [
+      "_vendor-query-zjjU7wh0.js"
+    ]
+  },
+  "_vendor-query-zjjU7wh0.js": {
+    "file": "assets/vendor-query-zjjU7wh0.js",
+    "name": "vendor-query"
+  },
+  "_vendor-react-CFIPo2HA.js": {
+    "file": "assets/vendor-react-CFIPo2HA.js",
+    "name": "vendor-react",
+    "imports": [
+      "_vendor-query-zjjU7wh0.js"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-6fwXb1c4.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_vendor-query-zjjU7wh0.js",
+      "_vendor-react-CFIPo2HA.js"
+    ],
+    "dynamicImports": [
+      "node_modules/.pnpm/@seedleap+loopit-runtime@file+deps_pkgs+seedleap-loopit-runtime-0.9.5.tgz_@react-three+_e8e5d6a0715cc196ba8b90d2c895d78c/node_modules/@seedleap/loopit-runtime/dist/esm-RNNM3EP6.mjs",
+      "node_modules/.pnpm/@sentry+react@10.38.0_react@18.2.0/node_modules/@sentry/react/build/esm/index.js"
+    ]
+  },
+  "node_modules/.pnpm/@seedleap+loopit-runtime@file+deps_pkgs+seedleap-loopit-runtime-0.9.5.tgz_@react-three+_e8e5d6a0715cc196ba8b90d2c895d78c/node_modules/@seedleap/loopit-runtime/dist/esm-RNNM3EP6.mjs": {
+    "file": "assets/esm-RNNM3EP6-CNWPEiSy.js",
+    "name": "esm-RNNM3EP6",
+    "src": "node_modules/.pnpm/@seedleap+loopit-runtime@file+deps_pkgs+seedleap-loopit-runtime-0.9.5.tgz_@react-three+_e8e5d6a0715cc196ba8b90d2c895d78c/node_modules/@seedleap/loopit-runtime/dist/esm-RNNM3EP6.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/.pnpm/@sentry+react@10.38.0_react@18.2.0/node_modules/@sentry/react/build/esm/index.js": {
+    "file": "assets/index-jKBZLife.js",
+    "name": "index",
+    "src": "node_modules/.pnpm/@sentry+react@10.38.0_react@18.2.0/node_modules/@sentry/react/build/esm/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_vendor-query-zjjU7wh0.js"
+    ]
+  },
+  "style.css": {
+    "file": "assets/index-DWKTIZUU.css",
+    "src": "style.css"
+  }
+}
