@@ -551,7 +551,7 @@ function drawRouteMap(observed,cue) {
     const [x,y]=plot(points[`${side}Door`]);
     ctx.fillStyle=laneColors[side];
     ctx.fillRect(x-13,y-2,26,4);
-    ctx.fillText(side==='west'?'West Door':'East Door',x,y+16);
+    ctx.fillText(side==='west'?'WEST':'EAST',x,y+16);
     if (cue?.side===side) {
       ctx.strokeStyle=cue.phase==='danger'?'#ff9391':cue.phase==='prepare'?laneColors[side]:'#fff1be';
       ctx.lineWidth=2.5;

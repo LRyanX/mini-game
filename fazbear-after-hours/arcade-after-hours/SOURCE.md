@@ -41,7 +41,7 @@ For a pinned GitHub Raw source URL, append each encoded path below to the Raw UR
 | `assets/environment/security_camera_01/textures/security_camera_01_diff_1k.jpg` | 521174 | `572968d8c693682aa5c87d59428e1db234b0d81ec620af8a019c72e3f011d53f` |
 | `assets/environment/security_camera_01/textures/security_camera_01_nor_gl_1k.jpg` | 315604 | `80e791da5d975177d16d5f30202deac0b262ffe6b13311605c09c630b93d0de5` |
 | `assets/score.wav` | 1121324 | `140bd9de3c58a20ebaf570f45b9d3a39d6a3b91ffba340a62952d5e8f4d5ad16` |
-| `game.js` | 50236 | `136c3df7a06a9db9f4d2ca2303746ac4e52ba5b8bd33fcab6621d33021602b99` |
+| `game.js` | 50226 | `6d6bc5ec65b3982b5fd15f43cf54281f3c2b399d4ebaf1fe366bbdcf2912fded` |
 | `index.html` | 3816 | `e61940e75ab3e35b0ae985a8a80cb3622326eab5d539a12d93d16e39947cead7` |
 | `scene.js` | 33407 | `b7df6540d159ca1cfd824bd3fdf3fcbcbbc54c5b1427485eaec6f10d7a1efc75` |
 | `score.js` | 1266 | `91891cec6cb759de28bfcc5ba00fd8ab4cffc9c95fd5a14c52f18ebcc6487e5d` |
