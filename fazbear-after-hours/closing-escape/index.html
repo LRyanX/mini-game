@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11141a">
+<title>Closing Escape</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="game">
+  <div id="world" aria-label="Backstage hall. Drag to look around."></div>
+  <div class="lens"></div>
+  <header class="glass" id="hud">
+    <div><small>CLOSING ESCAPE</small><strong id="place">Party Hall</strong></div>
+    <div id="map" aria-label="Route progress"></div>
+    <span id="health" aria-label="Lives remaining">◆ ◆ ◆</span>
+    <button id="lookAhead" type="button" aria-label="Center view" hidden>Center</button>
+    <button id="mute" type="button" aria-label="Toggle sound" aria-pressed="false">♫</button>
+  </header>
+  <div id="pressureHud" class="glass" hidden>
+    <div><span id="valveOne"></span><small>›</small><span id="valveTwo"></span><small>›</small><span id="valveExit">Exit</span><b id="pressureTime"></b></div>
+    <i id="pressureFill"></i>
+  </div>
+  <div id="hint" class="glass" aria-live="polite" hidden></div>
+  <div id="coverHints"><button id="coverLeft" type="button" class="coverHint left" aria-label="Look toward the left alcove" hidden><b>‹</b><span></span></button><button id="coverRight" type="button" class="coverHint right" aria-label="Look toward the right alcove" hidden><b>›</b><span></span></button></div>
+  <div id="guide" aria-hidden="true"></div>
+  <button id="device" class="glass" type="button" hidden><span></span><i aria-hidden="true"></i></button>
+  <div id="controls" hidden>
+    <div id="stick" role="group" aria-label="Drag the stick to move forward, back or sideways">
+      <span aria-hidden="true">↑</span><span aria-hidden="true">←</span><span aria-hidden="true">→</span><span aria-hidden="true">↓</span><i id="stickKnob" aria-hidden="true"></i>
+    </div>
+  </div>
+  <div id="shot" aria-live="polite" hidden></div>
+  <section id="cover">
+    <div class="glass panel">
+      <small id="stamp">BACKSTAGE · 00:00</small>
+      <h1 id="title">Closing Escape</h1>
+      <p id="brief">Drag the stick to move. Drag the scene to look around.</p>
+      <button id="start" type="button" disabled>Opening Backstage…</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

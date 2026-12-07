@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160e22">
+<title>Midnight Exposure</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./game.js"></script>
+</head>
+<body>
+<main id="game">
+ <div id="world" aria-label="Photo gallery. Drag to look around."></div>
+ <div id="lens" aria-hidden="true"></div>
+ <header>
+  <div class="place"><small>MIDNIGHT EXPOSURE</small><strong id="place">Portrait Booth</strong></div>
+  <div id="roll" aria-label="Photo progress"></div>
+  <b id="health" aria-label="Integrity remaining"></b>
+  <button id="sound" type="button" aria-label="Mute" aria-pressed="false">♫</button>
+ </header>
+ <div id="cue" hidden aria-live="polite"></div>
+ <div id="tracking" hidden aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div id="reticle" hidden aria-hidden="true"><i></i></div>
+ <div id="aimDot" hidden aria-hidden="true"></div>
+ <div id="controls" hidden>
+  <div class="movement">
+   <span id="safeArrow" hidden aria-hidden="true">‹ Behind Cabinet</span>
+   <div id="walk" role="group" aria-label="Drag to move. Pull back to retreat. Push up to return."><b>‹</b><span id="walkLabel">Move</span><b>›</b><span id="walkBack" aria-hidden="true">⌄</span><i id="handle"></i></div>
+  </div>
+  <div class="camera-controls">
+   <div id="film" aria-label="Film remaining"></div>
+   <button id="shutter" type="button"><i></i><b id="shutterText">Shutter</b></button>
+  </div>
+ </div>
+ <div id="print" hidden aria-hidden="true"><img id="printImage" alt=""><small id="printLabel"></small></div>
+ <div id="flash" aria-hidden="true"></div>
+ <div id="shot" hidden aria-live="polite"></div>
+ <section id="cover">
+  <div class="card">
+   <small id="stamp">FAZBEAR PHOTO PARLOUR</small>
+   <h1 id="title">Midnight Exposure</h1>
+   <div id="contact" hidden></div>
+   <p id="brief">Hold the shutter. Drag to aim. Release when the frame turns green.</p>
+   <button id="start" type="button" disabled>Opening Darkroom…</button>
+  </div>
+ </section>
+</main>
+</body>
+</html>

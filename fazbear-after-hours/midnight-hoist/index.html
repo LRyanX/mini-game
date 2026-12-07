@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11191a">
+<title>The Midnight Hoist</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="game">
+ <div id="world" aria-label="First-person lift shaft"></div><div id="lens"></div>
+ <header><div><small>MIDNIGHT HOIST</small><strong id="section">1 / 6 · Scenery Lift</strong></div>
+  <div id="route" aria-label="Lift progress"></div><b id="health">◆ ◆ ◆</b><button id="mute" type="button" aria-pressed="false" aria-label="Toggle sound">♫</button>
+ </header>
+ <div id="warning" hidden aria-live="polite"><b id="warningSide"></b><span id="warningText"></span></div>
+ <div id="reading" aria-hidden="true"><span id="altitude">0.0 m</span><i></i><span id="speed">0.0 m/s</span></div>
+ <div id="controls" hidden>
+  <div id="hoist" role="group" aria-label="Drag up to rise, down to descend. Release to brake."><span>↑</span><b id="lever">Lift Lever</b><span>↓</span><i id="leverPosition"></i></div>
+  <div class="right">
+   <div class="heat"><span>Motor Heat</span><i id="heat"></i></div>
+   <div id="shield" role="group" aria-label="Shield direction">
+    <button type="button" data-side="left">Left</button>
+    <button type="button" data-side="front">Front</button>
+    <button type="button" data-side="right">Right</button>
+   </div>
+  </div>
+ </div>
+ <div id="shot" aria-live="polite" hidden></div>
+ <section id="cover">
+  <div class="card">
+    <small id="stamp">FAZBEAR THEATRE · 00:00</small>
+    <h1 id="title">The Midnight Hoist</h1>
+    <p id="intro">Drag the lever to rise. Point the shield toward movement.</p>
+    <button id="start" type="button" disabled>Opening Lift Shaft…</button>
+  </div>
+ </section>
+</main>
+</body>
+</html>

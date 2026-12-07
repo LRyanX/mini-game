@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101525">
+<title>After Hours Service</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="game.js"></script>
+</head>
+<body>
+<main id="game">
+  <div id="world" aria-label="Backstage workshop. Drag to look around."></div>
+  <div class="vignette"></div>
+  <header id="hud">
+    <div class="identity"><span>After Hours Service</span><strong id="clock">00:00</strong></div>
+    <div class="telemetry">
+      <div class="shields" id="shields" aria-label="Service cart integrity"><i></i><i></i><i></i></div>
+      <span id="haul" aria-label="Fuses recovered">0/6</span>
+    </div>
+    <button id="mute" aria-label="Toggle sound" title="Toggle sound">♫</button>
+    <div id="dawnTrack"><i id="dawnFill"></i></div>
+  </header>
+  <div id="spaceUI">
+    <div id="waypoints"></div>
+    <div id="actors"></div>
+    <div id="ports"></div>
+    <button class="objective" id="job" aria-label="Current fuse" hidden><b>ϟ</b><span></span><i hidden></i></button>
+    <button class="objective home" id="home" aria-label="Return to Panel" hidden><b>⌂</b><span>Return to Panel</span></button>
+    <button class="objective home" id="service" aria-label="Calibrate Fuse" hidden><b>◎</b><span>Calibrate Fuse</span></button>
+    <span id="gate" aria-label="Ramp gate closed" role="img" hidden>⊘</span>
+    <span id="playerMark" aria-hidden="true" hidden>YOU</span>
+    <div id="pointer" aria-hidden="true" hidden>⌄</div>
+  </div>
+  <button id="mission" type="button" hidden><b id="missionIcon" aria-hidden="true">ϟ</b><span><small id="missionStep"></small><strong id="missionAction"></strong></span><i aria-hidden="true">›</i></button>
+  <div id="windowCue" hidden><span id="windowLabel"></span><b id="windowTime" hidden></b><i id="windowFill" aria-hidden="true"></i></div>
+  <aside id="tools" hidden>
+    <span id="noise" role="img" aria-label="Noise level"><i></i><i></i><i></i><i></i></span>
+    <button id="beacon" type="button" aria-label="Choose where to place the decoy" aria-pressed="false"><b aria-hidden="true">◈</b><span id="beaconLabel">Decoy</span></button>
+  </aside>
+  <div id="toast" aria-live="polite" hidden></div>
+  <div id="cinema" aria-live="polite" hidden><span class="cinemaSignal" aria-hidden="true"></span><strong id="cinemaCaption"></strong></div>
+  <section id="overlay">
+    <div id="panel">
+      <div id="kicker">AFTER HOURS SERVICE</div>
+      <h1 id="title">After Hours Service</h1>
+      <div id="brief"><span><b>ϟ</b> Collect Fuse</span><i>→</i><span><b>⌂</b> Return to Panel</span><strong>×6</strong></div>
+      <p id="goal">Tap a gold bolt to drive to the fuse.</p>
+      <div id="results" hidden></div>
+      <button id="start" disabled>Opening Workshop…</button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

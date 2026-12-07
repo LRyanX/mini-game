@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111118">
+  <title>Arcade After Hours</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+  <script type="module" src="./game.js"></script>
+</head>
+<body>
+<main id="game">
+  <div id="world"></div>
+  <div class="lens"></div>
+  <div id="feedFx" hidden></div>
+  <header id="hud">
+    <div class="brand"><b>AFTER HOURS</b><span id="hour">00:00</span></div>
+    <div class="power" aria-label="Power remaining"><div><span class="bolt">ϟ</span><b id="percent">100%</b></div><div class="track"><i id="meter"></i></div><span id="powerLoad" hidden></span></div>
+    <button class="mute glass" id="mute" aria-label="Mute" title="Mute">♪</button>
+  </header>
+  <section id="feedback" aria-live="polite">
+    <div id="message" class="glass" hidden></div>
+    <div id="guide" class="glass" hidden>
+      <div class="guide-copy"><span id="guidePhase">Practice · Until 6 AM</span><b id="guideAction"></b></div>
+      <button id="skipGuide">Skip</button>
+    </div>
+  </section>
+  <div id="office" hidden>
+    <div class="wings">
+      <button id="west" class="wing glass" aria-label="Look down the west hall"><span>‹</span><b>West Hall</b><i></i></button>
+      <button id="east" class="wing glass" aria-label="Look down the east hall"><span>›</span><b>East Hall</b><i></i></button>
+    </div>
+    <div id="doorPanel" class="glass" hidden>
+      <span id="hallRead" aria-live="polite" hidden></span>
+      <span id="hallProgress" role="img" hidden><span class="lampCue" aria-hidden="true">◉</span><i></i><i></i><i></i><span class="shutterCue" aria-hidden="true">▤</span></span>
+      <button id="light" aria-label="Light the current hallway"><span>◉</span><b>Light</b></button>
+      <button id="door" aria-label="Close the current door"><span>▤</span><b>Close</b></button>
+    </div>
+    <button id="openCam" class="glass monitor"><i></i>Cameras<span>⌃</span></button>
+  </div>
+  <div id="cctv" hidden>
+    <div id="feedLabel"><b id="feedNumber">CAM 01</b><span id="feedName">Main Stage</span><span id="feedTrack" hidden></span><span id="routeEta" hidden></span></div>
+    <div id="targetMark" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><b id="targetSide"></b></div>
+    <canvas id="routeMap" class="glass" width="304" height="265" role="img" aria-label="Map of the four cameras and two doors"></canvas>
+    <button id="remoteGate" class="glass" aria-label="Drop the barrier shown on this camera" hidden><b>Drop Barrier</b><span></span></button>
+    <div class="cameraPanel glass">
+      <div class="feeds" aria-label="Camera feeds">
+        <button data-feed="0"><b>01</b> Stage</button>
+        <button data-feed="1"><b>02</b> Catwalk</button>
+        <button data-feed="2"><b>03</b> Rear</button>
+        <button data-feed="3"><b>04</b> Junction</button>
+      </div>
+      <button id="closeCam" aria-label="Close cameras"><span aria-hidden="true">⌄</span><b hidden></b></button>
+    </div>
+  </div>
+  <section id="overlay">
+    <div id="card">
+      <span id="eyebrow">MIDWAY ARCADE · Night Shift</span>
+      <h1 id="title">Arcade After Hours</h1>
+      <p id="subtitle">Keep the office safe until <strong>6 AM</strong>.</p>
+      <p id="quickGoal">Track them on camera. Return to the hall before they reach the door.</p>
+      <div id="results" hidden></div>
+      <button id="start" disabled>Connecting cameras…</button>
+      <small id="credit">Models by VibaPop · Props by Poly Haven</small>
+    </div>
+  </section>
+</main>
+</body>
+</html>
