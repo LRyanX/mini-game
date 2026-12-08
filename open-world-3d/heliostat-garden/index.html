@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#112e27">
+<title>日影温室</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body><main>
+ <div id="view" aria-label="可探索的 3D 温室"></div><div class="film"></div>
+ <section id="hud" hidden>
+  <header><b>日影温室</b><div id="stamps" aria-label="温室进度"><i title="西花圃">✿</i><i title="上层冠镜">✧</i><i title="中央树池">✺</i></div><button id="sound" aria-label="声音" aria-pressed="true">♫</button></header>
+  <div id="beacons" aria-hidden="true"></div>
+  <div id="note" role="status" hidden><strong></strong><small></small></div>
+  <button id="radar" aria-label="打开温室地图"><canvas id="mini" width="156" height="144"></canvas><span>温室图 ↗</span></button>
+  <div id="stick" role="group" aria-label="摇杆驾驶"><i></i></div>
+  <div id="aim-cue" aria-hidden="true" hidden><span><i></i><b></b></span></div>
+  <div id="aim-guide" aria-hidden="true" hidden><span>↔</span><b></b><span>↕</span><em hidden></em></div>
+  <button id="act" hidden><i></i><span></span></button>
+ </section>
+ <section class="overlay" id="intro"><div class="cover"><small>THE HELIOSTAT GARDEN</small><h1>日影温室</h1><p>暮色将至。驾驶园艺机器人，把最后一束阳光送回沉睡的温室。</p><button id="start" disabled>温室开启中</button></div></section>
+ <section class="overlay" id="ending" hidden><div class="cover"><small>温室已苏醒</small><h2>最后一束光开花了</h2><p>根系的灯一路亮到穹顶，温室有了第一场花雨。</p><p id="extra"></p><button id="resume">留在花园</button><button id="restart" class="low">开启新一轮</button></div></section>
+ <dialog id="map"><div><h2>温室图</h2><button id="close" aria-label="关闭地图">×</button></div><canvas id="large-map" width="400" height="393"></canvas><div id="places"></div></dialog>
+</main><script type="module" src="game.js?v=3"></script></body></html>

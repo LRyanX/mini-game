@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100e25">
+<title>余晖轨道 · Afterlight Orbit</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main id="game">
+  <div id="world" role="application" aria-label="余晖轨道三维飞行场景"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div id="impact-edge" aria-hidden="true"></div>
+  <div id="recovery-film" aria-hidden="true"></div>
+  <section id="pilot" hidden>
+    <header class="hud">
+      <div class="identity"><small>AFTERLIGHT ORBIT</small><strong>余晖轨道</strong></div>
+      <div class="telemetry">
+        <div id="progress" aria-label="回收进度"><b></b><b></b><b></b><span>0/3</span></div>
+        <div id="hull" role="meter" aria-label="船体完整度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span>船体</span><i><b></b></i><span id="hull-value">100%</span></div>
+      </div>
+      <button id="camera-mode" title="切到精航，镜头收近并降低推力" aria-label="切到精航，镜头收近并降低推力" aria-pressed="true">⛶</button>
+      <button id="sound" title="声音" aria-label="静音" aria-pressed="false">♫</button>
+    </header>
+    <div id="navigation">
+      <span id="direction" aria-hidden="true">▲</span>
+      <div><strong id="task"></strong><small id="distance"></small></div>
+      <span id="level"></span>
+    </div>
+    <div id="scan-bearing" hidden>
+      <span aria-hidden="true">▲</span><div><strong id="scan-contact" aria-live="polite"></strong><small id="scan-distance"></small></div>
+    </div>
+    <div id="world-labels" aria-hidden="true"></div>
+    <div id="service-edge" class="edge-cue" aria-hidden="true" hidden><span>▲</span><b>✚</b></div>
+    <div id="cargo-edge" class="edge-cue" aria-hidden="true" hidden><span>▲</span><b>∞</b></div>
+    <div id="message" role="status" hidden><b></b><span></span></div>
+    <div id="tow-load" hidden><span id="tow-text">缆绳张力</span><i><b></b></i></div>
+    <button id="map-open" class="mini-radar" type="button" title="打开航图" aria-label="打开航图" aria-haspopup="dialog" aria-controls="chart" aria-expanded="false">
+      <canvas id="mini-radar" width="144" height="124" aria-hidden="true"></canvas>
+      <span aria-hidden="true">航图 <b>↗</b></span>
+    </button>
+    <div id="coach" aria-hidden="true">滑动摇杆飞行<br><span>拖画面环视</span></div>
+    <div id="stick" role="group" aria-label="平面飞行摇杆"><span></span></div>
+    <div id="vertical" role="group" aria-label="升降推进器">
+      <button id="rise" aria-label="上升">▲</button><button id="sink" aria-label="下降">▼</button>
+    </div>
+    <button id="action" hidden><span>◈</span><strong></strong><small></small></button>
+  </section>
+  <section id="intro">
+    <div class="cover">
+      <div class="eyebrow"><i></i> AFTERLIGHT ORBIT</div>
+      <h1>余晖<br>轨道</h1>
+      <p>风暴困住了一艘救生艇。找回供电、通信和种子舱，让它靠上空间站，补到氧气。</p>
+      <button id="start" class="primary" disabled>正在装载拖船</button>
+    </div>
+  </section>
+  <section id="ending" hidden>
+    <div class="cover">
+      <div class="eyebrow"><i></i> AFTERLIGHT ORBIT</div>
+      <h2>救生艇补氧完成</h2>
+      <p id="ending-status"></p>
+      <button id="continue" class="primary">继续巡航</button>
+      <button id="restart" class="subtle">开启新航次</button>
+    </div>
+  </section>
+  <dialog id="chart">
+    <div class="chart-head"><div><small>ORBITAL CHART</small><h2>轨道航图</h2></div><button id="chart-scale" aria-pressed="true">全域</button><button id="map-close" aria-label="关闭航图">×</button></div>
+    <canvas id="radar" width="460" height="340" aria-label="空间站和漂流舱的位置"></canvas>
+    <div id="chart-tasks"></div>
+  </dialog>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

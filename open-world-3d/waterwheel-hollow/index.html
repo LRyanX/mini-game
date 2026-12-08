@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#142b2b">
+<title>水轮谷 · Waterwheel Hollow</title>
+<link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main id="game">
+ <div id="world" role="application" aria-label="水轮谷三维场景。拖动画面环视，点地面走过去。"></div>
+ <div class="vignette"></div>
+ <header class="hud">
+  <div class="name"><small>WATERWHEEL HOLLOW</small><strong>水轮谷</strong></div>
+  <div id="repairs" aria-label="修复进度"></div>
+  <div id="keepsakes" aria-label="探索徽记" hidden>◇ <span>0/2</span></div>
+  <button id="sound" type="button" aria-label="静音" aria-pressed="false">♫</button>
+ </header>
+ <button id="map-toggle" type="button" aria-label="打开地图与任务" aria-haspopup="dialog" aria-expanded="false" hidden>
+  <canvas id="map" width="188" height="188" aria-hidden="true"></canvas><span>地图 <b>↗</b></span>
+ </button>
+ <button id="guide" type="button" aria-label="查看标记任务" hidden><i aria-hidden="true">▲</i><span></span><small></small></button>
+ <div id="markers" aria-label="谷中机关"></div>
+ <div id="toast" role="status" hidden></div>
+ <div id="payoff" role="status" hidden><b></b><span></span></div>
+ <div id="move" role="group" aria-label="拖动摇杆移动"><i></i><b></b></div>
+ <div id="coach" aria-hidden="true">拖动摇杆<span>或点地面</span></div>
+ <button id="action" type="button" hidden><i></i><strong></strong><span></span></button>
+ <dialog id="atlas" aria-labelledby="atlas-title">
+  <section class="atlas-body">
+   <header><div><small>守水人阿禾的手记</small><h2 id="atlas-title">山谷地图</h2></div><button id="map-close" type="button" aria-label="关闭地图">×</button></header>
+   <div id="map-board"><canvas id="big-map" width="540" height="412" aria-label="两岸道路、渡口和任务点示意图" role="img"></canvas><div id="map-pins"></div><span class="map-north" aria-hidden="true">北 ↑</span></div>
+   <div class="atlas-tabs" aria-label="任务分类"><button id="main-tasks" type="button" aria-pressed="true">主线</button><button id="side-tasks" type="button" aria-pressed="false">支线</button><small id="journal-count"></small></div>
+   <div id="quest-list" aria-label="任务列表"></div>
+   <div id="quest-detail"><strong></strong><p></p><div><button id="pin-task" type="button">标记任务</button><button id="go-task" type="button">走过去</button></div></div>
+  </section>
+ </dialog>
+ <dialog id="story" aria-labelledby="story-title">
+  <section><small id="story-speaker"></small><h2 id="story-title"></h2><p id="story-line"></p><button id="story-next" type="button">收起</button></section>
+ </dialog>
+ <section id="panel" aria-label="水轮谷">
+  <div class="card">
+   <small>WATERWHEEL HOLLOW</small>
+   <h1 id="title">水轮谷</h1>
+   <p id="subtitle">暴雨冲断了水路。照着守水人阿禾留下的手记，让山谷重新通水。</p>
+   <button id="continue" type="button" hidden>继续探索</button>
+   <button id="start" type="button" disabled>山谷加载中</button>
+  </div>
+ </section>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>

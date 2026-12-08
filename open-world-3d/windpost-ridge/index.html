@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#142c31">
+<title>风岬邮路</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main>
+ <div id="view" aria-label="风岬群岛 3D 场景"></div>
+ <div class="vignette"></div>
+ <div id="impact-veil" aria-hidden="true"></div>
+ <section id="pilot" aria-label="飞行仪表" hidden>
+  <header>
+   <div class="identity"><small>WINDPOST RIDGE</small><strong>风岬邮路</strong></div>
+   <div id="progress" aria-label="邮路进度"><b title="果园">✉</b><b title="测风台">⌁</b><b title="灯塔">✦</b></div>
+   <button id="sound" type="button" aria-label="声音" aria-pressed="true">♫</button>
+  </header>
+  <div id="beacons" aria-hidden="true"></div>
+  <div id="toast" role="status" hidden><strong></strong><small></small></div>
+  <div id="feedback" aria-hidden="true" hidden><span></span></div>
+  <button id="map-button" class="minimap" type="button" aria-label="打开风岬航图"><canvas id="radar" width="144" height="128"></canvas><span>航图 <b>↗</b></span></button>
+  <div id="stick" role="group" aria-label="飞行方向"><span></span></div>
+  <span id="coach" aria-hidden="true"></span>
+  <button id="trim" type="button" aria-label="收翼慢飞" aria-pressed="false" hidden><b>⌄</b><small>收翼</small></button>
+  <button id="use" type="button" hidden><b></b><span></span></button>
+ </section>
+ <section id="intro" class="overlay">
+  <div class="cover">
+   <small>WINDPOST RIDGE</small>
+   <h1>风岬邮路</h1>
+   <p>风暴过后，群山断了消息。带上邮件，借风飞去。</p>
+   <button id="start" type="button" disabled>装载滑翔翼</button>
+  </div>
+ </section>
+ <section id="ending" class="overlay ending" hidden>
+  <div class="cover">
+   <small>WINDPOST RIDGE</small>
+   <h2>灯塔已点亮</h2>
+   <p>风旗升起，群岛再次收到了远方的来信。</p>
+   <small id="extras"></small>
+   <button id="resume" type="button">继续探索</button>
+   <button id="restart" class="minor" type="button">开启新航次</button>
+  </div>
+ </section>
+ <dialog id="chart">
+  <div class="chart-head"><h2>风岬航图</h2><button id="close-chart" type="button" aria-label="关闭航图">×</button></div>
+  <canvas id="map" width="430" height="370" aria-label="群岛地形与标记"></canvas>
+  <div id="locations"></div>
+ </dialog>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

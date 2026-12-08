@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#20344b">
+<title>潮汐档案馆</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=4">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main>
+ <div id="view" aria-label="可航行的 3D 港湾"></div>
+ <div class="edge"></div>
+ <section id="hud" hidden>
+  <header class="glass">
+   <div class="name"><small>TIDAL ARCHIVE</small><strong>潮汐档案馆</strong></div>
+   <div class="stamps" aria-label="档案进度"><b id="stamp-west" title="船钟原谱">♬</b><b id="stamp-east" title="沉船声筒">◈</b></div>
+   <button id="sound" aria-label="声音" aria-pressed="true">♫</button>
+  </header>
+  <div id="gaugetop" class="glass"><span id="tidelabel">退潮</span><i><b id="tidepin"></b></i></div>
+  <div id="markers" aria-hidden="true"></div>
+  <div id="notice" role="status" hidden><strong></strong><small></small></div>
+  <button id="radar" class="glass" aria-label="打开港图"><canvas id="mini" width="156" height="136"></canvas><span>港图 <b>↗</b></span></button>
+  <div id="stick" role="group" aria-label="拖动摇杆驾驶"><i></i><span aria-hidden="true" hidden></span></div>
+  <button id="act" class="glass" hidden><b></b><span></span><i></i></button>
+ </section>
+ <section id="intro" class="overlay"><div class="cover">
+  <small>TIDAL ARCHIVE</small><h1>潮汐档案馆</h1>
+  <p>风暴带走了港湾的两份声音。驾驶小艇，借涨潮与退潮把它们找回来。</p>
+  <button id="start" disabled>正在下水</button>
+ </div></section>
+ <section id="ending" class="overlay" hidden><div class="cover">
+  <small>航次完成</small><h2>港湾重新响起</h2>
+  <p>船钟重新报时。港口又能循着灯火与钟声回家。</p>
+  <p id="extras"></p>
+  <button id="resume">继续航行</button><button id="restart" class="secondary">开启新航次</button>
+ </div></section>
+ <dialog id="chart"><div class="chart-head"><h2>港图</h2><button id="close" aria-label="关闭港图">×</button></div>
+  <canvas id="map" width="416" height="360" aria-label="地形、潮位航道及当前位置"></canvas><div id="chart-list"></div>
+ </dialog>
+</main>
+<script type="module" src="game.js?v=5"></script>
+</body>
+</html>
