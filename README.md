@@ -6,6 +6,24 @@ Standalone portrait 3D H5 games organized by brief. Each game includes its own W
 
 Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit them to GitHub, and import a pinned build as editable drafts on the requested game platform. [安装和使用说明](docs/mini-game-production.md)
 
+### Loopit 逐款制作与验收
+
+克隆或更新本仓库，在 Codex 中打开仓库目录，然后在新对话里输入 `$loopit-game-production`，附上 brief 链接或正文。要在其他项目中调用，可让 Codex 用 `$skill-installer` 安装 `LRyanX/mini-game` 的 `main` 分支下的 `.agents/skills/loopit-game-production`。
+
+**首次消息**
+
+~~~text
+用 $loopit-game-production 读取这份 brief：<链接或正文>。
+先做第一款，完成手机竖屏通关和音画验收后给我本地试玩入口。
+等我确认整批并说「提交」后，推送到 LRyanX/mini-game，再到 https://lab.loopit.me 为每款生成草稿。
+~~~
+
+1. **试玩和返修**。收到本地预览后，直接发修改意见，例如「把第一关的目标提示放到门旁，修好后给我新版试玩」。每轮复测后继续试玩当前这款。
+2. **切换到下一款**。满意后发「这款通过，做下一款」。只确认当前款通过时，流程会等待你明确要求开始下一款。
+3. **整批提交**。全部验收后发「所有游戏都没问题，提交」。这时才会统一创建 Git 提交并推送到 GitHub，然后用固定提交在 Loopit 为每款生成可编辑草稿，逐款验证竖屏通关和保存重开。
+
+[查看 $loopit-game-production 源文件](.agents/skills/loopit-game-production/SKILL.md)
+
 ## Christmas Prep
 
 [Open the Christmas Prep brief folder](christmas-prep/)

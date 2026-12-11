@@ -1,0 +1,4 @@
+interface:
+  display_name: "3D H5 游戏制作与 Loopit 交付"
+  short_description: "逐款制作和返修 3D H5 游戏，整批确认后统一交付 GitHub 和 Loopit 草稿"
+  default_prompt: "用 $loopit-game-production 读取 brief，先制作第一款 3D H5 游戏给我试玩，等我说做下一款再继续，最后等我确认整批并要求提交，再统一推送 GitHub 并生成 Loopit 草稿。"
