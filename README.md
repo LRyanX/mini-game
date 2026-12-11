@@ -10,6 +10,8 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 
 克隆或更新本仓库，在 Codex 中打开仓库目录，然后在新对话里输入 `$loopit-game-production`，附上 brief 链接或正文。要在其他项目中调用，可让 Codex 用 `$skill-installer` 安装 `LRyanX/mini-game` 的 `main` 分支下的 `.agents/skills/loopit-game-production`。
 
+制作和试玩以 Fazbear After Hours 的五款游戏为质量参照。每款先做能验证核心玩法的竖屏场景，再按素材、画面、空间、玩法和音效五项检查。 [质量标准与案例](.agents/skills/loopit-game-production/references/spatial-game-casebook.md)
+
 **首次消息**
 
 ~~~text
