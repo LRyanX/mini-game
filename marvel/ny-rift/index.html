@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>New York Rift · Team Strike</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./style.css?v=eng01">
+<script type="importmap">{
+ "imports": {
+  "./src/threat-art.js": "./src/threat-art.js?v=eng01",
+  "./src/threats.js": "./src/threats.js?v=eng01",
+  "./src/arena.js": "./src/arena.js?v=eng01",
+  "./src/arena-art.js": "./src/arena-art.js?v=eng01",
+  "./src/encounters.js": "./src/encounters.js?v=eng01",
+  "./src/art.js": "./src/art.js?v=eng01",
+  "./src/cast.js": "./src/cast.js?v=eng01",
+  "./src/city.js": "./src/city.js?v=eng01",
+  "./src/invasion.js": "./src/invasion.js?v=eng01",
+  "./src/levels.js": "./src/levels.js?v=eng01",
+  "./src/mission.js": "./src/mission.js?v=eng01",
+  "./src/overlay.js": "./src/overlay.js?v=eng01",
+  "./src/sound.js": "./src/sound.js?v=eng01",
+  "./src/street.js": "./src/street.js?v=eng01",
+  "./src/view.js": "./src/view.js?v=eng01",
+  "./src/armor.js": "./src/armor.js?v=eng01",
+  "./src/plates.js": "./src/plates.js?v=eng01",
+  "./src/battle.js": "./src/battle.js?v=eng01",
+  "./src/action.js": "./src/action.js?v=eng01",
+  "three": "./vendor/three.module.js"
+ }
+}</script>
+</head>
+<body><main>
+<canvas aria-label="Drag to cast a web, release for a team strike"></canvas><canvas id="fx" aria-hidden="true"></canvas><div id="shade"></div>
+<header><div><b id="caption">Manhattan / Team Strike</b><h1>New York Rift</h1></div>
+<button id="mute" aria-label="Mute"><svg viewBox="0 0 24 24" width="21" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="off" d="m16 9 6 6m0-6-6 6"/></svg></button></header>
+<section id="hud" hidden><div class="info"><b id="progress"></b><div id="health"><i></i><i></i><i></i><i></i></div></div><div id="marks"><i></i></div><div id="stats"><span></span><b></b></div></section>
+<div id="combo"></div><div id="impact" hidden></div>
+<footer><div id="tag"></div><strong id="guide">Connecting to the suit</strong><p id="tip">Loading heroes and the Manhattan skyline</p><div id="bar"></div></footer>
+<section id="end" hidden><b></b><h2></h2><p></p><button id="retry"></button></section>
+<button id="recover" hidden>Reload</button></main>
+<script>
+(()=>{
+ const guide=document.getElementById('guide'),tip=document.getElementById('tip'),retry=document.getElementById('recover');
+ let timer,ended=false,loaded=0;
+ function fail(e,timeout=false){
+  clearTimeout(timer);
+  if(ended)return;
+  if(!timeout)ended=true;
+  guide.textContent='Loading interrupted';
+  tip.textContent=String(e?.message||e||'Assets unavailable').slice(0,118);
+  retry.hidden=false;
+ }
+ retry.onclick=()=>{
+  const url=new URL(location.href);url.searchParams.set('retry',Date.now());location.replace(url)
+ };
+ function status(text){
+  if(ended)return;
+  clearTimeout(timer);retry.hidden=true;guide.textContent='New York Rift';tip.textContent=text;
+  timer=setTimeout(()=>fail(text+' timed out. Please reload.',true),16000);
+ }
+ window.boot={status,asset(){status('Loading heroes and city '+(++loaded)+' / 8')},ready(){ended=true;clearTimeout(timer);retry.hidden=true},fail};
+ window.addEventListener('error',e=>fail(e.error||e.message));
+ window.addEventListener('unhandledrejection',e=>fail(e.reason));
+ status('Starting 3D engine');
+ import('./src/game.js?v=eng01').catch(fail)
+})();
+</script></body></html>
