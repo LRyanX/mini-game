@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Avengers: New York Defense</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=eng06">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main>
+<canvas aria-label="Lead the Avengers to save New York"></canvas><div id="edge"></div>
+<header><div id="brand"><i></i><b>Act</b> / New York Defense</div><h1>Cube Stolen</h1><div id="phase"></div></header>
+<button id="audio" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14" class="on"/><path d="m16 10 5 5m0-5-5 5" class="off"/></svg></button>
+<div id="health"><span>Lives</span><b></b></div>
+<div id="meter" hidden></div><canvas id="shade" aria-hidden="true"></canvas><div id="link"></div><div id="combo"></div>
+<section id="squad"><b id="streak"></b><span id="battleGoal"></span><div><i id="road"></i></div></section>
+<div id="protect"><i id="armor"></i></div>
+<div id="moves" hidden>
+ <div data-hero="cap"><b>↑</b>Cap<span>Lift</span></div>
+ <div data-hero="hulk"><b>↔</b>Hulk<span>Ram</span></div>
+ <div data-hero="thor"><b>↓</b>Thor<span>Bolt</span></div>
+ <div data-hero="hawkeye"><b>◎</b>Hawk<span>Tag</span></div>
+</div>
+<footer><div id="event">New York under attack</div><strong id="tip">Assembling…</strong><div id="steps"></div></footer>
+<article hidden><small></small><h2></h2><p></p><button id="again">Retry</button></article>
+</main>
+<script type="module">
+import('./src/game.js?v=eng06').catch(e=>{console.error(e);document.querySelector('#tip').innerText='Load failed · Tap to retry';document.querySelector('main').onclick=()=>location.reload()})
+</script></body></html>

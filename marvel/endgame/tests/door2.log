@@ -1,0 +1,13 @@
+first 5 0.00 ready 100 0 0 []
+ACT 5 0
+scene2 5 0.47 play 100 0 0 []
+cliff 5 1.45 play 100 0 0 []
+5-0 5 1.83 play 100 0 0 []
+scene0 5 3.65 play 100 0 0 []
+shield 5 4.22 play 100 0 0 []
+scene1 5 5.70 play 100 0 0 []
+storm 5 6.47 play 100 0 0 []
+5-1 5 7.13 play 100 0 0 []
+undo 5 7.87 play 100 0 0 []
+arrived 0 0.00 ready 100 0 1 []
+end []

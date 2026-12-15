@@ -1,0 +1,350 @@
+{
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "assets/art-deco-skyscraper.glb",
+      "bytes": 3064872,
+      "sha256": "d29d703ff27ff61df9416587144380d9789039afcc34fa2a44c7c74c9705ce9e"
+    },
+    {
+      "path": "assets/axe.png",
+      "bytes": 253152,
+      "sha256": "65405790904fbf624e3781968b1a927bca9c78bbf26c9a0a483f658d6d2b75c3"
+    },
+    {
+      "path": "assets/buck.png",
+      "bytes": 1297058,
+      "sha256": "532116bed36b7ba328dd4ae296582577d95ebd49a8478e7080b775e3d91b8f3d"
+    },
+    {
+      "path": "assets/buster-Body.png",
+      "bytes": 130228,
+      "sha256": "880c067422628ec89e4abc817175d4a7c338f8d1dd8fac9e2f3e222ca2248880"
+    },
+    {
+      "path": "assets/cap/_Body_D.png",
+      "bytes": 126810,
+      "sha256": "8aa16dc0ef053f8ff4d8e901e7c6a0e9f0d834ad85edb310e211dafe0bbbf79f"
+    },
+    {
+      "path": "assets/cap/_Body_S.png",
+      "bytes": 141194,
+      "sha256": "69d6640af9e9485fa271560d69a47a3db89d0edad33370f06262a7fba56f0c34"
+    },
+    {
+      "path": "assets/cap/_Weapon_D.png",
+      "bytes": 28007,
+      "sha256": "95ff625ea8cb7e77b2aef62c2c043de0ae7a044bc4551aaee1b32246a8cc9e28"
+    },
+    {
+      "path": "assets/cap/_Weapon_S.png",
+      "bytes": 31214,
+      "sha256": "9dc4a9c59887e56a008ba083c95fc8ed84a7ef51c03d3b2199cb0c212a762ef9"
+    },
+    {
+      "path": "assets/cap/cap.mtl",
+      "bytes": 437,
+      "sha256": "7f8bb031b3d7e5ba4061b532bd7aa1ddd6bcd8f17d994c7d3b7eb5298b4b4736"
+    },
+    {
+      "path": "assets/cap/cap.obj",
+      "bytes": 74618,
+      "sha256": "a6de16cfebdf4f78c3d39bbbd41326f03f53ce6bd0d6fd3e1fe9fa60cf2197a4"
+    },
+    {
+      "path": "assets/cast.bin",
+      "bytes": 3913320,
+      "sha256": "51b048a640c3b8f5c9da5c654ba2cea8ed5604397f58bd4ef9fa5d5d837c7e86"
+    },
+    {
+      "path": "assets/cast.json",
+      "bytes": 805,
+      "sha256": "7be5e24fa08a2eeb0852379b061acf202c9d20f1a618f105c99dd2727a3a2c2c"
+    },
+    {
+      "path": "assets/catB.png",
+      "bytes": 93057,
+      "sha256": "e727d3edc66cc18df118fa5e2671dc48618a75336fc3d54da5d2d816e38713dd"
+    },
+    {
+      "path": "assets/corvus.png",
+      "bytes": 4519047,
+      "sha256": "6f7931109b2d35615c741c71a5e3a803b38735ea2928ddb82b45624f1cf6c10a"
+    },
+    {
+      "path": "assets/docB.png",
+      "bytes": 117267,
+      "sha256": "50a1170470b1c81aa812395295e0f7d7a8c4caf99a1721a1a8f3bba4f1e15dab"
+    },
+    {
+      "path": "assets/draxB.png",
+      "bytes": 124037,
+      "sha256": "88dc4e1f593470d42917fa5e60436f8602098851158067c7b093821250dc304d"
+    },
+    {
+      "path": "assets/fireSky.hdr",
+      "bytes": 5996454,
+      "sha256": "0d6de5d26052d30546ebd291ad6e96de88c342da3e5d8aee37298e9c12647911"
+    },
+    {
+      "path": "assets/foxB.png",
+      "bytes": 125080,
+      "sha256": "ab59b180b62ee9417a9abc33a7483930f4099728e8f1bfafb7d3cf7f6cb23134"
+    },
+    {
+      "path": "assets/iron1.png",
+      "bytes": 272960,
+      "sha256": "0d1aa892274caa64dfaea908999602d51722af4923aff09357a27684056e2ca1"
+    },
+    {
+      "path": "assets/quillB.png",
+      "bytes": 103098,
+      "sha256": "75c09d8114f7da68ca31358cfd74ae07c7a40ee4dc234dfc32da5552fc25fe26"
+    },
+    {
+      "path": "assets/rhodesB.png",
+      "bytes": 111711,
+      "sha256": "b2b59961e76df347755d8055b81e501d40ccc8f1cfeda9ad17935d2d73daf7ba"
+    },
+    {
+      "path": "assets/rocky_terrain_03_Diffuse.jpg",
+      "bytes": 957745,
+      "sha256": "b709a65f0881010ab8e4bef10a86948534bcf59b0d84eda3cc46950a6f4f8365"
+    },
+    {
+      "path": "assets/rocky_terrain_03_nor_gl.jpg",
+      "bytes": 1229865,
+      "sha256": "3978e3a3ec0dbe0703f9a339b58e881ff010e67dbe18e480937db28327155337"
+    },
+    {
+      "path": "assets/squad/hawkeye-Body.png",
+      "bytes": 124035,
+      "sha256": "c238937e7b82eb5bcb8d4266d6a06c8b32c7a615adf6c409fc685bada7461a1e"
+    },
+    {
+      "path": "assets/squad/hawkeye-Weapon.png",
+      "bytes": 27396,
+      "sha256": "fc2309e5f64792b2f6d8baa999b628fff5f3a3276ae749d7ccfb87df35c9ccbf"
+    },
+    {
+      "path": "assets/squad/hawkeye.obj",
+      "bytes": 132569,
+      "sha256": "075c2a0929d0f88c12a63512c41d5e07e6375747da976003e8e453e5f8f8a059"
+    },
+    {
+      "path": "assets/squad/hulk-Body.png",
+      "bytes": 109733,
+      "sha256": "347a51b8ed2858032591b35372508cbee28092a789a1d6c406dffc07131bf6e2"
+    },
+    {
+      "path": "assets/squad/hulk.obj",
+      "bytes": 124729,
+      "sha256": "fa388109d3e521d34f31e57e1e33071a6d8ccccdcfa15f3eb548aa35353286c6"
+    },
+    {
+      "path": "assets/squad/thor-Body.png",
+      "bytes": 126970,
+      "sha256": "23c46e109f729e36527c6a59a5888080ec4f9e0bc6892076185c4860078bc29c"
+    },
+    {
+      "path": "assets/squad/thor-Weapon.png",
+      "bytes": 31676,
+      "sha256": "4277605dd7d3f76fbc6360f107f42499ea7d1f76794e89a863aa26e4fe509260"
+    },
+    {
+      "path": "assets/squad/thor.obj",
+      "bytes": 89835,
+      "sha256": "12c23dbb6be8a4cea096e03e9ea7663fbbfcbe6347e372e2f999ec45e345cfa0"
+    },
+    {
+      "path": "assets/squad/widow-Body.png",
+      "bytes": 104384,
+      "sha256": "f66371e120ae380656d8d0e27a142a3653810f601c98b5de1766293576a35e2f"
+    },
+    {
+      "path": "assets/squad/widow-Weapon.png",
+      "bytes": 21933,
+      "sha256": "51f47ef7b6fd112377ec45cd3d2e768e0bbc3b91e646a3f19eca6e198784a5b2"
+    },
+    {
+      "path": "assets/squad/widow.obj",
+      "bytes": 109986,
+      "sha256": "6c72945542faec9c10658540b23530b3d5889605a530120b954e06bef1be79ff"
+    },
+    {
+      "path": "assets/tit1.png",
+      "bytes": 246575,
+      "sha256": "d7eb0db43e2622c86c5416fdab36e2318a1bf87cc2f96a51c1c4f4905866dfdf"
+    },
+    {
+      "path": "assets/tit2.png",
+      "bytes": 219287,
+      "sha256": "3f8cbdc8f9d3a00202da88bea6187baee2c2ffcd58762a7be455d9faf8b2ad30"
+    },
+    {
+      "path": "assets/treeB.png",
+      "bytes": 133123,
+      "sha256": "3b2a43e8f6ea89cf3d7bc927d2c9a2a4cc9bf47dda9811c55ebf7513f819e311"
+    },
+    {
+      "path": "assets/ultron-Body.png",
+      "bytes": 143815,
+      "sha256": "cce937fb5d5ba6d94e4294b6f2e8c1358c2a376e02bff727a704b76795437d73"
+    },
+    {
+      "path": "assets/web1.png",
+      "bytes": 230179,
+      "sha256": "e5b23556a9203957413d7dedfd37e6acb462282403362c7be2c64922009d5804"
+    },
+    {
+      "path": "assets/web2.png",
+      "bytes": 54455,
+      "sha256": "1332cfbad95ff557e63ae48230bc45be4e649208665f025e46ca88ce5dbfabbb"
+    },
+    {
+      "path": "assets/wingB.png",
+      "bytes": 109943,
+      "sha256": "0a6b525f80c4ad465021ff57ba2cd4e3a65bef12a6878283f0a74c9468b46673"
+    },
+    {
+      "path": "assets/wongB.png",
+      "bytes": 85827,
+      "sha256": "c88e071003f672f140771804c41f2866522716c958719fa8a709ecdb62f8edc1"
+    },
+    {
+      "path": "board.css",
+      "bytes": 4635,
+      "sha256": "a90b681bc0876703d94be0e22f38807f5ea2d024a6a1394986db6780195a77ba"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1267,
+      "sha256": "4b5788d6177c6521472ca91e9e68c89fb3f173d5a616a7f416ee69ab974694a5"
+    },
+    {
+      "path": "src/ally.js",
+      "bytes": 3248,
+      "sha256": "972ce32e992405cad634984c1a673cb0d7016fab7edf39caefba72e55fa54a5c"
+    },
+    {
+      "path": "src/art.js",
+      "bytes": 4066,
+      "sha256": "db15ecef04e069206ccc26733e6c0d9a41bdd284b964c4272901f13e9c34ab41"
+    },
+    {
+      "path": "src/blast.js",
+      "bytes": 1284,
+      "sha256": "98c9802a0a0a4ccbff2db3d3b7e85c2cbacf9b8a82894882e040dc30d3e996c7"
+    },
+    {
+      "path": "src/captain.js",
+      "bytes": 4241,
+      "sha256": "818e44a5815405ced6d9c330b739a389e349edf39ff57a10f87d7fbbcd6326d1"
+    },
+    {
+      "path": "src/dial.js",
+      "bytes": 3810,
+      "sha256": "f061853909600ae1cb90a7dd813a62619783e592ba874b2d363b029c521c2dd4"
+    },
+    {
+      "path": "src/ensemble.js",
+      "bytes": 10460,
+      "sha256": "9a0404960c15221543337cc47f71cef6e7c8a29fbaf4d26f81f1758c2817c5de"
+    },
+    {
+      "path": "src/epochs.js",
+      "bytes": 4570,
+      "sha256": "29063a0ddae2d52964870d4a50427078299a03a5dda3da83b1f7bc110185df00"
+    },
+    {
+      "path": "src/field.js",
+      "bytes": 8688,
+      "sha256": "1206177f53d413d4d02ba14cffa4f529091f488383074728802f35758257caf9"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 9297,
+      "sha256": "3dcef36aeab0a13ab70095874c725ab03b20012052a01929ec98fc192c29426e"
+    },
+    {
+      "path": "src/heist.js",
+      "bytes": 4443,
+      "sha256": "68ebeb94e630d80b9c42932046411d51e744f61774aaea72331af79434f86fbe"
+    },
+    {
+      "path": "src/legions.js",
+      "bytes": 5996,
+      "sha256": "b7c92e66560ef745346ea50258b244bd6f6d5cf93704ec4bfb8805b79e55bb2a"
+    },
+    {
+      "path": "src/line.js",
+      "bytes": 10485,
+      "sha256": "dc93fb6818bc88d89aa4585e14964e64544bd5e9992c52d3c8008bba3131f31d"
+    },
+    {
+      "path": "src/ruins.js",
+      "bytes": 4638,
+      "sha256": "785563ab79723318649a715fefd0e2deae5e2c140ec9a0138ecb2b9eb0f04b10"
+    },
+    {
+      "path": "src/sound.js",
+      "bytes": 6177,
+      "sha256": "beca99452b9f8b5a2236599193d016b75721f6bbe9bf101adf4ad6ab9cfb2fe8"
+    },
+    {
+      "path": "src/storm.js",
+      "bytes": 6576,
+      "sha256": "b50ee12b7fb08b01c5d44317aae6e234818c92e0cfd7ec5262e0d935a6acb8fd"
+    },
+    {
+      "path": "src/swing.js",
+      "bytes": 2984,
+      "sha256": "d036fe299ef9b556eba276b86facfe648c30869c6b45b4c9ad718ac0fb941121"
+    },
+    {
+      "path": "src/timewheel.js",
+      "bytes": 1828,
+      "sha256": "53aedd84d79618f9610e1e114db0b3aedd3fa4411556643dfb35adab6fdc0dd7"
+    },
+    {
+      "path": "src/view.js",
+      "bytes": 46796,
+      "sha256": "decc66c68f29d8a45938a1509e40f63f3527c030a528f91dfb943146ee3901db"
+    },
+    {
+      "path": "src/war.js",
+      "bytes": 8566,
+      "sha256": "dddfd1bf4f8b62348874f2c5bca912fdc018aed9f337cc24d491190c3adcd2b3"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "path": "vendor/addons/loaders/GLTFLoader.js",
+      "bytes": 114739,
+      "sha256": "67ac5551fdafa6e349bd80c8f8e5e39c136d6b2fb1ad647db9abb21dc86f9e4a"
+    },
+    {
+      "path": "vendor/addons/loaders/HDRLoader.js",
+      "bytes": 12456,
+      "sha256": "d7053cfc4019f520335ae07e0fe82b4ef5a66b6766e8b253d066616184995e89"
+    },
+    {
+      "path": "vendor/addons/utils/BufferGeometryUtils.js",
+      "bytes": 35539,
+      "sha256": "fda7e946b8e0b5ab39b779206589e7a1079a22eb24efb89d7223e03fdfb1f751"
+    },
+    {
+      "path": "vendor/three.core.js",
+      "bytes": 1403455,
+      "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20"
+    },
+    {
+      "path": "vendor/three.module.js",
+      "bytes": 603113,
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a"
+    }
+  ]
+}

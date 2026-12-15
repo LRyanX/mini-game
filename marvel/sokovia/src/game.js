@@ -1,0 +1,14 @@
+import {sever} from './nemesis.js';
+import {fall} from './finale.js';
+import {rescue} from './bridge.js';
+import {siege} from './siege.js';
+import {evacuation} from './city.js';
+import {train,vision} from './cradle.js';
+import {s,start} from './engine.js';
+import {awakening,rampage} from './awakening.js';
+const story=[awakening,rampage,train,vision,evacuation,siege,rescue,sever,fall];
+story.forEach((level,slot)=>level.slot=slot);
+const fight=new URLSearchParams(location.search).get('fight');
+const entry=({duel:1,birth:3,church:5,ultron:7})[fight];
+if(Number.isInteger(entry))story.splice(0,entry);
+await start(story);

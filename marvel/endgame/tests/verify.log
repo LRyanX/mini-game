@@ -1,0 +1,8 @@
+first 0 0.00 ready 100 0 1 []
+leap 0 1.35 play 100 0 1 []
+impact 0 1.78 play 100 10 1 []
+field 0 3.25 play 100 10 2 []
+lost 0 18.35 lost 0 10 5 []
+retry 0 0.00 ready 100 0 1 []
+side 0 1.77 play 100 0 1 []
+end []

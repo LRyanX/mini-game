@@ -1,0 +1,5 @@
+first 5 0.00 ready 100 0 0 []
+wrong 5 0.65 play 100 0 0 []
+reverted 5 1.17 play 100 0 0 []
+return 0 0.00 ready 100 0 1 []
+end []

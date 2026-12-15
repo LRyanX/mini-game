@@ -1,0 +1,93 @@
+a0 ready 0 3 0 0.0 Swipe to awaken Ultron
+a1 play 0 3 0 1.2 Wanda unleashes Banner’s fear
+a2 play 0 3 0 3.5 Hulk is breaking loose
+a3 play 0 3 0 5.9 Tony, deploy the Hulkbuster!
+cut1 play 1 3 0 6.6 Hulk is tracking you
+duel play 1 3 0 7.4 Hulk is tracking you
+dash play 1 3 0 9.8 Counter while he staggers
+impact0 play 1 3 0 10.5 Change direction to chain attacks
+follow0 play 1 3 0 11.2 Follow-up landed
+impact1 play 1 3 0 15.6 Change direction to chain attacks
+follow1 play 1 3 0 16.3 Follow-up landed
+impact2 play 1 3 0 20.8 Change direction to chain attacks
+follow2 play 1 3 0 21.5 Follow-up landed
+impact3 play 1 3 0 25.6 Change direction to chain attacks
+follow3 play 1 3 0 26.3 Follow-up landed
+cut2 play 2 3 0 27.2 Dodge walls and jump low barriers
+train play 2 3 0 28.0 Dodge walls and jump low barriers
+rail1 play 2 3 0 33.4 Protect the train carrying the new body
+rail2 play 2 3 0 35.3 Protect the train carrying the new body
+grab play 2 3 0 48.5 Tony prepares to upload JARVIS
+brake play 2 3 0 52.5 Slide across before you overheat
+cut3 play 3 3 0 60.7 Tap the fullest column. Get 3 in each
+tank play 3 3 0 61.4 Tap the fullest column. Get 3 in each
+block play 3 3 0 64.4 Will JARVIS become another Ultron?
+spark play 3 3 0 65.8 The Mind Stone awakens Vision
+vision play 3 3 0 67.4 The Mind Stone awakens Vision
+worthy play 3 3 0 69.9 He can block Ultron’s escape online
+thor play 3 3 0 71.3 He returns the hammer and joins the team
+cut4 play 4 3 0 71.4 Tap a district. Rescue red zones first
+city play 4 3 0 73.1 Tap a district. Rescue red zones first
+air0 play 4 3 0 75.1 Queue a stop or swipe up for lift
+air1 play 4 3 6 80.6 Queue a stop or swipe up for lift
+air2 play 4 3 8 86.7 Swipe sideways for Pietro’s help
+air3 play 4 3 12 92.7 Queue a stop or swipe up for lift
+air4 play 4 3 18 98.7 Queue a stop or swipe up for lift
+cut5 play 5 3 18 101.6 Swipe toward a drone to cause a crash
+defense play 5 3 18 102.4 Swipe toward a drone to cause a crash
+line0 play 5 3 18 102.6 Swipe toward a drone to cause a crash
+line1 play 5 3 18 105.0 Break the blue shield source first
+line2 play 5 3 18 108.5 Hulk breaks armor. Thor hits fliers
+line3 play 5 3 18 111.9 Break the blue shield source first
+line4 play 5 3 18 115.3 Break the blue shield source first
+cut6 play 6 3 18 118.3 Swipe across when the ledges align
+bridge play 6 3 18 119.1 Swipe across when the ledges align
+swing play 6 3 18 124.8 The bridge is sinking under your weight
+boy play 6 3 18 129.5 Swipe up to pick him up
+silver play 6 3 19 133.2 Pietro falls. Wanda feels it.
+cut7 play 7 3 19 136.1 Fire repulsors. Punish staggers
+enemy play 7 3 19 136.8 Fire repulsors. Punish staggers
+fight 0.7 277 attack ram 2 3
+warnram play 7 3 19 137.8 Locked! Dodge or phase through
+fight 2.5 274 attack ram 2 3
+crush play 7 3 19 139.0 Fire repulsors. Punish staggers
+phase play 7 3 19 140.8 Airborne! Use Thor to slam him down
+fight 4.2 254 attack cut 2 3
+warncut play 7 3 19 141.6 Dash over the sweeping heat ray
+hammer play 7 3 19 142.3 Unibeam charged · Tap to fire
+fight 6.4 216 attack cut 2 3
+fight 7.8 188 attack field 2 3
+warnfield play 7 3 19 144.5 Airborne! Use Thor to slam him down
+fight 9.3 188 attack field 2 3
+fight 11.0 172 attack hook 2 3
+warnhook play 7 3 19 147.7 Airborne! Use Thor to slam him down
+fight 12.5 156 attack hook 2 3
+fall play 7 3 19 149.3 Bridge down! Take to the sky
+fight 14.0 137 drop hook 2 3
+sky play 7 3 19 151.4 Unibeam charged · Tap to fire
+fight 15.5 137 attack field 2 3
+fight 17.2 137 attack field 2 3
+fight 19.1 109 attack cut 2 3
+fight 20.5 93 attack cut 2 3
+fight 22.1 71 attack ram 2 3
+fight 23.7 62 attack ram 2 3
+fight 25.1 26 attack hook 2 3
+network play 7 3 19 163.0 Vision can cut the links to the drones
+fight 26.7 0 transfer core 2 3
+fight 28.1 0 transfer core 1 3
+fight 29.5 0 transfer core 1 3
+down play 7 3 19 167.3 Mind Stone locks onto the last fragment
+strike play 7 3 19 168.3 Mind Stone locks onto the last fragment
+cut8 play 8 3 19 170.6 Drag Stark near red rocks to fire
+flight play 8 3 19 171.4 Drag Stark near red rocks to fire
+flight0 play 8 3 19 173.0 Drag Stark near red rocks to fire
+flight2 play 8 3 19 179.9 Drag Stark near red rocks to fire
+flight4 play 8 3 19 185.6 Drag Stark near red rocks to fire
+flight6 play 8 3 19 191.0 Drag Stark near red rocks to fire
+core play 8 3 19 198.3 Swipe down to strike from above
+split play 8 3 19 200.5 Break the city apart before impact
+win win 8 3 19 203.2 A new team stands guard
+won { ctx: 'running', chunks: 1080, rate: 48000 }
+again ready 0 3 0 0.0 Swipe to awaken Ultron
+logs []
+last ready 0 3 0 0.0 Swipe to awaken Ultron

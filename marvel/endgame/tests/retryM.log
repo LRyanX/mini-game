@@ -1,0 +1,31 @@
+first 1 2.08 play 100 0 0 []
+stats 0 0 0
+loss1 1 23.81 lost 0 18 0 []
+ACT 1 25.026722222223217
+take0 1 1.66 play 100 0 0 []
+1-0 1 2.11 play 100 0 0 []
+take1 1 3.21 play 100 0 0 []
+take2 1 4.51 play 100 0 0 []
+take3 1 5.96 play 100 0 0 []
+take4 1 6.61 play 100 0 0 []
+take5 1 7.66 play 100 18 0 []
+1-1 1 7.90 play 100 20 0 []
+impact-hulk-tower 1 7.90 play 100 20 0 []
+contact hulk tower 1 0 0
+take6 1 9.10 play 99 37 0 []
+take7 1 10.55 play 97 37 0 []
+impact-iron-ram 1 12.99 play 100 65 0 []
+contact iron ram 3 2 0
+take8 1 13.34 play 100 65 0 []
+1-2 1 14.40 play 99 91 0 []
+impact-web-sky 1 14.40 play 100 94 0 []
+contact web sky 3 3 0
+impact-tit-king 1 18.78 play 80 121 0 []
+contact tit king 4 3 1
+take9 1 21.61 play 78 135 0 []
+1-3 1 21.86 play 78 135 0 []
+impact-hulk-king 1 25.89 play 80 171 0 []
+contact hulk king 7 6 1
+1-4 6 0.13 play 100 171 1 []
+breakthrough 6 0.68 play 100 171 1 []
+end []

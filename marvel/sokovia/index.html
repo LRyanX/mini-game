@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Avengers · Last Flight from Sokovia</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=en07">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","./src/armor.js":"./src/armor.js?v=en07","./src/art.js":"./src/art.js?v=en07","./src/audio.js":"./src/audio.js?v=en07","./src/awakening.js":"./src/awakening.js?v=en07","./src/blast.js":"./src/blast.js?v=en07","./src/bridge.js":"./src/bridge.js?v=en07","./src/captain.js":"./src/captain.js?v=en07","./src/city.js":"./src/city.js?v=en07","./src/cradle.js":"./src/cradle.js?v=en07","./src/cuts.js":"./src/cuts.js?v=en07","./src/engine.js":"./src/engine.js?v=en07","./src/finale.js":"./src/finale.js?v=en07","./src/nemesis.js":"./src/nemesis.js?v=en07","./src/plates.js":"./src/plates.js?v=en07","./src/players.js":"./src/players.js?v=en07","./src/props.js":"./src/props.js?v=en07","./src/rigid.js":"./src/rigid.js?v=en07","./src/siege.js":"./src/siege.js?v=en07","./src/storm.js":"./src/storm.js?v=en07","./src/tempest.js":"./src/tempest.js?v=en07"}}</script></head>
+<body><main>
+<canvas aria-label="Sokovia rescue"></canvas><div id="shade"></div><div id="pass"><strong></strong><span></span></div>
+<header><div id="line"><i></i> SOKOVIA <span id="no"></span></div><h1>Age of Ultron</h1><div id="bars"></div></header>
+<button type="button" id="volume" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="on" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/><path class="off" d="M16 9L22 15M22 9L16 15"/></svg></button>
+<div id="life"></div><div id="labels"></div><div id="title"></div>
+<footer><b id="story">Stark and Banner activate global defense</b><div id="tip">Connecting to JARVIS…</div><aside></aside></footer>
+<article hidden><small></small><h2></h2><p></p><button type="button" id="again"></button></article>
+</main>
+<script type="module">
+import('./src/game.js?v=en07').catch(e=>{console.error(e);document.querySelector('#tip').textContent='Disconnected · Tap to retry';document.querySelector('main').onclick=()=>location.reload()})
+</script></body></html>

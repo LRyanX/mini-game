@@ -1,0 +1,185 @@
+{
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "assets/art-deco-skyscraper.glb",
+      "bytes": 3064872,
+      "sha256": "d29d703ff27ff61df9416587144380d9789039afcc34fa2a44c7c74c9705ce9e"
+    },
+    {
+      "path": "assets/glass-office-building.glb",
+      "bytes": 2363808,
+      "sha256": "6194cb8879e1e39743f4ae4fe0743246ec42bea68aadfa57aace5c4c88b39b9c"
+    },
+    {
+      "path": "assets/ironman.glb",
+      "bytes": 9990604,
+      "sha256": "4752a6a9b7ade8264d54d608b6db712c2793843c536ba3273203c4ce6486a6bf"
+    },
+    {
+      "path": "assets/new-york-city-building.glb",
+      "bytes": 3812396,
+      "sha256": "100147f410b6e3775eef6c9076cf871147828d1bba1cce31c60ea8e9a680f172"
+    },
+    {
+      "path": "assets/ruined-skyscraper.glb",
+      "bytes": 3905984,
+      "sha256": "c1fdcc6d830baf3a5c263ba545fe131f05eebfa83c80d648cf14aed35ca26b32"
+    },
+    {
+      "path": "assets/sky.jpg",
+      "bytes": 218460,
+      "sha256": "0c59ad515b4a82cd6cfbf425c4cf0eecb72e3703d66726312aebd4708da628a3"
+    },
+    {
+      "path": "assets/skyscraper-under-construction.glb",
+      "bytes": 3300092,
+      "sha256": "5d4d97eb1f2e4fee3c603064ea591ca445f54b9646119311308c41667e2d18c6"
+    },
+    {
+      "path": "assets/spider-man-homecoming-tech-suit.glb",
+      "bytes": 24748852,
+      "sha256": "0094305db7124423801a4c095bc3a02752d8dcd0b54c015e10d692902bc44071"
+    },
+    {
+      "path": "assets/yellow-taxi-cab.glb",
+      "bytes": 1922080,
+      "sha256": "66a228670e428c806218959c4f68c6b12568c4148f8faa79299d60f4ba2302cf"
+    },
+    {
+      "path": "index.html",
+      "bytes": 3602,
+      "sha256": "412600fe2cd02a63e86b7df435e21a14d37a696e4d2db6365b86eea584049ff8"
+    },
+    {
+      "path": "src/action.js",
+      "bytes": 7940,
+      "sha256": "311836cd3a6d36c7b8a63f9d138f58ac3e43ea7a2889ba071f4024ca352f86db"
+    },
+    {
+      "path": "src/arena-art.js",
+      "bytes": 5726,
+      "sha256": "962d4c7ca97b57f119b0016ddacdb1f6460afbe478f138ba85b1d3b56322f56a"
+    },
+    {
+      "path": "src/arena.js",
+      "bytes": 10255,
+      "sha256": "c860eef146864a9cabef0f532d1093c2382e1749b642295c8d46244d12a7def1"
+    },
+    {
+      "path": "src/armor.js",
+      "bytes": 2444,
+      "sha256": "e726e3e1e52a4c3122824f6fbf1db90ebea5887f7d16c42403be35ffd0e008d7"
+    },
+    {
+      "path": "src/art.js",
+      "bytes": 4041,
+      "sha256": "51685418f9fe55c408b001568755d055210e08ad4ba9f1d47e87746ac4799ff3"
+    },
+    {
+      "path": "src/battle.js",
+      "bytes": 2144,
+      "sha256": "2a9f0e32b76437e702e95f7ed1129cbbd9221ba77b6f56f631e638bbb1786677"
+    },
+    {
+      "path": "src/cast.js",
+      "bytes": 3802,
+      "sha256": "d00e5d6ab942d243c422858efa8da21eac230b17075253269a7950772cd1505e"
+    },
+    {
+      "path": "src/city.js",
+      "bytes": 12874,
+      "sha256": "2622f033a56ab43197f442b8213480b14566a49b73bd82b57791de277d3eaa27"
+    },
+    {
+      "path": "src/encounters.js",
+      "bytes": 2692,
+      "sha256": "3e8a114fd16880876539f6fd94af87970784635f70771c2d3f4234773576f4e5"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 5734,
+      "sha256": "bc154d743c207468b789a237a6a4168bb2fe332f143821ac675af7fffbb2394b"
+    },
+    {
+      "path": "src/invasion.js",
+      "bytes": 13949,
+      "sha256": "c76698857725a0da1aae40e4534fe42b5d8c67203ca5cb863699f47426ad060a"
+    },
+    {
+      "path": "src/levels.js",
+      "bytes": 3545,
+      "sha256": "11c6f1350c8e9fafd698ebf440db369c2717c692863c22f61b1c115b9affdf78"
+    },
+    {
+      "path": "src/mission.js",
+      "bytes": 10359,
+      "sha256": "c523750fb65f73c7d002b6422b4cb4e5e51f7283aac1586849347f4df3a22ef5"
+    },
+    {
+      "path": "src/overlay.js",
+      "bytes": 3977,
+      "sha256": "1d9a0c722c89706a2cedc816643e0ded54dc76343ee1373ffce691057c252a41"
+    },
+    {
+      "path": "src/plates.js",
+      "bytes": 1684,
+      "sha256": "5b34fac261329dfe364d4df841b980cf6e971b7ea6c4e2b0a96d4c6d59871b53"
+    },
+    {
+      "path": "src/sound.js",
+      "bytes": 7325,
+      "sha256": "074c1c1d689fdd890450ec999768a0cf37193480a56f130995c7ba90d898dd51"
+    },
+    {
+      "path": "src/street.js",
+      "bytes": 3947,
+      "sha256": "9d4467d9df260fd309a204337e501dfea9c97e95a15546947ab5e24cd7313af1"
+    },
+    {
+      "path": "src/threat-art.js",
+      "bytes": 6011,
+      "sha256": "0ca2dbb85071cf3e8fe89431e3fa13b622fe1f19fcf40b46c9cbf74a6a6073ae"
+    },
+    {
+      "path": "src/threats.js",
+      "bytes": 9553,
+      "sha256": "430cabb6fa0b1b30aadb82cd4830d52ebd6efbf2b34d4e95cdc226b2981256f6"
+    },
+    {
+      "path": "src/view.js",
+      "bytes": 5386,
+      "sha256": "d1b62fbfb4afd15b4ed9ebedf857c72758288aa715e877df151174911cd8f0c8"
+    },
+    {
+      "path": "style.css",
+      "bytes": 4998,
+      "sha256": "e9ad49f05ea6db11b0a781946d0b71118bc5d2cfa7e26ab6d989f71f9fe4d6d8"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "path": "vendor/addons/loaders/GLTFLoader.js",
+      "bytes": 114739,
+      "sha256": "67ac5551fdafa6e349bd80c8f8e5e39c136d6b2fb1ad647db9abb21dc86f9e4a"
+    },
+    {
+      "path": "vendor/addons/utils/BufferGeometryUtils.js",
+      "bytes": 35539,
+      "sha256": "fda7e946b8e0b5ab39b779206589e7a1079a22eb24efb89d7223e03fdfb1f751"
+    },
+    {
+      "path": "vendor/three.core.js",
+      "bytes": 1403455,
+      "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20"
+    },
+    {
+      "path": "vendor/three.module.js",
+      "bytes": 603113,
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a"
+    }
+  ]
+}

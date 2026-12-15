@@ -1,0 +1,93 @@
+a0 ready 0 3 0 0.0 滑动唤醒奥创
+a1 play 0 3 0 1.1 旺达让班纳陷入恐惧
+a2 play 0 3 0 3.5 浩克正在挣脱控制
+a3 play 0 3 0 5.9 托尼，启动反浩克装甲！
+cut1 play 1 3 0 6.5 浩克正盯着你
+duel play 1 3 0 7.3 浩克正盯着你
+dash play 1 3 0 9.5 浩克正盯着你
+impact0 play 1 3 0 10.4 变向衔接追击
+follow0 play 1 3 0 11.1 追击已接上
+impact1 play 1 3 0 15.5 变向衔接追击
+follow1 play 1 3 0 16.1 追击已接上
+impact2 play 1 3 0 20.5 变向衔接追击
+follow2 play 1 3 0 21.2 追击已接上
+impact3 play 1 3 0 25.3 变向衔接追击
+follow3 play 1 3 0 26.0 追击已接上
+cut2 play 2 3 0 26.8 绕过断墙，跃过低矮障碍
+train play 2 3 0 27.5 绕过断墙，跃过低矮障碍
+rail1 play 2 3 0 32.9 护住载有新躯体的列车
+rail2 play 2 3 0 34.8 护住载有新躯体的列车
+grab play 2 3 0 47.9 托尼准备上传贾维斯
+brake play 2 3 0 52.2 热度快满时，滑到另一侧散热
+cut3 play 3 3 0 60.3 点电量最多的柱子，让每柱都有 3 格
+tank play 3 3 0 61.0 点电量最多的柱子，让每柱都有 3 格
+block play 3 3 0 63.8 贾维斯会成为下一个奥创吗？
+spark play 3 3 0 65.3 心灵宝石赋予幻视新的意识
+vision play 3 3 0 66.9 心灵宝石赋予幻视新的意识
+worthy play 3 3 0 69.3 他能阻止奥创在网络中逃走
+thor play 3 3 0 70.8 他把锤子交还给索尔，加入复仇者联盟
+cut4 play 4 3 0 70.9 点街区派直升机，先接快坠落的人
+city play 4 3 0 72.4 点街区派直升机，先接快坠落的人
+air0 play 4 3 0 74.6 可点下一站，或上滑托住危楼
+air1 play 4 3 6 80.3 可点下一站，或上滑托住危楼
+air2 play 4 3 8 86.3 横滑让快银加速接人
+air3 play 4 3 12 92.3 可点下一站，或上滑托住危楼
+air4 play 4 3 18 98.2 可点下一站，或上滑托住危楼
+cut5 play 5 3 18 100.9 朝另一架敌机横滑，让它们相撞
+defense play 5 3 18 101.6 朝另一架敌机横滑，让它们相撞
+line0 play 5 3 18 101.8 朝另一架敌机横滑，让它们相撞
+line1 play 5 3 18 104.3 优先破坏蓝色护盾源
+line2 play 5 3 18 107.6 浩克破甲，雷神截击空中目标
+line3 play 5 3 18 110.9 优先破坏蓝色护盾源
+line4 play 5 3 18 115.1 优先破坏蓝色护盾源
+cut6 play 6 3 18 118.2 向对岸横滑摆荡，注意高低落差
+bridge play 6 3 18 118.9 向对岸横滑摆荡，注意高低落差
+swing play 6 3 18 124.5 抓钩承重，桥面正在下沉
+boy play 6 3 18 129.3 上滑抱起孩子
+silver play 6 3 19 133.0 皮特罗牺牲了。旺达感受到了。
+cut7 play 7 3 19 135.8 掌心炮压制，抓住失衡追击
+enemy play 7 3 19 136.5 掌心炮压制，抓住失衡追击
+fight 0.7 277 attack ram 2 3
+warnram play 7 3 19 137.5 已锁定 · 闪开或让幻视穿透
+fight 2.5 274 attack ram 2 3
+crush play 7 3 19 138.7 掌心炮压制，抓住失衡追击
+phase play 7 3 19 140.5 浮空破绽 · 雷击能把他砸下来
+fight 4.2 254 attack cut 2 3
+warncut play 7 3 19 141.2 浮空破绽 · 雷击能把他砸下来
+hammer play 7 3 19 141.9 胸炮已充满 · 轻点发射
+fight 6.2 216 attack cut 2 3
+fight 7.7 188 attack field 2 3
+warnfield play 7 3 19 144.2 浮空破绽 · 雷击能把他砸下来
+fight 9.2 188 attack field 2 3
+fight 10.7 172 attack hook 2 3
+warnhook play 7 3 19 147.4 浮空破绽 · 雷击能把他砸下来
+fight 12.2 156 attack hook 2 3
+fall play 7 3 19 149.0 桥断了，转入空战
+fight 13.7 137 drop hook 2 3
+sky play 7 3 19 151.1 胸炮已充满 · 轻点发射
+fight 15.5 137 attack field 2 3
+fight 17.2 137 attack field 2 3
+fight 18.9 109 attack cut 2 3
+fight 20.4 93 attack cut 2 3
+fight 22.0 71 attack ram 2 3
+fight 23.5 62 attack ram 2 3
+fight 25.0 26 attack hook 2 3
+fight 26.4 17 attack hook 2 3
+network play 7 3 19 162.7 幻视能切断奥创和分身的连接
+fight 27.8 0 transfer core 1 3
+fight 29.3 0 transfer core 1 3
+down play 7 3 19 166.8 心灵宝石锁定最后的意识碎片
+strike play 7 3 19 167.9 心灵宝石锁定最后的意识碎片
+cut8 play 8 3 19 170.2 拖动钢铁侠靠近红石，掌心炮自动开火
+flight play 8 3 19 170.9 拖动钢铁侠靠近红石，掌心炮自动开火
+flight0 play 8 3 19 172.5 拖动钢铁侠靠近红石，掌心炮自动开火
+flight2 play 8 3 19 179.5 拖动钢铁侠靠近红石，掌心炮自动开火
+flight4 play 8 3 19 185.0 拖动钢铁侠靠近红石，掌心炮自动开火
+flight6 play 8 3 19 190.6 拖动钢铁侠靠近红石，掌心炮自动开火
+core play 8 3 19 197.9 下滑挥锤，从上方击碎核心
+split play 8 3 19 200.0 赶在撞地前，让整座城市在空中解体
+win win 8 3 19 202.7 新的队伍守护地球
+won { ctx: 'running', chunks: 1234, rate: 48000 }
+again ready 0 3 0 0.0 滑动唤醒奥创
+logs []
+last ready 0 3 0 0.0 滑动唤醒奥创

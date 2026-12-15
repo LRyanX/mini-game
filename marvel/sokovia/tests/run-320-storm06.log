@@ -1,0 +1,42 @@
+lost lost 0 0 0 9.9 磁场偏转炮火，雷电能过载
+retry ready 0 3 0 9.9 横滑闪过冲撞，借力撞断桥墩
+enemy ready 0 3 0 9.9 横滑闪过冲撞，借力撞断桥墩
+fight 0.4 274 attack ram 2 3
+warnram play 0 3 0 11.5 已锁定 · 闪开或让幻视穿透
+fight 1.9 271 attack ram 2 3
+crush play 0 3 0 12.7 掌心炮压制，抓住失衡追击
+fight 3.4 251 attack ram 2 3
+phase play 0 3 0 14.4 浮空破绽 · 雷击能把他砸下来
+warncut play 0 3 0 15.1 浮空破绽 · 雷击能把他砸下来
+hammer play 0 3 0 15.3 热射线横扫 · 冲刺跃过红光
+fight 5.3 217 attack cut 2 3
+fight 6.8 198 attack cut 2 3
+warnfield play 0 3 0 18.2 浮空破绽 · 雷击能把他砸下来
+fight 8.5 189 attack field 2 3
+fight 10.2 160 attack field 2 3
+fall play 0 3 0 21.1 桥断了，转入空战
+fight 11.6 148 drop hook 2 3
+fight 13.0 148 drop hook 2 3
+sky play 0 3 0 23.2 胸炮已充满 · 轻点发射
+fight 14.5 148 attack field 2 3
+fight 16.1 120 attack field 2 3
+fight 17.6 108 attack cut 2 3
+fight 19.1 89 attack cut 2 3
+fight 20.8 74 attack ram 2 3
+fight 22.2 45 attack ram 2 3
+warnhook play 0 3 0 33.1 已锁定 · 闪开或让幻视穿透
+fight 23.9 38 attack hook 2 3
+fight 25.5 10 attack field 2 3
+network play 0 3 0 35.7 幻视能切断奥创和分身的连接
+fight 27.0 0 transfer core 2 3
+fight 28.5 0 transfer core 2 3
+warncore play 0 3 0 40.0 幻视能切断奥创和分身的连接
+fight 30.2 0 transfer core 2 3
+fight 31.7 0 transfer core 2 2
+fight 33.2 0 transfer core 1 2
+fight 35.0 0 transfer core 1 2
+down play 0 2 0 45.4 心灵宝石锁定最后的意识碎片
+strike play 0 2 0 46.3 心灵宝石锁定最后的意识碎片
+after play 1 3 0 49.3 拖动钢铁侠靠近红石，掌心炮自动开火
+logs []
+last play 1 3 0 49.5 拖动钢铁侠靠近红石，掌心炮自动开火

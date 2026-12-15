@@ -1,0 +1,270 @@
+{
+  "entry": "index.html",
+  "files": [
+    {
+      "path": "assets/art-deco-skyscraper.glb",
+      "bytes": 3064872,
+      "sha256": "d29d703ff27ff61df9416587144380d9789039afcc34fa2a44c7c74c9705ce9e"
+    },
+    {
+      "path": "assets/asphalt.jpg",
+      "bytes": 731707,
+      "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+    },
+    {
+      "path": "assets/axe.png",
+      "bytes": 253152,
+      "sha256": "65405790904fbf624e3781968b1a927bca9c78bbf26c9a0a483f658d6d2b75c3"
+    },
+    {
+      "path": "assets/buck.png",
+      "bytes": 1297058,
+      "sha256": "532116bed36b7ba328dd4ae296582577d95ebd49a8478e7080b775e3d91b8f3d"
+    },
+    {
+      "path": "assets/cast.bin",
+      "bytes": 3080520,
+      "sha256": "d0ab98dadf45660a0a7554078add1496aa4955c595863ef26b1034413bfc262c"
+    },
+    {
+      "path": "assets/cast.json",
+      "bytes": 726,
+      "sha256": "a25b527dc427593902c77462558c57c054a66cf413f8f7d4023046ac881dcae4"
+    },
+    {
+      "path": "assets/catB.png",
+      "bytes": 93057,
+      "sha256": "e727d3edc66cc18df118fa5e2671dc48618a75336fc3d54da5d2d816e38713dd"
+    },
+    {
+      "path": "assets/docB.png",
+      "bytes": 117267,
+      "sha256": "50a1170470b1c81aa812395295e0f7d7a8c4caf99a1721a1a8f3bba4f1e15dab"
+    },
+    {
+      "path": "assets/draxB.png",
+      "bytes": 124037,
+      "sha256": "88dc4e1f593470d42917fa5e60436f8602098851158067c7b093821250dc304d"
+    },
+    {
+      "path": "assets/foxB.png",
+      "bytes": 125080,
+      "sha256": "ab59b180b62ee9417a9abc33a7483930f4099728e8f1bfafb7d3cf7f6cb23134"
+    },
+    {
+      "path": "assets/hulk.png",
+      "bytes": 109733,
+      "sha256": "347a51b8ed2858032591b35372508cbee28092a789a1d6c406dffc07131bf6e2"
+    },
+    {
+      "path": "assets/iron1.png",
+      "bytes": 272960,
+      "sha256": "0d1aa892274caa64dfaea908999602d51722af4923aff09357a27684056e2ca1"
+    },
+    {
+      "path": "assets/metal_plate_02_Diffuse.jpg",
+      "bytes": 625917,
+      "sha256": "6e80877d0e9d5973d96298c6091df7ace906b0a6760afc4f3592e4855f3f1d4c"
+    },
+    {
+      "path": "assets/metal_plate_02_nor_gl.jpg",
+      "bytes": 183264,
+      "sha256": "58736fbb8aa4fc6690cf8152b174db65caf22a766375b625fb0087e1bc955bc7"
+    },
+    {
+      "path": "assets/mossy_sandstone_Diffuse.jpg",
+      "bytes": 764526,
+      "sha256": "61ccd3b5ec1f8d27ceee79bef9ced8064c7555570ea53d86ebac35fc337e2997"
+    },
+    {
+      "path": "assets/mossy_sandstone_nor_gl.jpg",
+      "bytes": 1060228,
+      "sha256": "67911c1de7fb7f5e2a98ec72ce7f77eaa15941a724e3ceeb2080966f7ebfcb3e"
+    },
+    {
+      "path": "assets/new-york-city-building.glb",
+      "bytes": 3812396,
+      "sha256": "100147f410b6e3775eef6c9076cf871147828d1bba1cce31c60ea8e9a680f172"
+    },
+    {
+      "path": "assets/quillB.png",
+      "bytes": 103098,
+      "sha256": "75c09d8114f7da68ca31358cfd74ae07c7a40ee4dc234dfc32da5552fc25fe26"
+    },
+    {
+      "path": "assets/rhodesB.png",
+      "bytes": 111711,
+      "sha256": "b2b59961e76df347755d8055b81e501d40ccc8f1cfeda9ad17935d2d73daf7ba"
+    },
+    {
+      "path": "assets/rock.jpg",
+      "bytes": 927082,
+      "sha256": "ea48e0e47ad42c8bd312476178b1248ec66f0eb19156a26a1c222f2a40caaf2d"
+    },
+    {
+      "path": "assets/rocky_terrain_03_Diffuse.jpg",
+      "bytes": 957745,
+      "sha256": "b709a65f0881010ab8e4bef10a86948534bcf59b0d84eda3cc46950a6f4f8365"
+    },
+    {
+      "path": "assets/rocky_terrain_03_nor_gl.jpg",
+      "bytes": 1229865,
+      "sha256": "3978e3a3ec0dbe0703f9a339b58e881ff010e67dbe18e480937db28327155337"
+    },
+    {
+      "path": "assets/sky.jpg",
+      "bytes": 998316,
+      "sha256": "24343d463e11889afe9f1924928db98185ac5933c50d658593445d906614a7af"
+    },
+    {
+      "path": "assets/thor.png",
+      "bytes": 126970,
+      "sha256": "23c46e109f729e36527c6a59a5888080ec4f9e0bc6892076185c4860078bc29c"
+    },
+    {
+      "path": "assets/tit1.png",
+      "bytes": 246575,
+      "sha256": "d7eb0db43e2622c86c5416fdab36e2318a1bf87cc2f96a51c1c4f4905866dfdf"
+    },
+    {
+      "path": "assets/tit2.png",
+      "bytes": 219287,
+      "sha256": "3f8cbdc8f9d3a00202da88bea6187baee2c2ffcd58762a7be455d9faf8b2ad30"
+    },
+    {
+      "path": "assets/treeB.png",
+      "bytes": 133123,
+      "sha256": "3b2a43e8f6ea89cf3d7bc927d2c9a2a4cc9bf47dda9811c55ebf7513f819e311"
+    },
+    {
+      "path": "assets/vision.png",
+      "bytes": 115735,
+      "sha256": "32957ee7944b9ffa99f7dae5d9a9954fae238bc1cd215a428e3832e2c0f7f98b"
+    },
+    {
+      "path": "assets/web1.png",
+      "bytes": 230179,
+      "sha256": "e5b23556a9203957413d7dedfd37e6acb462282403362c7be2c64922009d5804"
+    },
+    {
+      "path": "assets/web2.png",
+      "bytes": 54455,
+      "sha256": "1332cfbad95ff557e63ae48230bc45be4e649208665f025e46ca88ce5dbfabbb"
+    },
+    {
+      "path": "assets/wingB.png",
+      "bytes": 109943,
+      "sha256": "0a6b525f80c4ad465021ff57ba2cd4e3a65bef12a6878283f0a74c9468b46673"
+    },
+    {
+      "path": "assets/wongB.png",
+      "bytes": 85827,
+      "sha256": "c88e071003f672f140771804c41f2866522716c958719fa8a709ecdb62f8edc1"
+    },
+    {
+      "path": "assets/yellow-taxi-cab.glb",
+      "bytes": 1922080,
+      "sha256": "66a228670e428c806218959c4f68c6b12568c4148f8faa79299d60f4ba2302cf"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1437,
+      "sha256": "7b242f505cd3f2feceef16bb841999dc5bdf4be98850afc468bfc22a08233bcd"
+    },
+    {
+      "path": "src/art.js",
+      "bytes": 4066,
+      "sha256": "db15ecef04e069206ccc26733e6c0d9a41bdd284b964c4272901f13e9c34ab41"
+    },
+    {
+      "path": "src/audio.js",
+      "bytes": 6927,
+      "sha256": "669d48445eb73ab382e2239e6b18665ee8a4b9b02f3a6e162114d373885c8462"
+    },
+    {
+      "path": "src/battle.js",
+      "bytes": 24719,
+      "sha256": "9854b7d6cf0033d91b330502f8165efb37ba7f786e346fdc9f5fe086979f65a7"
+    },
+    {
+      "path": "src/blast.js",
+      "bytes": 1284,
+      "sha256": "98c9802a0a0a4ccbff2db3d3b7e85c2cbacf9b8a82894882e040dc30d3e996c7"
+    },
+    {
+      "path": "src/district.js",
+      "bytes": 12772,
+      "sha256": "a71cd3191dc7ffc75ba9a3d58a18920591aeddb6015c2f5605976cf119e8c147"
+    },
+    {
+      "path": "src/ensemble.js",
+      "bytes": 10245,
+      "sha256": "d61154d4bda57f65c05c7d49eaa11d8b2ab48aa9904acda11b530c219d8dfbf1"
+    },
+    {
+      "path": "src/game.js",
+      "bytes": 30899,
+      "sha256": "0c9b763332f56ce9c39dbc618c98607f359560055a01e24d22cb4deea0dc8c5e"
+    },
+    {
+      "path": "src/land.js",
+      "bytes": 4860,
+      "sha256": "6df8cbedc7a79ce052fe7baab83614da1ea2f85e524dbd63f2bc170734b0c8de"
+    },
+    {
+      "path": "src/melee.js",
+      "bytes": 9586,
+      "sha256": "1d35522fc403aa814b1f338f6e78932b5dfc839090dd7cb192727839aebd4a6e"
+    },
+    {
+      "path": "src/spectacle.js",
+      "bytes": 9164,
+      "sha256": "7f9b12463e0b68f6d4428774d03256d0a119e805407f0d074843d23aaf8f4c54"
+    },
+    {
+      "path": "src/storm.js",
+      "bytes": 6576,
+      "sha256": "b50ee12b7fb08b01c5d44317aae6e234818c92e0cfd7ec5262e0d935a6acb8fd"
+    },
+    {
+      "path": "src/tactics.js",
+      "bytes": 3199,
+      "sha256": "ccd26233bfbc50dd3718beb47c611299694620f3a8ccd0f750497a6b2888c918"
+    },
+    {
+      "path": "src/world.js",
+      "bytes": 5357,
+      "sha256": "d479e8d0ab4e39a53edfb9b15fc8f10a009480a98e913e735a3ba0740d4d2eb9"
+    },
+    {
+      "path": "style.css",
+      "bytes": 8252,
+      "sha256": "326d7420b19f46160e0852956499529abd1c627f3ecbe4b347e42f15f3746680"
+    },
+    {
+      "path": "vendor/LICENSE",
+      "bytes": 1081,
+      "sha256": "bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"
+    },
+    {
+      "path": "vendor/addons/loaders/GLTFLoader.js",
+      "bytes": 114739,
+      "sha256": "67ac5551fdafa6e349bd80c8f8e5e39c136d6b2fb1ad647db9abb21dc86f9e4a"
+    },
+    {
+      "path": "vendor/addons/utils/BufferGeometryUtils.js",
+      "bytes": 35539,
+      "sha256": "fda7e946b8e0b5ab39b779206589e7a1079a22eb24efb89d7223e03fdfb1f751"
+    },
+    {
+      "path": "vendor/three.core.js",
+      "bytes": 1403455,
+      "sha256": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20"
+    },
+    {
+      "path": "vendor/three.module.js",
+      "bytes": 603113,
+      "sha256": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a"
+    }
+  ]
+}
