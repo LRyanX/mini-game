@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Canyon Air</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover,user-scalable=no">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=en-release">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body><main tabindex="0">
+<canvas id="screen"></canvas><canvas id="overlay"></canvas>
+<header><div id="brand"></div><button id="camera" aria-label="Switch camera"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg></button><button id="sound" aria-label="Mute or unmute audio"></button><button id="pause" aria-label="Pause">Ⅱ</button></header>
+<div id="line"><i></i></div>
+<section id="data"><div><small id="goal"></small><b id="result"></b></div><div style="text-align:right"><small id="stage"></small><b id="timer">0.000</b></div></section>
+<div id="alert" aria-live="polite"></div>
+<div id="formatProgress"></div>
+<div id="advice" hidden></div>
+<div id="raceMoment" aria-hidden="true" hidden><span></span></div>
+<div id="lesson" hidden>
+ <div id="lessonCaption" aria-live="polite"></div>
+ <div id="lessonActions">
+  <button id="lessonWatch" type="button"></button>
+  <a id="lessonDrive"></a>
+ </div>
+</div>
+<div id="lessonLeft" class="lesson-touch" aria-hidden="true" hidden>1</div>
+<div id="lessonRight" class="lesson-touch" aria-hidden="true" hidden>2</div>
+<div id="footer">
+<div id="intro"><div id="model"></div><strong id="name"></strong><p id="hint"></p></div>
+<div id="controls" aria-label="Driving controls">
+  <div id="steering" aria-label="Turn the steering wheel">
+    <div id="wheelFace" aria-hidden="true">
+      <div class="wheel-inlay"></div>
+      <div class="wheel-spokes"></div>
+      <div class="wheel-hub"></div>
+    </div>
+  </div>
+  <div id="pedals">
+    <div id="aux" hidden><div><span id="aux-label"></span><b id="aux-value"></b></div><div id="aux-track"><i></i></div></div>
+    <div id="pedal-row">
+      <button id="brake" type="button">Brake</button>
+      <button id="handbrake" type="button">Drift</button>
+      <button id="boost" type="button" hidden>Boost</button>
+      <button id="shift" type="button" hidden>Hold to start</button>
+    </div>
+  </div>
+</div>
+<div id="desktopKeys" hidden aria-label="Keyboard controls"></div>
+<div id="dial"><div id="tach"><i></i><em></em></div>
+<div id="metrics"><b id="speed"></b><small>km/h</small><span id="gear"></span><div id="readouts"><div id="status"></div><div id="damageReadout" hidden></div></div></div></div></div>
+<div id="modal" hidden><div id="card"><small id="subtitle"></small><h2 id="verdict"></h2><p id="stats"></p><button id="resume">Resume</button><button id="retry">Retry</button><div id="mix"><button type="button" id="music">Music on</button><button type="button" id="effects">Effects on</button><button type="button" id="vibration" hidden>Vibration on</button></div><a id="language" href="./" hidden>English</a><a id="credits" href="CREDITS.txt" target="_blank">Asset credits ↗</a></div></div>
+<div id="load"><b id="loadingText">Loading track</b><progress></progress></div>
+</main><script type="module" src="main.js?v=en-release"></script></body></html>

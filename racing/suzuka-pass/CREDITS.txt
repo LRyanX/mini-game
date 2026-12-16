@@ -1,0 +1,15 @@
+Route centreline adapted from Tomislav Bacinger, MIT (see tracks.LICENSE) https://github.com/bacinger/f1-circuits
+
+Elevation, widths, buildings, surroundings and handling are artistic approximations. No game assets or telemetry from GT7.
+
+Poly Haven (CC0)  /  Andreas Mischok https://polyhaven.com/a/alps_field  /  Rob Tuytel https://polyhaven.com/a/asphalt_02
+
+Original synthesised race music and vehicle effects in audio.js.
+
+Three.js MIT (vendor/LICENSE)
+
+Artist assets via Objaverse by AllenAI https://huggingface.co/datasets/allenai/objaverse (ODC-By 1.0). Individual credits below. Changes: runtime colour, material, scaling and animation.
+
+Free Koenigsegg Gemera / 592818 (https://sketchfab.com/592818) / https://sketchfab.com/3d-models/free-koenigsegg-gemera-6bd44cb843d043f5996a707ef94da480 / CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+McLaren senna / hartwelkisaka (https://sketchfab.com/hartwelkisaka) / https://sketchfab.com/3d-models/mclaren-senna-f3ada11a4618463cac2e082c008cc340 / CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

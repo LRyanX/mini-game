@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limited Edition Sprint Series</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#0d1016;color:#fff;font-family:Arial,"PingFang SC",sans-serif;margin:0 auto;width:min(94%,1480px);padding:7vh 0}
+header{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid #333b49;padding-bottom:24px;margin-bottom:32px;flex-wrap:wrap}
+h1{margin:12px 0 5px;font-size:clamp(31px,4.4vw,70px);letter-spacing:-.03em;font-style:italic}
+b,em,small{font-weight:750;letter-spacing:1px;font-size:12px}b{color:#ff784e}p,footer{color:#b0b7c1;line-height:1.65;font-size:14px;margin:7px 0}
+main{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+a{color:#fff;text-decoration:none}
+article{background:#191f29;transition:transform .2s;border-top:3px solid var(--c);height:100%;display:flex;flex-direction:column}
+a:hover article{transform:translateY(-5px)}
+img{width:100%;aspect-ratio:1/1.12;object-fit:cover;object-position:center 42%;display:block}
+section{padding:20px;flex:1;display:flex;flex-direction:column}
+h2{font-style:italic;margin:11px 0 6px;font-size:25px}
+small{font-style:italic;color:var(--c)}
+section p{margin-bottom:21px}em{margin-top:auto;padding-top:14px;border-top:1px solid #484e59;display:flex;justify-content:space-between}span{color:var(--c)}
+footer{margin-top:24px;font-size:12px}header a{border:1px solid #565f71;padding:11px 16px;font-size:13px}header a:hover{background:#222c39}nav{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1050px){main{grid-template-columns:repeat(3,1fr)}}@media(max-width:660px){body{width:90%;padding-top:32px}main{grid-template-columns:1fr}img{aspect-ratio:1.4;object-position:50% 54%}header a{margin-top:14px}}
+</style></head>
+<body><header><div><h1>Limited Edition Sprint Series</h1><p>Five short events. Draft past rivals, chase a ghost, flip over canyons, survive a demolition derby, and time your shifts.</p></div><nav><a href="racing-en.zip" download hidden>Download the playable pack　↓</a></nav></header>
+<main></main><footer>Three adapted circuits and two original venues. Asset credits are available in the pause menu.</footer>
+<script type="module">
+import { english,choose,copy } from './suzuka-pass/locale.js?v=en-release'
+if(!english){
+ document.documentElement.lang='zh-CN'
+ document.title='限量超跑 · 五站挑战'
+ document.querySelector('h1').textContent=document.title
+ document.querySelector('header p').textContent='每局约 1–2 分钟。尾流超车、分段追时、峡谷空翻、赛车破坏和升挡对决。'
+ document.querySelector('footer').textContent='三条实地赛道经过游戏化改编。空轨特技和撞击竞技场采用原创场地。'
+}
+const download=document.querySelector('a[download]')
+if(download)fetch(download.href,{method:'HEAD'}).then(response=>{download.hidden=!response.ok}).catch(()=>{})
+const tracks=['铃鹿','斯帕','峡谷','破坏赛','蒙扎']
+fetch('games.json?v=en-release').then(r=>r.json()).then(games=>{
+ for(let c of games){
+ let i=c.mode,a=document.createElement('a')
+ a.href=c.slug+'/'+(english?'':'?lang=zh');a.style.setProperty('--c',c.color)
+ const track=choose(tracks[i],['Suzuka','Spa','Canyon','Derby','Monza'][i])
+ const length=c.derby?choose('6 辆赛车','6 cars'):(c.length/1000).toFixed(2)+' KM'
+ a.innerHTML='<article><img alt="'+c.model+'" src="screens/'+i+'.png?v=en-release"><section><small>'+track+'　·　'+length+'</small><h2>'+choose(c.title,c.en)+'</h2><strong>'+c.model+'</strong><p>'+choose(c.hint,copy[i].teaser)+'</p><em>'+choose('进入赛道','Play')+' <span>↗</span></em></section></article>'
+ document.querySelector('main').append(a)
+ }
+})
+</script></body></html>

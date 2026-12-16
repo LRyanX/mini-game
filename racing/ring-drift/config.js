@@ -1,0 +1,1 @@
+export default {"mode": 3, "title": "撞击竞技场", "en": "Impact Arena", "slug": "ring-drift", "start": 0, "length": 105, "car": "gemera", "model": "Koenigsegg Gemera", "color": "#ffb54f", "mission": "击毁两辆车并活到最后", "hint": "绕到对手侧面按冲撞。至少击毁两辆，活到最后。倒计时结束时按击毁数决胜。", "goal": 2, "derby": true, "track": "Impact Arena", "points": []}

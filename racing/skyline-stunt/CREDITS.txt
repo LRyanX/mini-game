@@ -1,0 +1,13 @@
+Original Canyon Air layout, bridge geometry, markers and terrain.
+
+Poly Haven (CC0) / Sergej Majboroda https://polyhaven.com/a/quarry_04 / Rob Tuytel https://polyhaven.com/a/asphalt_02
+
+Poly Haven (CC0) / Dario Barresi and Greg Zaal https://polyhaven.com/a/rock_face / Rohit Seervi https://polyhaven.com/a/red_sand
+
+Original synthesised race music and vehicle effects in audio.js.
+
+Three.js MIT (vendor/LICENSE)
+
+Artist assets via Objaverse by AllenAI https://huggingface.co/datasets/allenai/objaverse (ODC-By 1.0). Individual credits below. Changes: runtime colour, material, scaling and animation.
+
+Bugatti Centodieci / 592818 (https://sketchfab.com/592818) / https://sketchfab.com/3d-models/bugatti-centodieci-d94fb13604af437980a080951612310b / CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

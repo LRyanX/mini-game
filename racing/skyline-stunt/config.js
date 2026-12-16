@@ -1,0 +1,1 @@
+export default {"mode": 2, "title": "空轨特技", "en": "Canyon Air", "slug": "skyline-stunt", "start": 0, "length": 2560, "car": "cento", "model": "Bugatti Centodieci", "color": "#78ecdc", "mission": "完成三次特技落地", "hint": "冲上跳台。空中转方向盘横滚，或按空翻。落地前按稳姿回正。", "goal": 3, "stunt": true, "track": "Canyon Air", "points": []}

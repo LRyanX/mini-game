@@ -1,0 +1,13 @@
+Route centreline adapted from Tomislav Bacinger, MIT (see tracks.LICENSE) https://github.com/bacinger/f1-circuits
+
+Elevation, widths, buildings, surroundings and handling are artistic approximations. No game assets or telemetry from GT7.
+
+Poly Haven (CC0)  /  Greg Zaal https://polyhaven.com/a/victoria_curve_02  /  Rob Tuytel https://polyhaven.com/a/asphalt_02
+
+Original synthesised race music and vehicle effects in audio.js.
+
+Three.js MIT (vendor/LICENSE)
+
+Artist assets via Objaverse by AllenAI https://huggingface.co/datasets/allenai/objaverse (ODC-By 1.0). Individual credits below. Changes: runtime colour, material, scaling and animation.
+
+Lamborghini Centenario LP-770 Baby Blue SDC / SDC PERFORMANCE™️ (https://sketchfab.com/3Duae) / https://sketchfab.com/3d-models/lamborghini-centenario-lp-770-baby-blue-sdc-f15037dd5fcd4f09b13fb9f2ce9e21cc / CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

@@ -96,3 +96,16 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Lodestone Mine](treasure-hunt/lodestone-mine/) | Push and pull a metal key across a magnetic rail to unlock a mine vault | Sort the ore by whether a magnet can pull it | Turn the contacts to bridge the live circuit |
 | [Gearwood Canopy](treasure-hunt/gearwood-canopy/) | Read spindle marks and physically fit the right gear sizes into a canopy lift | Fit planks to gaps and reinforce the long span | Trim the glider against the wind and reach the ledge |
 | [Footprint Tomb](treasure-hunt/footprint-tomb/) | Read engraved coordinates and cross neighboring stone tiles along safe routes | Rotate the three glyphs into their carved sockets | Cross each slab while its spikes retract |
+
+
+## Limited Edition Sprint Series
+
+[Open the racing brief and desktop or phone controls](racing/)
+
+| Game | Challenge |
+| --- | --- |
+| [Suzuka Rush](racing/suzuka-pass/) | Draft, pull out, and boost past rivals. |
+| [Eau Rouge Attack](racing/spa-attack/) | Beat the blue ghost in two sectors and on total time. |
+| [Canyon Air](racing/skyline-stunt/) | Flip over canyon gaps and land on offset bridges. |
+| [Impact Arena](racing/ring-drift/) | Wreck rivals and survive a shrinking demolition arena. |
+| [Monza Launch](racing/monza-launch/) | Release on green, time clean shifts, and win the sprint. |
