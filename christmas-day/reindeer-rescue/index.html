@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172840">
+  <title>Christmas Eve Reindeer Rescue</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="Christmas Eve Reindeer Rescue">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div id="drive" role="region" aria-label="Drag to drive and release to slow"></div>
+    <header class="hud">
+      <div class="status">
+        <h1>Christmas Eve Reindeer Rescue</h1>
+        <p id="objective">Slow down near a reindeer to attach</p>
+        <div class="stats"><span id="tally" aria-label="Reindeer rescued">0 / 3</span><span id="clock" aria-label="Time remaining">2:00</span></div>
+        <div id="tension" class="tension" hidden>
+          <span>Rope</span><meter id="pull" min="0" max="1" value="0" optimum=".26" low=".57" high=".80" aria-label="Rope tension"></meter>
+        </div>
+      </div>
+      <div class="tools">
+        <button id="sound" aria-label="Mute" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="on" d="M15 8a5.5 5.5 0 0 1 0 8m3-11a9.5 9.5 0 0 1 0 14"/><path class="off" d="m16 9 5 6m0-6-5 6"/></svg>
+        </button>
+        <button id="full" aria-label="Fullscreen" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="target" class="target" hidden><span id="direction" aria-hidden="true">✦</span><span id="target-name"></span></div>
+    <div id="stick" class="stick"><i></i></div>
+    <button id="winch" class="winch" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h7l4 8h7m-6-11 4 3-4 3m-6 2-4 3 4 3M15 8h5M4 16h5"/></svg>
+      <span id="winch-label">Pay out rope</span>
+    </button>
+    <p id="drive-hint" class="drive-hint">Drag to drive · Release to slow</p>
+    <p id="toast" class="toast" role="status" hidden></p>
+    <section id="load" class="overlay"><p id="loading">Preparing the sleigh…</p><button id="reload" type="button" hidden>Try again</button></section>
+    <section id="end" class="overlay overlay-result" hidden aria-labelledby="ending-title">
+      <div class="card"><div class="end-star" aria-hidden="true">✦</div><h2 id="ending-title"></h2><p id="summary"></p><button id="replay" type="button">Play again</button></div>
+    </section>
+  </main>
+</body>
+</html>

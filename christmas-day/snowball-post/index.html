@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#265970">
+  <title>Snowball Post</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main id="game" aria-label="Snowball Post">
+  <canvas id="world" aria-label="3D delivery route through a snowy village"></canvas>
+  <div class="shade-frame" aria-hidden="true"></div>
+  <header class="top">
+    <div><p class="label">Christmas Morning</p><h1>Snowball Post</h1></div>
+    <button id="sound" type="button" aria-label="Mute sound" aria-pressed="false">♪</button>
+    <div class="status">
+      <div id="post" role="progressbar" aria-label="Gifts delivered" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <span>🎁</span><span>🎁</span><span>🎁</span><span>🎁</span><span>🎁</span>
+      </div>
+      <div class="objective"><b id="goal">Deliver 5 gifts</b><span id="clock" aria-label="Time remaining">2:00</span></div>
+    </div>
+  </header>
+  <div id="callout" role="status" aria-live="polite" hidden></div>
+  <div id="goal-tag" aria-hidden="true" hidden><span></span><b></b></div>
+  <div id="route-left" class="route-tag" aria-hidden="true" hidden><i></i><b></b></div>
+  <div id="route-right" class="route-tag" aria-hidden="true" hidden><i></i><b></b></div>
+  <div id="guide"><b>Drag to roll toward the bell</b><span>Left/right to steer · Drag down to brake</span></div>
+  <div id="tilt" aria-hidden="true" hidden><i></i></div>
+  <section id="result" class="overlay" aria-label="Results" hidden>
+    <div class="card">
+      <span id="ribbon" aria-hidden="true">✦ ✦ ✦</span>
+      <h2 id="headline"></h2>
+      <p id="summary"></p>
+      <dl><div><dt>Delivered</dt><dd id="count"></dd></div><div><dt>Time</dt><dd id="time"></dd></div></dl>
+      <button id="again" type="button">Deliver again</button>
+    </div>
+  </section>
+  <div id="load" class="overlay"><p>Waking up the village…</p></div>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#171437">
+<link rel="icon" href="data:,">
+<title>Christmas Star Parade</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<main id="game" aria-label="Christmas Star Parade">
+  <canvas id="world"></canvas>
+  <header class="hud">
+    <div><h1>Christmas Star Parade</h1><div id="location">Snow Village</div></div>
+    <div class="hud-right"><div id="count" aria-label="0 of 3 stars">✦ ✦ ✦</div><button id="mute" aria-label="Mute sound" type="button">♪</button></div>
+  </header>
+  <p id="goal" aria-live="polite">Run to the glowing star</p>
+  <div id="marker"><span id="arrow">◆</span><span id="target">Wish Star</span></div>
+  <p id="feedback" role="status"></p>
+  <div id="controls">
+    <div id="stick" aria-label="Move"><div id="knob"></div><span>Move</span></div>
+    <button id="jump" type="button" aria-label="Jump"><b>↑</b><span>Jump</span></button>
+  </div>
+  <small class="keyboard">Arrow keys / WASD to move · Space to jump</small>
+  <section id="results" hidden>
+    <div class="result-card">
+      <p>✦ ✦ ✦</p><h2>Merry Christmas!</h2>
+      <div id="time"></div>
+      <button id="retry" type="button">Play Again</button>
+    </div>
+  </section>
+  <p id="error" hidden>This 3D game requires a browser with WebGL 2 support.</p>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
