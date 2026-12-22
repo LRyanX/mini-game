@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Blade Symphony · Path to Dawn</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "../rhythm-runtime/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game" data-mode="loading">
+      <canvas id="world"></canvas>
+      <div class="shade"></div>
+      <canvas id="fx"></canvas>
+      <header>
+        <div class="mark">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21">
+            <path
+              fill="currentColor"
+              d="M7 14 20 1c0 6-7 12-11 15l3 3-1.5 1.5-3-3-5 5L1 21l5-5-3-3 1.5-1.5z"
+            />
+          </svg>
+        </div>
+        <div><b>Blade Symphony</b><small id="chapter">I · Moonlit Grove</small></div>
+        <div class="score"><small>SCORE</small><strong id="score">000000</strong></div>
+        <button id="sound" aria-label="Mute sound"><i></i><i></i><i></i><i></i><i></i></button>
+      </header>
+      <div class="meter"><div id="bar"></div></div>
+      <div id="focus">FOCUS <i></i><i></i><i></i><i></i><i></i></div>
+      <div id="combo"></div>
+      <div id="grade"></div>
+      <div id="cue">
+        <strong id="action">Entering the grove</strong>
+        <div id="guide">Loading music and scenery…</div>
+      </div>
+      <section id="result" hidden>
+        <small>Blade Symphony / Path to Dawn</small>
+        <h1 id="win"></h1>
+        <div id="reason"></div>
+        <strong id="total"></strong>
+        <div id="stats"></div>
+        <button id="retry">Play again</button>
+      </section>
+    </main>
+    <script type="module" src="play.js"></script>
+  </body>
+</html>

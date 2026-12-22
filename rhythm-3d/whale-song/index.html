@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Whale Song · Coral Sea</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "../rhythm-runtime/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game" data-state="loading">
+      <canvas id="ocean"></canvas>
+      <div class="wash"></div>
+      <header>
+        <svg class="emblem" viewBox="0 0 60 48" fill="currentColor">
+          <path d="M29 44C30 17 6 31 2 3C12 12 22 4 30 20C37 5 47 11 58 3C54 31 33 18 31 44Z" />
+          <path d="M13 31Q30 44 48 30Q31 50 13 31Z" />
+        </svg>
+        <div class="brand">Whale Song<span id="place">Coral Reef</span></div>
+        <div id="score">0000</div>
+        <button id="mute" aria-label="Mute">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M3 10v4m4-7v10m5-14v18m5-14v10m4-7v4" />
+            <path id="off" d="M2 2l20 20" />
+          </svg>
+        </button>
+      </header>
+      <div id="timeline"><div></div></div>
+      <div class="status">
+        <div id="hearts"><i></i><i></i><i></i></div>
+        <span id="chain"></span>
+      </div>
+      <div id="grade"></div>
+      <div id="foam"></div>
+      <div id="choice"><span>Left · Hold</span><span>Right · Tap twice</span></div>
+      <aside id="pitch" aria-hidden="true">
+        <b>High</b>
+        <div class="scale">
+          <div id="goal"></div>
+          <div id="pearl"></div>
+          <svg
+            id="finger"
+            viewBox="0 0 40 48"
+            fill="#0a4860"
+            stroke="white"
+            stroke-width="2.3"
+            stroke-linejoin="round"
+          >
+            <path
+              d="M10 24V7a3 3 0 0 1 6 0v12a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v2a3 3 0 0 1 6 0v8c0 7-4 10-5 13H15L3 28c-3-5 2-8 7-4Z"
+            />
+            <circle cx="13" cy="7" r="1" fill="white" />
+          </svg>
+        </div>
+        <b>Low</b>
+      </aside>
+      <section id="controls">
+        <div id="wave"></div>
+        <div id="phrase"><span></span><strong></strong></div>
+        <div id="title">Diving in…</div>
+        <div id="hint"></div>
+        <div id="beats"><i></i><i></i><i></i><i></i></div>
+      </section>
+      <section id="finish" hidden>
+        <div id="badge"></div>
+        <h1></h1>
+        <div id="reason"></div>
+        <div id="stats"></div>
+        <button id="retry">Play again</button>
+        <div id="credits">
+          3D blue whale by
+          <a href="https://animalanimator.com/free-3d-female-blue-whale" target="_blank" rel="noopener"
+            >AnimalAnimator.com</a
+          ><br />Music ·
+          <a href="https://jhawk-studios.itch.io/ocean-music-free-music" target="_blank" rel="noopener"
+            >Safe Passage — JHawk</a
+          >
+          ·
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+            >CC BY 4.0</a
+          >
+          (excerpt)
+        </div>
+      </section>
+    </main>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>

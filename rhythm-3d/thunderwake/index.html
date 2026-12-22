@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>Thunderwake · Crimson Fjord</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "../rhythm-runtime/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main data-state="loading">
+      <canvas id="sea"></canvas>
+      <div id="shade"></div>
+      <header>
+        <div id="rank"><b>3</b><span> / 3</span></div>
+        <div id="track">
+          <strong>THUNDERWAKE</strong>
+          <div id="bar"><i></i></div>
+          <small>Crimson Fjord · Race to win</small>
+        </div>
+        <button id="audio" aria-label="Mute">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 10H7L12 6V18L7 14H3Z" fill="currentColor" />
+            <path id="on" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19" />
+            <path id="off" d="M16 9L22 15 M22 9L16 15" />
+          </svg>
+        </button>
+      </header>
+      <div id="status">
+        <div id="combo"></div>
+        <div id="count">90.0s</div>
+      </div>
+      <div id="judge"></div>
+      <div id="aura"></div>
+      <section id="deck">
+        <div id="cue">Entering the fjord</div>
+        <div id="help">Loading ships and drums</div>
+        <div id="action" hidden><i></i><b>Tap</b></div>
+        <div id="sustain" hidden>
+          <b>Hold</b>
+          <div class="meter"><i></i></div>
+        </div>
+        <div id="drums">
+          <div class="drum" id="left">
+            <i></i><span class="shock"></span>
+            <div class="face"><b>L</b></div>
+          </div>
+          <div id="pace">
+            <strong>0</strong><span>km/h</span>
+            <div id="pips"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="drum" id="right">
+            <i></i><span class="shock"></span>
+            <div class="face"><b>R</b></div>
+          </div>
+        </div>
+      </section>
+      <section id="finish" hidden>
+        <div>
+          <span id="place"></span>
+          <h1></h1>
+          <p></p>
+          <div id="stats"></div>
+          <button id="retry">Race again</button>
+        </div>
+        <small
+          >Music by Andrea Guerriero · Waves by Luftrum<br />Drums by Subaqueous, S. Christian Collins and
+          Floe<br /><a href="README.md" target="_blank">Credits</a></small
+        >
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

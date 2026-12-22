@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#180e1b" />
+    <title>Midnight Brass · Ode to Joy</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      { "imports": { "three": "../rhythm-runtime/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main data-state="loading">
+      <canvas aria-label="Concert hall"></canvas>
+      <div class="vignette"></div>
+      <header>
+        <div class="crest">𝄞</div>
+        <div>
+          <h1>Midnight Brass</h1>
+          <small>Beethoven · Ode to Joy</small>
+        </div>
+        <div id="total">0</div>
+        <button id="mute" aria-label="Mute">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" />
+            <path class="sound" d="M16 9q3 3 0 6 M19 6q6 6 0 12" />
+            <path class="silent" d="m16 10 5 5m0-5-5 5" />
+          </svg>
+        </button>
+      </header>
+      <div id="cues" hidden>
+        <div class="spot"></div>
+        <div class="spot"></div>
+        <div class="spot"></div>
+        <div id="sweep"><em></em></div>
+      </div>
+      <div id="bar"><i></i></div>
+      <div id="feedback"><b></b><small></small></div>
+      <div id="aim">
+        <svg viewBox="-50 -50 100 100" width="100%" height="100%">
+          <circle r="37" stroke="black" stroke-opacity=".35" stroke-width="6" fill="none" />
+          <circle r="37" stroke="currentColor" stroke-opacity=".56" stroke-width="1.8" fill="none" />
+          <circle
+            id="duration"
+            r="37"
+            stroke="currentColor"
+            stroke-width="4"
+            fill="none"
+            stroke-dasharray="232.5"
+            transform="rotate(-90)"
+          />
+          <path d="M-49 0l8-5v10zM49 0l-8-5v10z" fill="currentColor" />
+        </svg>
+      </div>
+      <div id="adjust"></div>
+      <div id="guide">
+        <div id="gesture">
+          <svg
+            viewBox="0 0 28 32"
+            height="29"
+            width="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M4 6V26M1 9l3-4 3 4m-6 14 3 4 3-4M14 29l-5-9q-1-4 3-2l2 2V7q2-4 4 0v7l7 3q2 6-1 12z" />
+          </svg>
+        </div>
+        <div>
+          <strong id="hint">Tuning the orchestra…</strong>
+          <p id="sub"></p>
+        </div>
+      </div>
+      <section id="result" hidden>
+        <small id="resultSong">Ode to Joy · Four Acts</small>
+        <h2></h2>
+        <div id="points"></div>
+        <p id="details"></p>
+        <div id="comment"></div>
+        <button id="retry">Play again</button>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

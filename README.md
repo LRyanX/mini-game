@@ -109,3 +109,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 | [Canyon Air](racing/skyline-stunt/) | Flip over canyon gaps and land on offset bridges. |
 | [Impact Arena](racing/ring-drift/) | Wreck rivals and survive a shrinking demolition arena. |
 | [Monza Launch](racing/monza-launch/) | Release on green, time clean shifts, and win the sprint. |
+
+## 3D Rhythm Games
+
+[Five English music games](rhythm-3d/) · Starship Overdrive, Blade Symphony, Whale Song, Thunderwake and Midnight Brass.

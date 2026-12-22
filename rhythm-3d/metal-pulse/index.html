@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Starship Overdrive</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="hud.css" />
+    <script type="importmap">
+      { "imports": { "three": "../rhythm-runtime/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="game" data-mode="loading">
+      <canvas id="space"></canvas>
+      <div id="glass"></div>
+      <canvas id="scope"></canvas>
+      <header>
+        <div class="brand"><i></i><i></i><i></i>STARSHIP OVERDRIVE</div>
+        <button id="sound" aria-label="Mute sound"><b></b><b></b><b></b><b></b><b></b></button>
+      </header>
+      <section class="meters">
+        <div>
+          <span>SHIELD</span>
+          <div id="hp"></div>
+        </div>
+        <span id="kills"></span>
+        <div class="points"><span>SCORE</span><strong id="score">000000</strong></div>
+      </section>
+      <div id="clock"><div id="line"></div></div>
+      <div id="chain"></div>
+      <div id="judgment"></div>
+      <div id="message">
+        <div id="label">Loading music…</div>
+        <div id="hint"></div>
+      </div>
+      <section id="result" hidden>
+        <small id="reason"></small>
+        <h1 id="outcome"></h1>
+        <strong id="sum"></strong>
+        <p id="details"></p>
+        <button id="retry">PLAY AGAIN</button>
+      </section>
+    </main>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
