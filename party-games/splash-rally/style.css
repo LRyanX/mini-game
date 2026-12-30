@@ -1,0 +1,5 @@
+@font-face{font-family:Ticket;src:url(assets/display.ttf)}*{margin:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:#05091d;overflow:hidden;color:#ffe2a4}
+canvas,#load{position:fixed;inset:0;width:100%;height:100%}
+#load{pointer-events:none;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 55%,#1e376b,#060819);font:900 30px system-ui}
+#load small{margin-top:12px;font-size:15px;color:#cfdefb}#load[hidden]{display:none}canvas{cursor:pointer}

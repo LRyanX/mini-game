@@ -117,3 +117,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 ## Happy New Year
 
 [Five New Year games](happy-new-year/) · Midnight Drop, Shatter the Year, Midnight Parade, Midnight Symphony and Midnight Relay.
+
+## After School Party
+
+[Five English party games](party-games/) · Crown Crash, Snack Rivals, Strike Duel, Wave Clash and Disco Heist.
