@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>Shatter the Year</title>
+<meta name="theme-color" content="#071635"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=en3">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main id="screen">
+<canvas id="world"></canvas><div id="shade"></div><div id="flare"></div>
+<div id="aim"><div></div></div>
+<section id="hud">
+<header><div id="stock"><i></i><strong id="ammo">5</strong><small>Shots</small></div>
+<nav aria-label="Choose a tower" id="variants"><button>Pierce</button><button>Bell</button><button>Sync</button></nav>
+<div id="time"><span>Dec 31</span><b id="digits">23:59</b></div>
+<button aria-label="Sound" id="sound"><svg viewBox="0 0 26 26"><path d="M3 10h4l6-5v16l-6-5H3z" fill="currentColor" stroke="none"/><path d="M16 9q4 4 0 8m3-11q7 7 0 14"/></svg></button></header>
+<div id="mission">Break <b>2026</b> for <em>2027</em></div>
+<div id="status">Bring down the whole tower</div>
+<div id="feedback"></div><div id="turn">‹　Swipe to orbit　›</div>
+<div id="guide">Pull down to aim at the ice</div>
+
+
+<div id="wish">Happy New Year!</div>
+</section>
+<div id="end" hidden><article><div class="tiny" id="stamp"></div><h1 id="result"></h1><p id="desc"></p><button id="retry">Play again</button><button id="next">Next tower</button></article></div>
+<div id="load"><div>✧</div>Shatter the Year<small>Break 2026. Welcome 2027!</small></div>
+</main><script type=module src="game.js?v=en3"></script></body></html>

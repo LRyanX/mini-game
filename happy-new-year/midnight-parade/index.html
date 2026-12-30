@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset=utf-8><title>Midnight Parade</title><meta name=viewport content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no"><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css?v=parade-en"><script type=importmap>{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><canvas id="world"></canvas><div id="vignette"></div>
+<div id="flash"></div><main id="screen">
+<header><div id="clock"><small>Midnight in</small><span id="time">01:15</span></div>
+<div id="year"><b>2</b><b>0</b><b>2</b><b>7</b></div>
+<button id="sound" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></header>
+<div id="goal">Light all 4 fireworks before midnight</div>
+<canvas id="map" width="176" height="176" hidden></canvas><div id="lives" hidden><small>Sparks</small><span>★</span><span>★</span><span>★</span></div><div id="labels"></div>
+<div id="foot"><div id="info">Midnight Parade</div><div id="tip">Drag to skate. Pick up 3 chicks.</div></div>
+<div id="stick"><i></i></div></main>
+<section id="finish" hidden><div><small id="tag">Midnight Show</small><h1 id="result"></h1><p id="stats"></p><button id="retry">Play Again</button></div></section>
+<div id="load">Midnight Parade</div>
+<script type=module src="game.js?v=parade-en"></script></body></html>

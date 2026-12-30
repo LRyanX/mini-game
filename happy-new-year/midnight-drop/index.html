@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <title>Midnight Drop</title>
+    <meta name="theme-color" content="#090a22" />
+    <link rel="icon" href="data:," />
+    <link rel="preload" href="assets/display.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="stage.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <canvas id="world"></canvas>
+    <div id="edge"></div>
+    <div id="flash"></div>
+    <div id="layout">
+      <header>
+        <div class="watch"><span id="clock">01:10</span><small id="timeTitle">TO MIDNIGHT</small></div>
+        <div class="score"><small id="scoreTag">SCORE</small><strong id="score">00000</strong></div>
+        <button id="mute" aria-label="Sound" title="Sound">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M3 10v4h4l5 4V6L7 10Z" fill="currentColor" stroke="currentColor" />
+            <path
+              id="waves"
+              d="M15 9q3 3 0 6m3-9q6 6 0 12"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="none"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+      </header>
+      <section id="sign">
+        <div class="ribbon">HAPPY NEW YEAR</div>
+        <div id="year"><b>2</b><b>0</b><b>2</b><b>7</b></div>
+        <div id="track"></div>
+        <div id="wishes"><i></i><i></i><i></i><i></i></div>
+        <div id="count"></div>
+      </section>
+      <div id="guide"></div>
+      <div id="call"></div>
+      <div id="footer">
+        <div id="streak"></div>
+        <div id="lesson">
+          <div class="finger">
+            <svg
+              width="150"
+              height="44"
+              viewBox="0 0 150 44"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 19H47m-26-9-9 9 9 9M103 19h35m-9-9 9 9-9 9" opacity=".8" />
+              <g id="hand">
+                <circle cx="70" cy="10" r="8" opacity=".4" />
+                <path
+                  d="M67 25V10a3 3 0 0 1 6 0v9q3-4 6 0 4-2 6 2 7-1 6 6l-3 11H70L59 25q-1-5 4-4Z"
+                  fill="#ffdc8e"
+                  stroke="#fff1ca"
+                />
+              </g>
+            </svg>
+          </div>
+          <h2 id="tip">Swipe to dodge the rockets</h2>
+          <div id="detail">Light up 2027 at four wish gates</div>
+        </div>
+      </div>
+    </div>
+    <div id="result" hidden>
+      <div class="end">
+        <div class="ribbon">MIDNIGHT DROP</div>
+        <h1></h1>
+        <p id="report"></p>
+        <button id="again">Play again</button>
+      </div>
+    </div>
+    <div id="boot">
+      <div class="ribbon">HAPPY NEW YEAR</div>
+      <div class="stamp">2027</div>
+      <div id="bootline"><i></i></div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

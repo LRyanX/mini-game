@@ -113,3 +113,7 @@ Use `$mini-game-production` to turn a game brief into tested 3D H5 games, commit
 ## 3D Rhythm Games
 
 [Five English music games](rhythm-3d/) · Starship Overdrive, Blade Symphony, Whale Song, Thunderwake and Midnight Brass.
+
+## Happy New Year
+
+[Five New Year games](happy-new-year/) · Midnight Drop, Shatter the Year, Midnight Parade, Midnight Symphony and Midnight Relay.

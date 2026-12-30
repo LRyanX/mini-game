@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Midnight Symphony</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#080c25"><link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css?v=en2">
+<script type=importmap>{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body>
+<canvas id="scene"></canvas><div id="shade"></div>
+<div id="ui">
+<header><div id="clock">23:58:46</div><span id="act">New Year's Eve</span>
+<button id="audio" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q5 4 0 8M19 4q9 8 0 16"/><path id="slash" d="M2 2l20 20"/></svg></button></header>
+<section id="score" hidden><div id="track"><b>2</b><b>0</b><b>2</b><b>7</b></div><div id="meter"><span id="cheer"></span><span id="sync"></span></div></section>
+<div id="start"><small>✦　 2 0 2 6　 ·　 2 0 2 7　 ✦</small><h1>Midnight Symphony</h1></div>
+<div id="toast"></div><div id="count"></div>
+<div id="markers"></div><div id="echo"></div>
+<div id="controls">
+<div id="subtitle"></div><div id="cells" hidden><i></i><i></i><i></i></div><div id="hint">Tap a gold star to start a chain</div>
+<div id="sub">Collect 60 stars to light up 2027</div></div>
+</div>
+<div id="end" hidden><small id="award"></small><h2 id="result"></h2><div id="stats"></div><p id="advice"></p><button id="again">Play again</button></div>
+<div id="load"><strong>Midnight Symphony</strong><span>Tuning up…</span></div>
+<script type=module src="game.js?v=en2"></script></body></html>
